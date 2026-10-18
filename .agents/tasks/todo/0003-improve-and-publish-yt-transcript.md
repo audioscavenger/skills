@@ -1,6 +1,6 @@
 # Improve yt-transcript and publish it as a tool
 
-Status: not started. Repo: E:\Gitea\skills, remote origin = gitea.derewonko.com/audioscavenger/skills. Only skill currently in the repo (beta, under skills/in-progress/).
+Status: done. Repo: E:\Gitea\skills, remote origin = gitea.derewonko.com/audioscavenger/skills. yt-transcript promoted to tools/; plugin now ships one skill.
 
 ## Context
 
@@ -26,12 +26,12 @@ Decided answers (Q1-Q4):
 - Q3 Node/yt-dlp: process.execPath for Node; yt-dlp from PATH via spawn; drop ffmpeg detection (subs don't need it).
 - Q4 Fallback: replace batch entirely with JS; remove ytt.cmd once JS verified; update SKILL.md to invoke the JS script.
 - [x] Decide target bucket: tools/ (tool-like, not flow-specific). tools/ already has a README describing it.
-- [ ] Move/promote from in-progress/ to the chosen bucket and update bucket READMEs.
-- [ ] Add entry to top-level README.md (promoted buckets group into User-invoked / Model-invoked).
-- [ ] Add entry to .claude-plugin/plugin.json skills array.
-- [ ] Create docs page under docs/<bucket>/yt-transcript.md per .agents/writing-docs.md (4 sections).
-- [ ] Update ask-matt router if it references yt-transcript.
-- [ ] Bump version (package.json + plugin.json via npm run version) and push.
+- [x] Move/promote from in-progress/ to tools/ and update bucket READMEs (tools/README.md, in-progress/README.md).
+- [x] Add entry to top-level README.md (Tools section, Model-invoked).
+- [x] Add entry to .claude-plugin/plugin.json skills array (./skills/tools/yt-transcript).
+- [x] Create docs page under docs/tools/yt-transcript.md (4 sections).
+- [x] Update ask-matt router: not needed (global router does not reference yt-transcript).
+- [x] Bump version (package.json + plugin.json -> 1.4.0) and push.
 
 ## Implementation phases (yt-dlp / Node)
 

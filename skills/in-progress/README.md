@@ -8,4 +8,4 @@ The plugin won't give you these. Install one directly:
 npx skills@latest add audioscavenger/skills --skill=<name>
 ```
 
-- **[yt-transcript](./yt-transcript/SKILL.md)**: Get any youtube video transcript through your personal browser cookies permissions.
+_(no skills currently in progress)_

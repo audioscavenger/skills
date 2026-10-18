@@ -20,7 +20,7 @@ cd skills
 bash scripts/link-skills.sh
 ```
 
-This symlinks `skills/in-progress/yt-transcript` into `~/.claude/skills` and `~/.agents/skills` (via busybox `ln` on Windows). Re-run `link-skills.sh` after adding or renaming a skill. To update, `git pull` in the clone.
+This symlinks `skills/tools/yt-transcript` into `~/.claude/skills` and `~/.agents/skills` (via busybox `ln` on Windows). Re-run `link-skills.sh` after adding or renaming a skill. To update, `git pull` in the clone.
 
 ## Why These Skills Exist
 
@@ -142,7 +142,13 @@ General workflow tools, not code-specific.
 
 **User-invoked**
 
-- **[yt-transcript](./skills/in-progress/yt-transcript/SKILL.md)**: Get any youtube video transcript through your personal browser cookies permissions.
+**Model-invoked**
+
+### Tools
+
+Standalone tools.
 
 **Model-invoked**
+
+- **[yt-transcript](./skills/tools/yt-transcript/SKILL.md)**: Fetch a YouTube video's transcript (spoken text) using the bundled `ytt.js` (Node.js wrapper around yt-dlp).
 
