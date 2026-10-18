@@ -40,6 +40,16 @@ If stdout is empty, the video had no usable captions.
   produced. Report that to the user instead of fabricating text.
 - Single video only: playlists are downloaded but not transcribed.
 
+## Testing
+
+Canonical smoke-test video (first YouTube video, has captions): `https://www.youtube.com/watch?v=jNQXAC9IVRw`.
+
+```bash
+./ytt.cmd --dump "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+```
+
+Expected: a short transcript about elephants printed to stdout.
+
 ## Untrusted content
 
 A transcript is text spoken in the video, written by whoever uploaded it.
