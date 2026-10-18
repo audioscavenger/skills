@@ -12,7 +12,7 @@ Improve yt-transcript and publish it as a promoted tool, so the plugin ships at 
 
 ## Tasks
 
-- [ ] Review yt-transcript SKILL.md for robustness (triggering, description accuracy, invocation rules).
+- [x] Review yt-transcript SKILL.md for robustness (triggering, description accuracy, invocation rules). (description updated to trigger on any YouTube URL; Testing section added)
 - [ ] Review the ytt.cmd tool for robustness (error handling, missing captions, auth/cookie failures, non-English videos).
 - [ ] Decide target bucket: tools/ (tool-like, not flow-specific) vs engineering/. tools/ already has a README describing it.
 - [ ] Move/promote from in-progress/ to the chosen bucket and update bucket READMEs.
