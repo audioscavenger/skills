@@ -24,10 +24,12 @@ Improve yt-transcript and publish it as a promoted tool, so the plugin ships at 
 
 ## Implementation phases (yt-dlp / Node)
 
-1. Check whether yt-dlp is available as an npm module (e.g. a yt-dlp wrapper package) and whether it can fetch subtitles + cookies from the OS without a separate binary.
-2. If (1) is possible: add the dependency to package.json (dev/prod as appropriate) and document install.
-3. If (1) is possible: plan a phase to extract the necessary logic from ytt.cmd and translate it to JavaScript (Node), keeping the same idea: pull cookies from the user's browser, auto-detect ffmpeg and node (node is the runtime, so rely on process/os env), download VTT + plain-text transcript, print transcript to stdout.
-4. If (1) is possible: plan a JSON config file (like imap-smtp-email's ~/.config/mail-skills/.env pattern) stored under ~/.config/yt-transcript/ (or similar) so the user can edit browser list, cookie profile paths, and detected binary paths. Auto-generate defaults on first run; allow manual override.
+Finding (web search 2026-10): yt-dlp is NOT available as a pure Node module. It is a Python executable. npm only offers wrappers that download/manage the binary: `ytdlp-nodejs` (TypeScript, auto-downloads yt-dlp) and `@distube/yt-dlp` (downloads binary, env-controlled). `yt-dlp-wrap` is deprecated. So a Node rewrite still depends on the yt-dlp binary, but a wrapper can manage fetching/updating it.
+
+1. [x] Checked: yt-dlp is not a pure npm module; only binary-managing wrappers exist (ytdlp-nodejs, @distube/yt-dlp). Decision needed: keep shell wrapper (current) or adopt a wrapper package.
+2. If adopting a wrapper: add it to package.json (prod dep) and document install; decide whether to keep shipping ytt.cmd as fallback.
+3. Plan a phase to extract the necessary logic from ytt.cmd and translate it to JavaScript (Node), keeping the same idea: pull cookies from the user's browser, auto-detect node (runtime) and ffmpeg, download VTT + plain-text transcript, print transcript to stdout. Use the chosen wrapper to invoke yt-dlp.
+4. Plan a JSON config file (like imap-smtp-email's ~/.config/mail-skills/.env pattern) stored under ~/.config/yt-transcript/ (or similar) so the user can edit browser list, cookie profile paths, and detected binary paths. Auto-generate defaults on first run; allow manual override.
 
 ## Claude validation (optional / non-breaking)
 
