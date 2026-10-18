@@ -7,3 +7,8 @@
 - Rebranded plugin.json / marketplace.json / package.json to audioscavenger.
 - Patched scripts/link-skills.sh to prefer busybox ln on Windows.
 - Replaced LICENSE copyright holder with Eric Derewonko.
+- Ran /setup-matt-pocock-skills: added `## Agent skills` block to CLAUDE.md; wrote docs/agents/issue-tracker.md (local markdown under .scratch/) and docs/agents/domain.md (single-context); confirmed docs/agents/triage-labels.md already carries the five default labels unchanged.
+- Added `issue-tracker-gitea.md` to `setup-matt-pocock-skills` (Gitea issue tracker via the `tea` CLI) and listed Gitea as an issue-tracker option in its SKILL.md, ahead of a PR to mattpocock/skills.
+- Switched this repo's issue tracker from local markdown to Gitea (tea CLI); rewrote docs/agents/issue-tracker.md and updated the CLAUDE.md Agent skills block.
+- Moved `setup-matt-pocock-skills` from `skills/in-progress/` to `skills/engineering/`; added it to plugin.json skills array, top-level README.md, and wrote docs/engineering/setup-matt-pocock-skills.md.
+- README.md notes this repo temporarily hosts a modified `setup-matt-pocock-skills` (Gitea/`tea` support) pending acceptance at mattpocock/skills#1300; to be removed and replaced by the upstream skill once merged.

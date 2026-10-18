@@ -29,6 +29,14 @@ Machine-wide file, encoding, and line-ending rules live in the global `~/.config
 
 ## Agent skills
 
+### Issue tracker
+
+Issues live as Gitea issues. Use the `tea` CLI for all operations. See `docs/agents/issue-tracker.md`.
+
 ### Triage labels
 
 Canonical names, unchanged. See `docs/agents/triage-labels.md`. Issues are judged against [`SCOPE.md`](./SCOPE.md).
+
+### Domain docs
+
+Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.

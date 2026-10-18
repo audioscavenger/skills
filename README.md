@@ -132,8 +132,10 @@ Skills I use daily for code work.
 
 **User-invoked**
 
+- **[setup-matt-pocock-skills](./skills/engineering/setup-matt-pocock-skills/SKILL.md)**: Configure a repo for the engineering skills: issue tracker, triage labels, domain docs. User-invoked. _(Temporarily hosts a modified version with Gitea/`tea` support pending acceptance at mattpocock/skills#1300; once merged upstream, this local copy will be removed and the upstream skill pulled from the catalog.)_
 
 **Model-invoked**
+
 
 
 ### Productivity

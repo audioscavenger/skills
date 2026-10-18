@@ -18,6 +18,7 @@
     "tools"
   ],
   "skills": [
-    "./skills/tools/yt-transcript"
+    "./skills/tools/yt-transcript",
+    "./skills/engineering/setup-matt-pocock-skills"
   ]
 }
