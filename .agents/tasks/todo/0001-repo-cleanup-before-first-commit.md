@@ -32,10 +32,11 @@ Cloned upstream skills repo, deleted most skills, kept the bucket layout, kept y
 - [x] Verify .gitignore is not hiding wanted files or tracking junk (node_modules excluded; key files tracked-ok).
 - [ ] Run claude plugin validate if plugin infra kept.
 ## Phase 3 - commit (DONE)
-Completed 2026-10-17: orphan commit 38a015a "Initial commit: private skills repo", branch renamed to main, force-pushed to origin (no backup branch; MIT does not require history).
-Notes: force-with-lease because remote still has upstream history. Only do this after Phase 1/2 are done and you are happy with the tree. If you want to keep upstream history for reference, push to a backup branch first:
-    git branch backup-matt-main
-    git push origin backup-matt-main
+- [x] Create orphan branch clean-main.
+- [x] Stage all deletions + edits (git add -A).
+- [x] Commit "Initial commit: private skills repo" (38a015a).
+- [x] Rename branch to main.
+- [x] Force-push to origin (no backup branch; MIT does not require history).
 ## Phase 4 - live sync (DONE)
 - [x] yt-transcript symlinked into both ~/.claude/skills and ~/.agents/skills (real symlinks via busybox ln), pointing at the repo. Auto-updates on git pull.
 
