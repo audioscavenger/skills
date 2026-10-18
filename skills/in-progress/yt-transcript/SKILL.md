@@ -1,6 +1,6 @@
 ---
 name: yt-transcript
-description: Fetch a YouTube video's transcript (spoken text) using the local ytt.cmd tool, which is yt-dlp based and needs no API key or credits. Use when the user wants a YouTube video's transcript, subtitles, captions, or spoken content, or wants to summarize, quote, or analyze a YouTube video by what was said. Also use this skill proactively whenever a YouTube URL appears in any task - implementing, refactoring, fixing, debugging, explaining, or reproducing something shown in the video - even when the user never asks for a transcript; the spoken content is often the spec or the missing context. Make sure to use this skill whenever the user mentions a YouTube video transcript, subtitles, captions, what was said in a video, or wants to summarize/quote/analyze a YouTube video's spoken content, even if they don't explicitly ask for a "transcript." Runs `ytt.cmd --subs --dump "<URL>"`, which downloads the VTT to /tmp/subs.raw_<video_id>.en.vtt and a plain-text transcript to /tmp/subs.<video_id>.en.txt and prints the transcript to stdout.
+description: Fetch a YouTube video's transcript (spoken text) using the local ytt.cmd tool, which is yt-dlp based and needs no API key or credits. Use when the user wants a YouTube video's transcript, subtitles, captions, or spoken content, or wants to summarize, quote, or analyze a YouTube video by what was said. Also use this skill proactively whenever a YouTube URL appears in any task - implementing, refactoring, fixing, debugging, explaining, or reproducing something shown in the video - even when the user never asks for a transcript; the spoken content is often the spec or the missing context. Make sure to use this skill whenever the user mentions a YouTube video transcript, subtitles, captions, what was said in a video, or wants to summarize/quote/analyze a YouTube video's spoken content, even if they don't explicitly ask for a "transcript." Runs `./ytt.cmd --subs --dump "<URL>"`, which downloads the VTT to /tmp/subs.<video_id>.<lang>.vtt (language taken from the video: original transcript if available, otherwise auto-generated CC) and a plain-text transcript to /tmp/subs.<video_id>.<lang>.txt and prints the transcript to stdout.
 ---
 
 # yt-transcript
@@ -20,7 +20,7 @@ quotes:
 
 - `--subs` switches to subtitle/transcript mode (no video or audio download).
 - `--dump` also prints the transcript to stdout.
-- Default (and only supported) language is English (`en`).
+- Language is whatever the video's transcript is in (original if available, otherwise auto-generated CC). No `--lang` option: the video decides.
 
 The command prints the transcript to stdout when `--dump` is given, so capture
 that output for summarizing/quoting. It also writes two files:
@@ -32,7 +32,7 @@ If stdout is empty, the video had no usable captions.
 
 ## Constraints and caveats
 
-- English only: the language is fixed to `en` inside the tool (no CLI flag).
+- Language comes from the video: original transcript if available, otherwise auto-generated CC. No `--lang` option.
 - Depends on `busybox`, `yt-dlp`, `node` (auto-detected), and browser cookies
   from a Firefox profile (auto-detected). If cookies/auth fail, no captions are
   fetched.

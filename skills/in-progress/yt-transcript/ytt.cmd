@@ -11,7 +11,7 @@ set QUIET=--quiet
 set VIDEO_ID=
 set playlist_urls=%TEMP%\%~n0.playlist.txt
 set SUBS_FILENAME=%TMP%\subs
-set lang=en
+set SKIP_FLUFF=--no-write-comments --ignore-no-formats-error --no-playlist --no-write-thumbnail
 
 set USAGE=
 set DUMP=
@@ -63,14 +63,6 @@ IF /I "%~1"=="--node" (
     shift /1
   )
 )
-IF /I "%~1"=="--lang" (
-  IF "%~2"=="" (
-    set USAGE=true
-  ) ELSE (
-    set lang=%~2
-    shift /1
-  )
-)
 
 :: main argument is a file:
 call :parse_file "%~1"
@@ -95,7 +87,7 @@ IF DEFINED VERSOSE set QUIET=
 
 busybox sed -i s/"""//g "%playlist_urls%"
 
-call :subs_dl "%playlist_urls%" "%SUBS_FILENAME%" %lang%
+call :subs_dl "%playlist_urls%" "%SUBS_FILENAME%"
 
 goto :end
 
@@ -169,7 +161,6 @@ goto :EOF
 echo %~n0%~x0 [options] ^<"URL" ^| url_list.txt ^| shortcut.url^>
 echo          --subs            download transcript (english) [default]
 echo            --dump          also dump transcript to stdout
-echo          --lang ^<code^>     subtitle language (default en)
 echo          --browser ^<name^>  use browser's cookies; *firefox
 echo            --profile ^<path^>  browser profile path if not default
 echo          --node    ^<path^>  use node at path for yt-dlp js runtime
@@ -202,18 +193,23 @@ goto :EOF
 busybox sed -E "/^[0-9]{2}:[0-9]{2}/d; /^WEBVTT/d; /^Kind:/d; /^Language:/d; s/<[^>]*>//g; s/^[[:space:]]*//; s/[[:space:]]*$//; /^[[:space:]]*$/d" %1 | busybox uniq -i | busybox awk "{gsub(/[[:space:]]+/, \" \"); printf \"%%s \", $0; if ($0 ~ /[.!?][ \t]*$/) print \"\"}" | busybox awk "NF" | busybox uniq -i >%2
 goto :EOF
 
-:subs_dl playlist SUBS_FILENAME lang
+:subs_dl playlist SUBS_FILENAME
 set playlist=%~1
 set SUBS_FILENAME=%~2.
-set lang=%~3
+
+REM download vtt (manual subs preferred, CC auto-subs fallback) in the video's own language
+IF DEFINED VERSOSE echo yt-dlp %QUIET% %SKIP_FLUFF% --skip-download --write-subs --write-auto-subs --extractor-args "youtube:skip=translated_subs" -o "%SUBS_FILENAME%%%(id)s" --js-runtimes "node:%NODE_PATH%" --cookies-from-browser "%BROWSER%:%BROWSER_PROFILE_PATH%" --batch-file "%playlist%"
+yt-dlp %QUIET% %SKIP_FLUFF% --skip-download --write-subs --write-auto-subs --extractor-args "youtube:skip=translated_subs" -o "%SUBS_FILENAME%%%(id)s" --js-runtimes "node:%NODE_PATH%" --cookies-from-browser "%BROWSER%:%BROWSER_PROFILE_PATH%" --batch-file "%playlist%"
 
 for /f %%v in ('busybox cut -d^= -f2 %playlist%') DO (
   set VIDEO_ID=%%~v
   set SUBS_FILE_RAW=
   set TRANSCRIPT=
-  for /f %%f in ('busybox ls "%~2.!VIDEO_ID!.%~3.vtt"') DO set SUBS_FILE_RAW=%%~f
+  REM find any vtt for this video id (original language; manual or auto CC)
+  for /f %%f in ('busybox ls "%~2.!VIDEO_ID!.*.vtt" 2^>nul') DO set SUBS_FILE_RAW=%%~f
   IF DEFINED VERSOSE echo SUBS_FILE_RAW= "!SUBS_FILE_RAW!"
-  set TRANSCRIPT=%~2.!VIDEO_ID!.%~3.txt
+  REM transcript filename mirrors the vtt (language taken from the video)
+  if defined SUBS_FILE_RAW set TRANSCRIPT=!SUBS_FILE_RAW:.vtt=.txt!
   IF DEFINED VERSOSE echo TRANSCRIPT= "!TRANSCRIPT!"
   IF EXIST "!SUBS_FILE_RAW!" call :vtt2transcript "!SUBS_FILE_RAW!" "!TRANSCRIPT!"
   IF DEFINED DUMP IF EXIST "!TRANSCRIPT!" type "!TRANSCRIPT!"
