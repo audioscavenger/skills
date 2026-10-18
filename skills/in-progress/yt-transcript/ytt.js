@@ -10,6 +10,25 @@ const { spawnSync } = require('child_process');
 
 const TMP = os.tmpdir();
 const SUBS_PREFIX = 'subs.';
+const CONFIG_DIR = path.join(os.homedir(), '.config', 'yt-transcript');
+const CONFIG_FILE = path.join(CONFIG_DIR, '.env');
+
+// Load ~/.config/yt-transcript/.env (KEY=VALUE) if present; create a starter file on first run.
+function loadConfig() {
+  const cfg = {};
+  if (fs.existsSync(CONFIG_FILE)) {
+    for (const line of fs.readFileSync(CONFIG_FILE, 'utf8').split(/\r?\n/)) {
+      const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+      if (m) cfg[m[1]] = m[2].replace(/^["']|["']$/g, '');
+    }
+  } else {
+    try {
+      fs.mkdirSync(CONFIG_DIR, { recursive: true });
+      fs.writeFileSync(CONFIG_FILE, '# yt-transcript config\n# YTT_STORAGE_DIR=\n', 'utf8');
+    } catch (e) { /* ignore */ }
+  }
+  return cfg;
+}
 
 // Print usage text and exit.
 function usage() {
@@ -17,6 +36,7 @@ function usage() {
   console.log('          --dump          also dump transcript to stdout');
   console.log('          --browser <name>  use browser cookies; *firefox');
   console.log('          --profile <path>  browser profile path if not default');
+  console.log('          --output-dir <dir>  where to store subs/transcripts (default: OS temp dir)');
   console.log('          --node <path>     use node at path for yt-dlp js runtime');
   console.log('          -V | --verbose    disable quiet mode');
   console.log('          --help            show this help');
@@ -139,6 +159,7 @@ function main() {
   let browser = 'firefox';
   let profile = null;
   let nodePath = null;
+  let outputDirCli = null;
   const rawUrls = [];
   let usageFlag = false;
 
@@ -150,6 +171,7 @@ function main() {
     else if (a === '--browser') { browser = args[++i]; }
     else if (a === '--profile') { profile = args[++i]; }
     else if (a === '--node') { nodePath = args[++i]; }
+    else if (a === '--output-dir' || a === '--out' || a === '--storage') { outputDirCli = args[++i]; }
     else if (a === '--subs') { /* default */ }
     else rawUrls.push(a);
   }
@@ -159,10 +181,17 @@ function main() {
   const urls = collectUrls(rawUrls);
   if (urls.length === 0) { console.error('No URLs found.'); process.exit(1); }
 
+  const cfg = loadConfig();
+  const outputDir = outputDirCli
+    || process.env.YTT_STORAGE_DIR || process.env.YTT_OUTPUT_DIR
+    || cfg.YTT_STORAGE_DIR || cfg.YTT_OUTPUT_DIR
+    || TMP;
+  try { fs.mkdirSync(outputDir, { recursive: true }); } catch (e) {}
+
   // clean old subs files
-  for (const f of fs.readdirSync(TMP)) {
+  for (const f of fs.readdirSync(outputDir)) {
     if (/^subs\..+\.(vtt|txt)$/.test(f)) {
-      try { fs.unlinkSync(path.join(TMP, f)); } catch (e) {}
+      try { fs.unlinkSync(path.join(outputDir, f)); } catch (e) {}
     }
   }
 
@@ -182,7 +211,7 @@ function main() {
     '--no-write-comments', '--ignore-no-formats-error', '--no-playlist', '--no-write-thumbnail',
     '--skip-download', '--write-subs', '--write-auto-subs',
     '--extractor-args', 'youtube:skip=translated_subs',
-    '-o', path.join(TMP, 'subs.%(id)s'),
+    '-o', path.join(outputDir, 'subs.%(id)s'),
     '--js-runtimes', nodeRuntime,
     '--cookies-from-browser', cookieArg,
     '--batch-file', playlistFile,
@@ -195,15 +224,15 @@ function main() {
   }
 
   // convert each vtt
-  const vtts = fs.readdirSync(TMP).filter(f => /^subs\..+\.vtt$/.test(f));
+  const vtts = fs.readdirSync(outputDir).filter(f => /^subs\..+\.vtt$/.test(f));
   if (vtts.length === 0) {
     console.error('No subtitles downloaded (video may have no captions).');
     process.exit(0);
   }
   for (const vttName of vtts) {
-    const vttPath = path.join(TMP, vttName);
+    const vttPath = path.join(outputDir, vttName);
     const txtName = vttName.replace(/\.vtt$/, '.txt');
-    const txtPath = path.join(TMP, txtName);
+    const txtPath = path.join(outputDir, txtName);
     const vtt = fs.readFileSync(vttPath, 'utf8');
     const transcript = vttToTranscript(vtt);
     fs.writeFileSync(txtPath, transcript);
