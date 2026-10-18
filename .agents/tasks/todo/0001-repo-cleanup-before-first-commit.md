@@ -45,7 +45,7 @@ Cloned upstream skills repo, deleted most skills, kept the bucket layout, kept y
 
 ## Context carried from the throwaway session
 - Identity: user audioscavenger, email dev@derewonko.com. Repo is private.
-- yt-transcript skill details: invokes `yta.cmd --subs --dump "<URL>"`. Produces VTT at /tmp/subs.raw_<video_id>.en.vtt and plain-text transcript at /tmp/subs.<video_id>.en.txt, also prints transcript to stdout. English only. Depends on busybox, yt-dlp, node (auto-detected), and a Firefox cookie profile (auto-detected). No API key or credits. SKILL.md follows skill-creator rules: only name + description in frontmatter, pushy description, untrusted-content warning.
+- yt-transcript skill details: invokes `ytt.cmd --subs --dump "<URL>"`. Produces VTT at /tmp/subs.raw_<video_id>.en.vtt and plain-text transcript at /tmp/subs.<video_id>.en.txt, also prints transcript to stdout. English only. Depends on busybox, yt-dlp, node (auto-detected), and a Firefox cookie profile (auto-detected). No API key or credits. SKILL.md follows skill-creator rules: only name + description in frontmatter, pushy description, untrusted-content warning.
 - Skill layout convention: own dev skills under ~/.agents/skills/ (global), shared/live skills under ~/.config/opencode/skills/ (global). yt-transcript is our own, so it lives in the repo and under ~/.agents/skills/tools/.
 - Skill repo name idea: agent-skills (or eric-agent-skills) if published later.
 - .gitignore is the heavy gitsync/Windows template; node_modules excluded. imap-smtp-email needs `npm install` after clone.
