@@ -39,12 +39,6 @@ Notes: force-with-lease because remote still has upstream history. Only do this 
 ## Phase 4 - live sync (user, optional)
 - [ ] If you want skills from this repo live in ~/.agents/skills, either copy or symlink. link-skills.sh does this; keep or delete per Phase 1.
 
-## Phase 5 - own publishing endpoint (low priority)
-Goal: publish docs pages on the user's own blog (www.it-cooking.com, WordPress) instead of aihero.dev, with an update channel and remote endpoint configured.
-- [ ] Decide final published URL scheme (e.g. https://www.it-cooking.com/skills-<skill-name>) and update CLAUDE.md docs-page rule accordingly.
-- [ ] Update .agents/writing-docs.md: replace aihero.dev references with the new endpoint (already neutralized to gitea.derewonko.com/audioscavenger; needs the real blog URL).
-- [ ] Set up the remote endpoint / update channel that the published docs and install flows point at (DNS, WordPress permalink structure, maybe a small API or feed).
-- [ ] Re-sync any future docs pages against the new endpoint.
 ## Open questions
 - .agents/adr/ removed: contained only upstream decision records. Recreate with our own ADRs when needed.
 - Em-dash rule from CLAUDE.md still applies: no em dashes in prose.
