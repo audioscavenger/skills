@@ -20,11 +20,12 @@ Improve yt-transcript and publish it as a promoted tool, so the plugin ships at 
 - [x] Update ytt.js with Chrome/Chromium/Edge detection + mechanic (browser selection via config `browser` or `--browser`). Added `--scan-browsers`/`--auto-discover`/`--list-browsers` to rebuild config.json.
 - [x] Convert ytt.cmd (Windows batch) to a Node.js script (ytt.js), preserving CLI and behavior, so the skill works cross-platform. Removed ytt.cmd after verification (smoke-tested on jNQXAC9IVRw).
 - [x] Add/maintain comments in ytt.js (explain each function's purpose and the yt-dlp invocation) per writing-for-agents maintainability guidance. (one-line purpose comment above each function)
+- [x] Add `--lang` parameter + `defaultLang` entry in config.json (null by default, 2-char string optional). Adds optional `--sub-langs "${defaultLang}"` to ytdlpArgs when defaultLang is not null. Updated usage, SKILL.md.
 
 ## Implementation plan (from grilling)
 
 Decided answers (Q1-Q4):
-- Q1 CLI contract: keep --dump, --browser, --profile, --node, -V/--verbose, --help; drop --subs (always transcript) and --lang (language from video). Output VTT/TXT to ~/.config/yt-transcript/history (parametrable via --output-dir/--out/--storage, YTT_STORAGE_DIR env, or .env).
+- Q1 CLI contract: keep --dump, --browser, --profile, --lang, --node, -V/--verbose, --help; drop --subs (always transcript). Output VTT/TXT to ~/.config/yt-transcript/history (parametrable via --output-dir/--out/--storage, YTT_STORAGE_DIR env, or config.json). `--lang` overrides config `defaultLang` (null = video language).
 - Q2 Browser profile: auto-detect Firefox profile on Windows/macOS/Linux; --profile overrides.
 - Q3 Node/yt-dlp: process.execPath for Node; yt-dlp from PATH via spawn; drop ffmpeg detection (subs don't need it).
 - Q4 Fallback: replace batch entirely with JS; remove ytt.cmd once JS verified; update SKILL.md to invoke the JS script.

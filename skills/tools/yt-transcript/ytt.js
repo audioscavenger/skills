@@ -30,7 +30,7 @@ const DEFAULT_STORAGE = path.join(CONFIG_DIR, 'history');
 // Config (JSON, with legacy .env migration)
 // ---------------------------------------------------------------------------
 function normalizeConfig(cfg) {
-  const norm = { defaultBrowser: 'firefox', browsers: [], storageDir: null };
+  const norm = { defaultBrowser: 'firefox', browsers: [], storageDir: null, defaultLang: null };
   if (cfg.browser || cfg.defaultBrowser) norm.defaultBrowser = cfg.browser || cfg.defaultBrowser;
   if (cfg.profile) {
     const b = norm.defaultBrowser;
@@ -41,6 +41,8 @@ function normalizeConfig(cfg) {
   }
   if (Array.isArray(cfg.browsers)) norm.browsers = cfg.browsers;
   if (cfg.defaultBrowser) norm.defaultBrowser = cfg.defaultBrowser;
+  if (cfg.defaultLang !== undefined) norm.defaultLang = cfg.defaultLang;
+  if (cfg.lang !== undefined) norm.defaultLang = cfg.lang;
   if (cfg.storageDir !== undefined) norm.storageDir = cfg.storageDir;
   if (!norm.browsers.some(b => b.name === norm.defaultBrowser)) {
     norm.browsers.push({ name: norm.defaultBrowser, profile: detectBrowserProfile(norm.defaultBrowser) });
@@ -259,6 +261,7 @@ function usage() {
   console.log('          --dump            also dump transcript to stdout');
   console.log('          --browser <name>  use browser cookies; firefox (default)');
   console.log('          --profile <path>  browser profile path if not default');
+  console.log('          --lang <code>     subtitle language code (e.g. fr, de); null = video language');
   console.log('          --output-dir <dir>  where to store subs/transcripts');
   console.log('          --scan-browsers   auto-detect installed browsers, write config.json');
   console.log('          --node <path>     use node at path for yt-dlp js runtime');
@@ -269,7 +272,7 @@ function usage() {
 
 function parseArgs(argv) {
   const opts = {
-    dump: false, verbose: false, browser: null, profile: null,
+    dump: false, verbose: false, browser: null, profile: null, lang: null,
     nodePath: null, outputDir: null, scanBrowsers: false, urls: [], usage: false,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -279,6 +282,7 @@ function parseArgs(argv) {
     else if (a === '--dump') opts.dump = true;
     else if (a === '--browser') opts.browser = argv[++i];
     else if (a === '--profile') opts.profile = argv[++i];
+    else if (a === '--lang') opts.lang = argv[++i];
     else if (a === '--node') opts.nodePath = argv[++i];
     else if (a === '--output-dir' || a === '--out' || a === '--storage') opts.outputDir = argv[++i];
     else if (a === '--scan-browsers' || a === '--auto-discover' || a === '--list-browsers') opts.scanBrowsers = true;
@@ -332,6 +336,9 @@ function main() {
     if (entry && entry.profile) profile = entry.profile;
   }
 
+  // language: CLI --lang overrides config defaultLang; null means "video's own language"
+  const lang = opts.lang || cfg.defaultLang || null;
+
   const nodeRuntime = 'node:' + (opts.nodePath || process.execPath);
   const prof = profile || detectBrowserProfile(browser);
   const cookieArg = prof ? `${browser}:${prof}` : browser;
@@ -372,6 +379,7 @@ function main() {
       '--cookies-from-browser', cookieArg,
       '--batch-file', playlistFile,
     ].filter(Boolean);
+    if (lang) ytdlpArgs.splice(ytdlpArgs.indexOf('--batch-file'), 0, '--sub-langs', lang);
 
     const proc = spawnSync('yt-dlp', ytdlpArgs, { stdio: opts.verbose ? 'inherit' : 'pipe', encoding: 'utf8' });
     if (proc.status !== 0) {

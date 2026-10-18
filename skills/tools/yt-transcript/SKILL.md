@@ -19,8 +19,8 @@ node ytt.js --dump "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
 - `--dump` also prints the transcript to stdout.
-- Language is whatever the video's transcript is in (original if available, otherwise auto-generated CC). No `--lang` option: the video decides.
-- `--output-dir <dir>` (alias `--out`/`--storage`) overrides where subs/transcripts are stored (default: `~/.config/yt-transcript/history`). Env: `YTT_STORAGE_DIR` / `YTT_OUTPUT_DIR`, or `~/.config/yt-transcript/config.json` (JSON: `browser`, `profile`, `storageDir`).
+- `--lang <code>` subtitle language code (e.g. `fr`, `de`). Default: null — uses the video's own language (original transcript if available, otherwise auto-generated CC). Can be set persistently as `defaultLang` in `~/.config/yt-transcript/config.json`.
+- `--output-dir <dir>` (alias `--out`/`--storage`) overrides where subs/transcripts are stored (default: `~/.config/yt-transcript/history`). Env: `YTT_STORAGE_DIR` / `YTT_OUTPUT_DIR`, or `~/.config/yt-transcript/config.json` (JSON: `browser`, `profile`, `storageDir`, `defaultLang`).
 
 The command prints the transcript to stdout when `--dump` is given, so capture
 that output for summarizing/quoting. It also writes two files:
@@ -34,7 +34,7 @@ If stdout is empty, the video had no usable captions.
 
 ## Constraints and caveats
 
-- Language comes from the video: original transcript if available, otherwise auto-generated CC. No `--lang` option.
+- Language comes from the video: original transcript if available, otherwise auto-generated CC. Use `--lang <code>` to force a specific language (stored as `defaultLang` in config.json).
 - Depends on `busybox`, `yt-dlp`, `node` (auto-detected), and browser cookies
   from a supported browser profile (Firefox, Chromium, Chrome, Edge; auto-detected).
   If cookies/auth fail, no captions are fetched.
