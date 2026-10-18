@@ -15,6 +15,14 @@ Improve yt-transcript and publish it as a promoted tool, so the plugin ships at 
 - [x] Review yt-transcript SKILL.md for robustness (triggering, description accuracy, invocation rules). (description updated to trigger on any YouTube URL; Testing section added)
 - [x] Review the ytt.cmd tool for robustness (trimmed to transcript-only; removed --lang so it uses the video's own language (original or auto CC); smoke-tested on jNQXAC9IVRw).
 - [ ] Convert ytt.cmd (Windows batch) to a Node.js script (ytt.js / ytt.mjs), preserving CLI and behavior, so the skill works cross-platform. Keep ytt.cmd as a fallback or remove once JS version is verified.
+
+## Implementation plan (from grilling)
+
+Decided answers (Q1-Q4):
+- Q1 CLI contract: keep --dump, --browser, --profile, --node, -V/--verbose, --help; drop --subs (always transcript) and --lang (language from video). Output VTT/TXT to os.tmpdir().
+- Q2 Browser profile: auto-detect Firefox profile on Windows/macOS/Linux; --profile overrides.
+- Q3 Node/yt-dlp: process.execPath for Node; yt-dlp from PATH via spawn; drop ffmpeg detection (subs don't need it).
+- Q4 Fallback: replace batch entirely with JS; remove ytt.cmd once JS verified; update SKILL.md to invoke the JS script.
 - [x] Decide target bucket: tools/ (tool-like, not flow-specific). tools/ already has a README describing it.
 - [ ] Move/promote from in-progress/ to the chosen bucket and update bucket READMEs.
 - [ ] Add entry to top-level README.md (promoted buckets group into User-invoked / Model-invoked).
