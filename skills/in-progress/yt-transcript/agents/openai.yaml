@@ -1,5 +1,5 @@
 interface:
   display_name: "yt-transcript"
-  short_description: "Fetch a YouTube video's transcript locally via ytt.cmd"
+  short_description: "Fetch a YouTube video's transcript locally via ytt.js"
 policy:
   allow_implicit_invocation: true

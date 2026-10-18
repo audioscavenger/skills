@@ -1,11 +1,11 @@
 ---
 name: yt-transcript
-description: Fetch a YouTube video's transcript (spoken text) using the local ytt.cmd tool, which is yt-dlp based and needs no API key or credits. Use when the user wants a YouTube video's transcript, subtitles, captions, or spoken content, or wants to summarize, quote, or analyze a YouTube video by what was said. Also use this skill proactively whenever a YouTube URL appears in any task - implementing, refactoring, fixing, debugging, explaining, or reproducing something shown in the video - even when the user never asks for a transcript; the spoken content is often the spec or the missing context. Make sure to use this skill whenever the user mentions a YouTube video transcript, subtitles, captions, what was said in a video, or wants to summarize/quote/analyze a YouTube video's spoken content, even if they don't explicitly ask for a "transcript." Runs `./ytt.cmd --subs --dump "<URL>"`, which downloads the VTT to /tmp/subs.<video_id>.<lang>.vtt (language taken from the video: original transcript if available, otherwise auto-generated CC) and a plain-text transcript to /tmp/subs.<video_id>.<lang>.txt and prints the transcript to stdout.
+description: Fetch a YouTube video's transcript (spoken text) using the bundled ytt.js tool (Node.js, wraps yt-dlp), which is yt-dlp based and needs no API key or credits. Use when the user wants a YouTube video's transcript, subtitles, captions, or spoken content, or wants to summarize, quote, or analyze a YouTube video by what was said. Also use this skill proactively whenever a YouTube URL appears in any task - implementing, refactoring, fixing, debugging, explaining, or reproducing something shown in the video - even when the user never asks for a transcript; the spoken content is often the spec or the missing context. Make sure to use this skill whenever the user mentions a YouTube video transcript, subtitles, captions, what was said in a video, or wants to summarize/quote/analyze a YouTube video's spoken content, even if they don't explicitly ask for a "transcript." Runs `node ytt.js --dump "<URL>"`, which downloads the VTT to /tmp/subs.<video_id>.<lang>.vtt (language taken from the video: original transcript if available, otherwise auto-generated CC) and a plain-text transcript to /tmp/subs.<video_id>.<lang>.txt and prints the transcript to stdout.
 ---
 
 # yt-transcript
 
-Fetches a YouTube video's transcript locally with `ytt.cmd` (a yt-dlp wrapper
+Fetches a YouTube video's transcript locally with `ytt.js` (a Node.js wrapper around yt-dlp
 that is already on PATH). No API key, no credits, no network service beyond
 YouTube itself. Relies on browser cookies from the local user's browser profile.
 
@@ -15,7 +15,7 @@ Run, with the URL (or any full YouTube URL / video id the tool accepts) in
 quotes:
 
 ```bash
-./ytt.cmd --subs --dump "https://www.youtube.com/watch?v=VIDEO_ID"
+node ytt.js --dump "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
 - `--subs` switches to subtitle/transcript mode (no video or audio download).
@@ -45,7 +45,7 @@ If stdout is empty, the video had no usable captions.
 Canonical smoke-test video (first YouTube video, has captions): `https://www.youtube.com/watch?v=jNQXAC9IVRw`.
 
 ```bash
-./ytt.cmd --dump "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+node ytt.js --dump "https://www.youtube.com/watch?v=jNQXAC9IVRw"
 ```
 
 Expected: a short transcript about elephants printed to stdout.

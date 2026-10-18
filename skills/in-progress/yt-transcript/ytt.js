@@ -1,0 +1,207 @@
+#!/usr/bin/env node
+// ytt.js - fetch a YouTube video's transcript (VTT + plain text).
+// Wraps yt-dlp (must be on PATH). Node.js is the runtime and yt-dlp's JS engine.
+// Cross-platform: Windows / macOS / Linux.
+
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+const { spawnSync } = require('child_process');
+
+const TMP = os.tmpdir();
+const SUBS_PREFIX = 'subs.';
+
+function usage() {
+  console.log(`${path.basename(process.argv[1])} [options] <"URL" | url_list.txt | shortcut.url>`);
+  console.log('          --dump          also dump transcript to stdout');
+  console.log('          --browser <name>  use browser cookies; *firefox');
+  console.log('          --profile <path>  browser profile path if not default');
+  console.log('          --node <path>     use node at path for yt-dlp js runtime');
+  console.log('          -V | --verbose    disable quiet mode');
+  console.log('          --help            show this help');
+  process.exit(99);
+}
+
+// --- browser profile detection (Firefox) ---
+function detectBrowserProfile(browser) {
+  if (browser !== 'firefox') return null;
+  let ffDir;
+  if (process.platform === 'win32') ffDir = path.join(process.env.APPDATA || '', 'Mozilla', 'Firefox');
+  else if (process.platform === 'darwin') ffDir = path.join(os.homedir(), 'Library', 'Application Support', 'Firefox');
+  else ffDir = path.join(os.homedir(), '.mozilla', 'firefox');
+
+  const iniPath = path.join(ffDir, 'profiles.ini');
+  if (!fs.existsSync(iniPath)) return null;
+
+  const lines = fs.readFileSync(iniPath, 'utf8').split(/\r?\n/);
+  let curPath = null, curDefault = false, inInstall = false;
+  let relPath = null;
+  const commit = () => {
+    if (inInstall && !relPath && curPath) relPath = curPath;
+    if (!inInstall && curDefault && !relPath && curPath) { relPath = curPath; curDefault = false; }
+  };
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (line.startsWith('[')) {
+      commit();
+      curPath = null; curDefault = false;
+      inInstall = line.toLowerCase().startsWith('[install');
+    } else {
+      const idx = line.indexOf('=');
+      if (idx > 0) {
+        const key = line.slice(0, idx).trim();
+        const val = line.slice(idx + 1).trim();
+        if (key.toLowerCase() === 'path') curPath = val;
+        if (key.toLowerCase() === 'default') {
+          if (val === '1') curDefault = true;
+          if (val.includes('/') || val.includes('\\')) relPath = val; // Default=... path form
+        }
+      }
+    }
+  }
+  commit();
+  if (!relPath && curPath && curDefault) relPath = curPath;
+  if (!relPath) return null;
+
+  const candidate = path.isAbsolute(relPath) ? relPath : path.join(ffDir, relPath);
+  if (fs.existsSync(candidate)) return candidate;
+  return null;
+}
+
+function detectNodePath() {
+  return process.execPath;
+}
+
+function vttToTranscript(vtt) {
+  const out = [];
+  for (const raw of vtt.split(/\r?\n/)) {
+    let line = raw;
+    if (/^\d{2}:\d{2}/.test(line)) continue;
+    if (/^WEBVTT/i.test(line)) continue;
+    if (/^Kind:/i.test(line)) continue;
+    if (/^Language:/i.test(line)) continue;
+    line = line.replace(/<[^>]*>/g, '');
+    line = line.trim();
+    if (!line) continue;
+    line = line.replace(/\s+/g, ' ');
+    if (out.length && out[out.length - 1].toLowerCase() === line.toLowerCase()) continue;
+    out.push(line);
+  }
+  let text = '';
+  for (const l of out) {
+    text += l + ' ';
+    if (/[.!?]\s*$/.test(l)) text += '\n';
+  }
+  return text.trim() + '\n';
+}
+
+function collectUrls(argv) {
+  const urls = [];
+  for (const a of argv) {
+    if (fs.existsSync(a) && (a.endsWith('.txt') || a.endsWith('.url'))) {
+      if (a.endsWith('.txt')) {
+        for (const l of fs.readFileSync(a, 'utf8').split(/\r?\n/)) {
+          const t = l.trim();
+          if (/^https?:\/\//i.test(t)) urls.push(t);
+        }
+      } else {
+        for (const l of fs.readFileSync(a, 'utf8').split(/\r?\n/)) {
+          const m = l.match(/^URL=(.+)$/i);
+          if (m) urls.push(m[1].trim());
+        }
+      }
+    } else {
+      urls.push(a);
+    }
+  }
+  return urls;
+}
+
+function expandPlaylist(url, nodeRuntime, cookieArg) {
+  if (!/playlist/i.test(url)) return [url];
+  const r = spawnSync('yt-dlp', ['--quiet', '-x', '--flat-playlist', '--print', 'webpage_url',
+    '--js-runtimes', nodeRuntime, '--cookies-from-browser', cookieArg, url], { encoding: 'utf8' });
+  if (r.status !== 0 || !r.stdout) return [url];
+  const out = r.stdout.trim().split(/\r?\n/).filter(Boolean);
+  return out.length ? out : [url];
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  let dump = false, verbose = false;
+  let browser = 'firefox';
+  let profile = null;
+  let nodePath = null;
+  const rawUrls = [];
+  let usageFlag = false;
+
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === '-h' || a === '--help') usageFlag = true;
+    else if (a === '-V' || a === '--verbose') verbose = true;
+    else if (a === '--dump') dump = true;
+    else if (a === '--browser') { browser = args[++i]; }
+    else if (a === '--profile') { profile = args[++i]; }
+    else if (a === '--node') { nodePath = args[++i]; }
+    else if (a === '--subs') { /* default */ }
+    else rawUrls.push(a);
+  }
+
+  if (usageFlag || rawUrls.length === 0) usage();
+
+  const urls = collectUrls(rawUrls);
+  if (urls.length === 0) { console.error('No URLs found.'); process.exit(1); }
+
+  // clean old subs files
+  for (const f of fs.readdirSync(TMP)) {
+    if (/^subs\..+\.(vtt|txt)$/.test(f)) {
+      try { fs.unlinkSync(path.join(TMP, f)); } catch (e) {}
+    }
+  }
+
+  const nodeRuntime = 'node:' + (nodePath || process.execPath);
+  const prof = profile || detectBrowserProfile(browser);
+  const cookieArg = prof ? `${browser}:${prof}` : browser;
+
+  // expand playlists
+  let allUrls = [];
+  for (const u of urls) allUrls = allUrls.concat(expandPlaylist(u, nodeRuntime, cookieArg));
+
+  const playlistFile = path.join(TMP, 'ytt.playlist.txt');
+  fs.writeFileSync(playlistFile, allUrls.join('\n') + '\n');
+
+  const ytdlpArgs = [
+    verbose ? '' : '--quiet',
+    '--no-write-comments', '--ignore-no-formats-error', '--no-playlist', '--no-write-thumbnail',
+    '--skip-download', '--write-subs', '--write-auto-subs',
+    '--extractor-args', 'youtube:skip=translated_subs',
+    '-o', path.join(TMP, 'subs.%(id)s'),
+    '--js-runtimes', nodeRuntime,
+    '--cookies-from-browser', cookieArg,
+    '--batch-file', playlistFile,
+  ].filter(Boolean);
+
+  const proc = spawnSync('yt-dlp', ytdlpArgs, { stdio: verbose ? 'inherit' : 'pipe', encoding: 'utf8' });
+  if (proc.status !== 0) {
+    console.error('yt-dlp failed:', (proc.stderr || '').trim());
+    process.exit(proc.status || 1);
+  }
+
+  // convert each vtt
+  const vtts = fs.readdirSync(TMP).filter(f => /^subs\..+\.vtt$/.test(f));
+  if (vtts.length === 0) {
+    console.error('No subtitles downloaded (video may have no captions).');
+    process.exit(0);
+  }
+  for (const vttName of vtts) {
+    const vttPath = path.join(TMP, vttName);
+    const txtName = vttName.replace(/\.vtt$/, '.txt');
+    const txtPath = path.join(TMP, txtName);
+    const vtt = fs.readFileSync(vttPath, 'utf8');
+    const transcript = vttToTranscript(vtt);
+    fs.writeFileSync(txtPath, transcript);
+    if (dump) process.stdout.write(fs.readFileSync(txtPath, 'utf8'));
+  }
+}
+
+main();
