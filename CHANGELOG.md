@@ -13,3 +13,4 @@
 - Moved `setup-matt-pocock-skills` from `skills/in-progress/` to `skills/engineering/`; added it to plugin.json skills array, top-level README.md, and wrote docs/engineering/setup-matt-pocock-skills.md.
 - README.md notes this repo temporarily hosts a modified `setup-matt-pocock-skills` (Gitea/`tea` support) pending acceptance at mattpocock/skills#1300; to be removed and replaced by the upstream skill once merged.
 - Added the one-step Claude Code own-marketplace install (`/plugin install audioscavenger-skills --marketplace https://gitea.derewonko.com/audioscavenger/skills.git`) to install-block.md (canonical) and README.md; retest queued in task 0002.
+- Finished task 0001: dropped Matt's skill reference from plugin.json (ships exactly one skill, yt-transcript); rewrote README.md to remove Matt's storyline and focus on the existing plugin (yt-transcript) and manual install instructions.
