@@ -40,10 +40,9 @@ Cloned upstream skills repo, deleted most skills, kept the bucket layout, kept y
 ## Phase 4 - live sync (DONE)
 - [x] yt-transcript symlinked into both ~/.claude/skills and ~/.agents/skills (real symlinks via busybox ln), pointing at the repo. Auto-updates on git pull.
 
-## Open questions
+## Decisions applied (no longer open)
 - .agents/adr/ removed: contained only upstream decision records. Recreate with our own ADRs when needed.
 - Em-dash rule from CLAUDE.md still applies: no em dashes in prose.
-- Plugin ships zero skills while yt-transcript stays in in-progress. Reconsider promoting when ready.
 ## Context carried from the throwaway session
 - Identity: user audioscavenger, email dev@derewonko.com. Repo is private.
 - yt-transcript skill details: invokes `yta.cmd --subs --dump "<URL>"`. Produces VTT at /tmp/subs.raw_<video_id>.en.vtt and plain-text transcript at /tmp/subs.<video_id>.en.txt, also prints transcript to stdout. English only. Depends on busybox, yt-dlp, node (auto-detected), and a Firefox cookie profile (auto-detected). No API key or credits. SKILL.md follows skill-creator rules: only name + description in frontmatter, pushy description, untrusted-content warning.
