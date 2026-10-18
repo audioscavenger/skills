@@ -15,9 +15,9 @@ Improve yt-transcript and publish it as a promoted tool, so the plugin ships at 
 - [x] Review yt-transcript SKILL.md for robustness (triggering, description accuracy, invocation rules). (description updated to trigger on any YouTube URL; Testing section added)
 - [x] Review the ytt.cmd tool for robustness (trimmed to transcript-only; removed --lang so it uses the video's own language (original or auto CC); smoke-tested on jNQXAC9IVRw).
 - [x] Make output storage dir parametrable (--output-dir/--out/--storage, YTT_STORAGE_DIR env, ~/.config/yt-transcript/config.json) defaulting to ~/.config/yt-transcript/history; reuse cached subs for repeated video.
-- [ ] Add Chrome/Chromium support: task to find a way to detect the user profile path for Chrome/Chromium on Windows/macOS/Linux.
-- [ ] Add task to verify yt-dlp compatibility with just a profile path for Chrome/Chromium (cookies-from-browser chrome:<path>).
-- [ ] Add task to update ytt.js with the Chrome/Chromium detection + mechanic (browser selection via config `browser`: firefox|chrome|chromium|edge).
+- [x] Detect user profile path for Chrome/Chromium/Edge on Windows (via `Local State` JSON, fallback `Default`). macOS/Linux paths added.
+- [x] Verify yt-dlp compatibility with profile path for Chromium and Edge (`--cookies-from-browser chromium:<path>`, `edge:<path>`); both work.
+- [x] Update ytt.js with Chrome/Chromium/Edge detection + mechanic (browser selection via config `browser` or `--browser`). Added `--scan-browsers`/`--auto-discover`/`--list-browsers` to rebuild config.json.
 - [x] Convert ytt.cmd (Windows batch) to a Node.js script (ytt.js), preserving CLI and behavior, so the skill works cross-platform. Removed ytt.cmd after verification (smoke-tested on jNQXAC9IVRw).
 - [x] Add/maintain comments in ytt.js (explain each function's purpose and the yt-dlp invocation) per writing-for-agents maintainability guidance. (one-line purpose comment above each function)
 

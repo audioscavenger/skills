@@ -86,6 +86,7 @@ function usage() {
   console.log('          --browser <name>  use browser cookies; *firefox');
   console.log('          --profile <path>  browser profile path if not default');
   console.log('          --output-dir <dir>  where to store subs/transcripts (default: OS temp dir)');
+  console.log('          --scan-browsers   auto-detect installed browsers and write config.json');
   console.log('          --node <path>     use node at path for yt-dlp js runtime');
   console.log('          -V | --verbose    disable quiet mode');
   console.log('          --help            show this help');
@@ -93,51 +94,102 @@ function usage() {
 }
 
 // --- browser profile detection (Firefox) ---
-// Detect the default Firefox profile directory for the current OS by parsing profiles.ini.
+// Detect the default profile directory for a browser on the current OS.
 // Returns the absolute profile path, or null if not found.
 function detectBrowserProfile(browser) {
-  if (browser !== 'firefox') return null;
-  let ffDir;
-  if (process.platform === 'win32') ffDir = path.join(process.env.APPDATA || '', 'Mozilla', 'Firefox');
-  else if (process.platform === 'darwin') ffDir = path.join(os.homedir(), 'Library', 'Application Support', 'Firefox');
-  else ffDir = path.join(os.homedir(), '.mozilla', 'firefox');
+  const home = os.homedir();
+  const name = (browser || '').toLowerCase();
 
-  const iniPath = path.join(ffDir, 'profiles.ini');
-  if (!fs.existsSync(iniPath)) return null;
+  // Firefox family
+  if (name === 'firefox') {
+    let ffDir;
+    if (process.platform === 'win32') ffDir = path.join(process.env.APPDATA || '', 'Mozilla', 'Firefox');
+    else if (process.platform === 'darwin') ffDir = path.join(home, 'Library', 'Application Support', 'Firefox');
+    else ffDir = path.join(home, '.mozilla', 'firefox');
 
-  const lines = fs.readFileSync(iniPath, 'utf8').split(/\r?\n/);
-  let curPath = null, curDefault = false, inInstall = false;
-  let relPath = null;
-  const commit = () => {
-    if (inInstall && !relPath && curPath) relPath = curPath;
-    if (!inInstall && curDefault && !relPath && curPath) { relPath = curPath; curDefault = false; }
-  };
-  for (const raw of lines) {
-    const line = raw.trim();
-    if (line.startsWith('[')) {
-      commit();
-      curPath = null; curDefault = false;
-      inInstall = line.toLowerCase().startsWith('[install');
-    } else {
-      const idx = line.indexOf('=');
-      if (idx > 0) {
-        const key = line.slice(0, idx).trim();
-        const val = line.slice(idx + 1).trim();
-        if (key.toLowerCase() === 'path') curPath = val;
-        if (key.toLowerCase() === 'default') {
-          if (val === '1') curDefault = true;
-          if (val.includes('/') || val.includes('\\')) relPath = val; // Default=... path form
+    const iniPath = path.join(ffDir, 'profiles.ini');
+    if (!fs.existsSync(iniPath)) return null;
+
+    const lines = fs.readFileSync(iniPath, 'utf8').split(/\r?\n/);
+    let curPath = null, curDefault = false, inInstall = false;
+    let relPath = null;
+    const commit = () => {
+      if (inInstall && !relPath && curPath) relPath = curPath;
+      if (!inInstall && curDefault && !relPath && curPath) { relPath = curPath; curDefault = false; }
+    };
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (line.startsWith('[')) {
+        commit();
+        curPath = null; curDefault = false;
+        inInstall = line.toLowerCase().startsWith('[install');
+      } else {
+        const idx = line.indexOf('=');
+        if (idx > 0) {
+          const key = line.slice(0, idx).trim();
+          const val = line.slice(idx + 1).trim();
+          if (key.toLowerCase() === 'path') curPath = val;
+          if (key.toLowerCase() === 'default') {
+            if (val === '1') curDefault = true;
+            if (val.includes('/') || val.includes('\\\\')) relPath = val;
+          }
         }
       }
     }
-  }
-  commit();
-  if (!relPath && curPath && curDefault) relPath = curPath;
-  if (!relPath) return null;
+    commit();
+    if (!relPath && curPath && curDefault) relPath = curPath;
+    if (!relPath) return null;
 
-  const candidate = path.isAbsolute(relPath) ? relPath : path.join(ffDir, relPath);
-  if (fs.existsSync(candidate)) return candidate;
+    const candidate = path.isAbsolute(relPath) ? relPath : path.join(ffDir, relPath);
+    if (fs.existsSync(candidate)) return candidate;
+    return null;
+  }
+
+  // Chromium family (Chrome, Chromium, Edge, Brave, Vivaldi, Opera)
+  const chromiumBases = {
+    chrome: process.platform === 'win32' ? path.join(process.env.LOCALAPPDATA || '', 'Google', 'Chrome', 'User Data')
+      : process.platform === 'darwin' ? path.join(home, 'Library', 'Application Support', 'Google', 'Chrome')
+      : path.join(home, '.config', 'google-chrome'),
+    chromium: process.platform === 'win32' ? path.join(process.env.LOCALAPPDATA || '', 'Chromium', 'User Data')
+      : process.platform === 'darwin' ? path.join(home, 'Library', 'Application Support', 'Chromium')
+      : path.join(home, '.config', 'chromium'),
+    edge: process.platform === 'win32' ? path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'Edge', 'User Data')
+      : process.platform === 'darwin' ? path.join(home, 'Library', 'Application Support', 'Microsoft Edge')
+      : path.join(home, '.config', 'microsoft-edge'),
+  };
+  const baseDir = chromiumBases[name];
+  if (!baseDir || !fs.existsSync(baseDir)) return null;
+
+  // read Local State to find the default/last-used profile
+  let profileName = 'Default';
+  const localState = path.join(baseDir, 'Local State');
+  if (fs.existsSync(localState)) {
+    try {
+      const ls = JSON.parse(fs.readFileSync(localState, 'utf8'));
+      const info = ls && ls.profile && ls.profile.info_cache;
+      const lastUsed = ls && ls.profile && ls.profile.last_used;
+      if (lastUsed && info && info[lastUsed]) profileName = lastUsed;
+      else if (info) {
+        const keys = Object.keys(info);
+        if (keys.length) profileName = keys[0];
+      }
+    } catch (e) { /* ignore */ }
+  }
+  const profPath = path.join(baseDir, profileName);
+  if (fs.existsSync(profPath)) return profPath;
+  const def = path.join(baseDir, 'Default');
+  if (fs.existsSync(def)) return def;
   return null;
+}
+
+// Scan all supported browsers and return [{name, profile}] for those found.
+function scanBrowsers() {
+  const found = [];
+  for (const name of ['firefox', 'chrome', 'chromium', 'edge']) {
+    const prof = detectBrowserProfile(name);
+    if (prof) found.push({ name, profile: prof });
+  }
+  return found;
 }
 
 function detectNodePath() {
@@ -209,6 +261,7 @@ function main() {
   let profile = null;
   let nodePath = null;
   let outputDirCli = null;
+  let scanBrowsersFlag = false;
   const rawUrls = [];
   let usageFlag = false;
 
@@ -221,8 +274,28 @@ function main() {
     else if (a === '--profile') { profile = args[++i]; }
     else if (a === '--node') { nodePath = args[++i]; }
     else if (a === '--output-dir' || a === '--out' || a === '--storage') { outputDirCli = args[++i]; }
+    else if (a === '--scan-browsers' || a === '--auto-discover' || a === '--list-browsers') { scanBrowsersFlag = true; }
     else if (a === '--subs') { /* default */ }
     else rawUrls.push(a);
+  }
+
+  if (scanBrowsersFlag) {
+    const found = scanBrowsers();
+    const cfg = loadConfig();
+    cfg.browsers = found;
+    if (!found.some(b => b.name === cfg.defaultBrowser)) {
+      cfg.defaultBrowser = found.length ? found[0].name : 'firefox';
+    }
+    try {
+      fs.mkdirSync(CONFIG_DIR, { recursive: true });
+      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2) + '\n', 'utf8');
+    } catch (e) { console.error('Failed to write config:', e.message); }
+    console.log('Detected browsers:');
+    if (found.length === 0) console.log('  (none)');
+    for (const b of found) console.log(`  - ${b.name}: ${b.profile}`);
+    console.log('Default browser:', cfg.defaultBrowser);
+    console.log('Config written to', CONFIG_FILE);
+    process.exit(0);
   }
 
   if (usageFlag || rawUrls.length === 0) usage();

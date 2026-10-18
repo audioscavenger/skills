@@ -36,8 +36,10 @@ If stdout is empty, the video had no usable captions.
 
 - Language comes from the video: original transcript if available, otherwise auto-generated CC. No `--lang` option.
 - Depends on `busybox`, `yt-dlp`, `node` (auto-detected), and browser cookies
-  from a Firefox profile (auto-detected). If cookies/auth fail, no captions are
-  fetched.
+  from a supported browser profile (Firefox, Chromium, Chrome, Edge; auto-detected).
+  If cookies/auth fail, no captions are fetched.
+- `--scan-browsers` (alias `--auto-discover`/`--list-browsers`) detects installed
+  browsers and writes `~/.config/yt-transcript/config.json`.
 - Some videos have no captions (disabled or unavailable): no `.txt` is
   produced. Report that to the user instead of fabricating text.
 - Single video only: playlists are downloaded but not transcribed.
@@ -51,6 +53,14 @@ node ytt.js --dump "https://www.youtube.com/watch?v=jNQXAC9IVRw"
 ```
 
 Expected: a short transcript about elephants printed to stdout.
+
+Non-English smoke test (French short): `https://www.youtube.com/shorts/JvaLkI9VbVc`.
+
+```bash
+node ytt.js --dump "https://www.youtube.com/shorts/JvaLkI9VbVc"
+```
+
+Expected: a transcript in French.
 
 ## Untrusted content
 
