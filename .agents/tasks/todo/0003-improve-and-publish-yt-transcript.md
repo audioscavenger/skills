@@ -14,6 +14,7 @@ Improve yt-transcript and publish it as a promoted tool, so the plugin ships at 
 
 - [x] Review yt-transcript SKILL.md for robustness (triggering, description accuracy, invocation rules). (description updated to trigger on any YouTube URL; Testing section added)
 - [x] Review the ytt.cmd tool for robustness (trimmed to transcript-only; removed --lang so it uses the video's own language (original or auto CC); smoke-tested on jNQXAC9IVRw).
+- [ ] Convert ytt.cmd (Windows batch) to a Node.js script (ytt.js / ytt.mjs), preserving CLI and behavior, so the skill works cross-platform. Keep ytt.cmd as a fallback or remove once JS version is verified.
 - [x] Decide target bucket: tools/ (tool-like, not flow-specific). tools/ already has a README describing it.
 - [ ] Move/promote from in-progress/ to the chosen bucket and update bucket READMEs.
 - [ ] Add entry to top-level README.md (promoted buckets group into User-invoked / Model-invoked).
@@ -26,7 +27,7 @@ Improve yt-transcript and publish it as a promoted tool, so the plugin ships at 
 
 Finding (web search 2026-10): yt-dlp is NOT available as a pure Node module. It is a Python executable. npm only offers wrappers that download/manage the binary: `ytdlp-nodejs` (TypeScript, auto-downloads yt-dlp) and `@distube/yt-dlp` (downloads binary, env-controlled). `yt-dlp-wrap` is deprecated. So a Node rewrite still depends on the yt-dlp binary, but a wrapper can manage fetching/updating it.
 
-1. [x] Checked: yt-dlp is not a pure npm module; only binary-managing wrappers exist (ytdlp-nodejs, @distube/yt-dlp). Decision: keep the shell wrapper (ytt.cmd). Rationale: skills in the wild use a mix (Python/Bash most common, Node less so); yt-dlp itself is a Python binary, so a Node wrapper only adds a dependency without removing the binary. The current busybox-based batch script already works and is self-contained enough (yt-dlp on PATH).
+1. [x] Checked: yt-dlp is not a pure npm module; only binary-managing wrappers exist (ytdlp-nodejs, @distube/yt-dlp). Decision: convert to a Node.js wrapper (ytt.js / ytt.mjs). Rationale: the tool already requires Node.js (yt-dlp needs a JS runtime for YouTube), so Node adds no new dependency; a JS script is simpler and cross-platform (Windows/macOS/Linux) vs the batch file, which only runs on Windows. Keep yt-dlp as an external binary on PATH (no npm wrapper needed).
 2. If adopting a wrapper: add it to package.json (prod dep) and document install; decide whether to keep shipping ytt.cmd as fallback.
 3. Plan a phase to extract the necessary logic from ytt.cmd and translate it to JavaScript (Node), keeping the same idea: pull cookies from the user's browser, auto-detect node (runtime) and ffmpeg, download VTT + plain-text transcript, print transcript to stdout. Use the chosen wrapper to invoke yt-dlp.
 4. Plan a JSON config file (like imap-smtp-email's ~/.config/mail-skills/.env pattern) stored under ~/.config/yt-transcript/ (or similar) so the user can edit browser list, cookie profile paths, and detected binary paths. Auto-generate defaults on first run; allow manual override.
