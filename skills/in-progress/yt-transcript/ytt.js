@@ -1,4 +1,16 @@
 #!/usr/bin/env node
+/*
+ * ytt.js - fetch a YouTube video's transcript (VTT + plain text).
+ *
+ * Cross-platform (Windows / macOS / Linux). Requires: node, yt-dlp on PATH, busybox.
+ * Subs are stored in ~/.config/yt-transcript/history by default (override with
+ * --output-dir or YTT_STORAGE_DIR). Re-running for the same video reuses cached subs.
+ *
+ * Examples (canonical test video):
+ *   Windows:  node ytt.js --dump "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+ *   macOS:    node ytt.js --dump "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+ *   Linux:    node ytt.js --dump "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+ */
 // ytt.js - fetch a YouTube video's transcript (VTT + plain text).
 // Wraps yt-dlp (must be on PATH). Node.js is the runtime and yt-dlp's JS engine.
 // Cross-platform: Windows / macOS / Linux.
@@ -182,18 +194,14 @@ function main() {
   if (urls.length === 0) { console.error('No URLs found.'); process.exit(1); }
 
   const cfg = loadConfig();
+  const defaultStorage = path.join(os.homedir(), '.config', 'yt-transcript', 'history');
   const outputDir = outputDirCli
     || process.env.YTT_STORAGE_DIR || process.env.YTT_OUTPUT_DIR
     || cfg.YTT_STORAGE_DIR || cfg.YTT_OUTPUT_DIR
-    || TMP;
+    || defaultStorage;
   try { fs.mkdirSync(outputDir, { recursive: true }); } catch (e) {}
 
-  // clean old subs files
-  for (const f of fs.readdirSync(outputDir)) {
-    if (/^subs\..+\.(vtt|txt)$/.test(f)) {
-      try { fs.unlinkSync(path.join(outputDir, f)); } catch (e) {}
-    }
-  }
+  // No blanket cleanup: keep cached subs so repeated runs for the same video skip the download.
 
   const nodeRuntime = 'node:' + (nodePath || process.execPath);
   const prof = profile || detectBrowserProfile(browser);
@@ -203,9 +211,23 @@ function main() {
   let allUrls = [];
   for (const u of urls) allUrls = allUrls.concat(expandPlaylist(u, nodeRuntime, cookieArg));
 
+  // cache check: skip download if every requested video already has a VTT on disk
+  function videoIdFromUrl(u) {
+    let m = u.match(/[?&]v=([^&]+)/);
+    if (m) return m[1];
+    m = u.match(/youtu\.be\/([^?]+)/);
+    if (m) return m[1];
+    return null;
+  }
+  const requestedIds = allUrls.map(videoIdFromUrl).filter(Boolean);
+  const allCached = requestedIds.length > 0 && requestedIds.every(id =>
+    fs.readdirSync(outputDir).some(f => new RegExp('^subs\\.' + id.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&') + '\\..+\\.vtt$').test(f))
+  );
+
   const playlistFile = path.join(TMP, 'ytt.playlist.txt');
   fs.writeFileSync(playlistFile, allUrls.join('\n') + '\n');
 
+  if (!allCached) {
   const ytdlpArgs = [
     verbose ? '' : '--quiet',
     '--no-write-comments', '--ignore-no-formats-error', '--no-playlist', '--no-write-thumbnail',
@@ -222,6 +244,7 @@ function main() {
     console.error('yt-dlp failed:', (proc.stderr || '').trim());
     process.exit(proc.status || 1);
   }
+  } // end if (!allCached)
 
   // convert each vtt
   const vtts = fs.readdirSync(outputDir).filter(f => /^subs\..+\.vtt$/.test(f));
