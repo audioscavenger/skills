@@ -32,7 +32,10 @@ Cloned upstream skills repo, deleted most skills, kept the bucket layout, kept y
 - [x] Verify package.json name/description/repository (audioscavenger-skills, Eric Derewonko, gitea.derewonko.com/audioscavenger/skills).
 - [x] Stage all deletions + edits.
 - [x] Verify .gitignore is not hiding wanted files or tracking junk (node_modules excluded; key files tracked-ok).
-- [ ] Run claude plugin validate if plugin infra kept.
+- [x] Rewrite README.md to remove Matt's storyline and focus on existing plugin (yt-transcript) and install instructions.
+- [x] Fix plugin.json to reference only yt-transcript (was including setup-matt-pocock-skills).
+---
+<!-- Note: "claude plugin validate" moved to task 0004: restore-marketplace-install.md -->
 ## Phase 3 - commit (DONE)
 - [x] Create orphan branch clean-main.
 - [x] Stage all deletions + edits (git add -A).

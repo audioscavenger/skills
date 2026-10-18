@@ -14,6 +14,7 @@ When skills are promoted and the repo is published to a marketplace, restore the
 
 - [ ] Promote at least one skill (see 0003) so the plugin ships something.
 - [ ] Publish repo / register in Claude Code official marketplace (or own marketplace).
+- [ ] Run `claude plugin validate . --strict` on `.claude-plugin/plugin.json` + `.claude-plugin/marketplace.json` (non-breaking; no Claude CLI installed, validate when available).
 - [ ] Restore `.agents/install-block-published-backup.md` content into README "Installation" section.
 - [ ] Reconcile with .agents/install-block.md (canonical install block) and .claude-plugin manifests.
 - [ ] Set up update channel + remote endpoint (see 0002).
