@@ -14,7 +14,7 @@ Improve yt-transcript and publish it as a promoted tool, so the plugin ships at 
 
 - [x] Review yt-transcript SKILL.md for robustness (triggering, description accuracy, invocation rules). (description updated to trigger on any YouTube URL; Testing section added)
 - [x] Review the ytt.cmd tool for robustness (trimmed to transcript-only; removed --lang so it uses the video's own language (original or auto CC); smoke-tested on jNQXAC9IVRw).
-- [ ] Decide target bucket: tools/ (tool-like, not flow-specific) vs engineering/. tools/ already has a README describing it.
+- [x] Decide target bucket: tools/ (tool-like, not flow-specific). tools/ already has a README describing it.
 - [ ] Move/promote from in-progress/ to the chosen bucket and update bucket READMEs.
 - [ ] Add entry to top-level README.md (promoted buckets group into User-invoked / Model-invoked).
 - [ ] Add entry to .claude-plugin/plugin.json skills array.
