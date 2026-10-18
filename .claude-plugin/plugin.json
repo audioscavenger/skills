@@ -10,13 +10,11 @@
   "repository": "https://gitea.derewonko.com/audioscavenger/skills",
   "license": "MIT",
   "keywords": [
-    "engineering",
-    "skills",
-    "tdd",
-    "code-review",
-    "grilling",
-    "domain-modeling",
-    "productivity",
+    "youtube",
+    "transcript",
+    "captions",
+    "subtitles",
+    "yt-dlp",
     "tools"
   ],
   "skills": [
