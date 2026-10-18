@@ -15,6 +15,7 @@ Improve yt-transcript and publish it as a promoted tool, so the plugin ships at 
 - [x] Review yt-transcript SKILL.md for robustness (triggering, description accuracy, invocation rules). (description updated to trigger on any YouTube URL; Testing section added)
 - [x] Review the ytt.cmd tool for robustness (trimmed to transcript-only; removed --lang so it uses the video's own language (original or auto CC); smoke-tested on jNQXAC9IVRw).
 - [x] Convert ytt.cmd (Windows batch) to a Node.js script (ytt.js), preserving CLI and behavior, so the skill works cross-platform. Removed ytt.cmd after verification (smoke-tested on jNQXAC9IVRw).
+- [ ] Add/maintain comments in ytt.js (explain each function's purpose and the yt-dlp invocation) per writing-for-agents maintainability guidance.
 
 ## Implementation plan (from grilling)
 

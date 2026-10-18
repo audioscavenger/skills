@@ -11,6 +11,7 @@ const { spawnSync } = require('child_process');
 const TMP = os.tmpdir();
 const SUBS_PREFIX = 'subs.';
 
+// Print usage text and exit.
 function usage() {
   console.log(`${path.basename(process.argv[1])} [options] <"URL" | url_list.txt | shortcut.url>`);
   console.log('          --dump          also dump transcript to stdout');
@@ -23,6 +24,8 @@ function usage() {
 }
 
 // --- browser profile detection (Firefox) ---
+// Detect the default Firefox profile directory for the current OS by parsing profiles.ini.
+// Returns the absolute profile path, or null if not found.
 function detectBrowserProfile(browser) {
   if (browser !== 'firefox') return null;
   let ffDir;
@@ -72,6 +75,7 @@ function detectNodePath() {
   return process.execPath;
 }
 
+// Convert a VTT subtitle file's contents into a plain-text transcript.
 function vttToTranscript(vtt) {
   const out = [];
   for (const raw of vtt.split(/\r?\n/)) {
@@ -95,6 +99,7 @@ function vttToTranscript(vtt) {
   return text.trim() + '\n';
 }
 
+// Collect video URLs from CLI args; expand .txt (one URL per line) and .url (shortcut) files.
 function collectUrls(argv) {
   const urls = [];
   for (const a of argv) {
@@ -117,6 +122,7 @@ function collectUrls(argv) {
   return urls;
 }
 
+// Expand a playlist URL into individual video URLs via yt-dlp; pass through non-playlist URLs unchanged.
 function expandPlaylist(url, nodeRuntime, cookieArg) {
   if (!/playlist/i.test(url)) return [url];
   const r = spawnSync('yt-dlp', ['--quiet', '-x', '--flat-playlist', '--print', 'webpage_url',
@@ -126,6 +132,7 @@ function expandPlaylist(url, nodeRuntime, cookieArg) {
   return out.length ? out : [url];
 }
 
+// Entry point: parse args, fetch subtitles via yt-dlp, convert VTT to transcript, dump if requested.
 function main() {
   const args = process.argv.slice(2);
   let dump = false, verbose = false;
