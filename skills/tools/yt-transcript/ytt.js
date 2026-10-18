@@ -11,30 +11,26 @@
  *   macOS:    node ytt.js --dump "https://www.youtube.com/watch?v=jNQXAC9IVRw"
  *   Linux:    node ytt.js --dump "https://www.youtube.com/watch?v=jNQXAC9IVRw"
  */
-// ytt.js - fetch a YouTube video's transcript (VTT + plain text).
-// Wraps yt-dlp (must be on PATH). Node.js is the runtime and yt-dlp's JS engine.
-// Cross-platform: Windows / macOS / Linux.
 
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { spawnSync } = require('child_process');
 
+// ---------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------
 const TMP = os.tmpdir();
-const SUBS_PREFIX = 'subs.';
 const CONFIG_DIR = path.join(os.homedir(), '.config', 'yt-transcript');
 const CONFIG_FILE = path.join(CONFIG_DIR, 'config.json');
 const LEGACY_ENV = path.join(CONFIG_DIR, '.env');
+const DEFAULT_STORAGE = path.join(CONFIG_DIR, 'history');
 
-// Load ~/.config/yt-transcript/config.json (JSON) if present.
-// Config shape:
-//   { "defaultBrowser": "firefox",
-//     "browsers": [ { "name": "firefox", "profile": "/path/or/null" }, ... ],
-//     "storageDir": null }
-// Migrates legacy flat config (.env or old {browser,profile,storageDir}) on first run.
+// ---------------------------------------------------------------------------
+// Config (JSON, with legacy .env migration)
+// ---------------------------------------------------------------------------
 function normalizeConfig(cfg) {
   const norm = { defaultBrowser: 'firefox', browsers: [], storageDir: null };
-  // legacy flat keys
   if (cfg.browser || cfg.defaultBrowser) norm.defaultBrowser = cfg.browser || cfg.defaultBrowser;
   if (cfg.profile) {
     const b = norm.defaultBrowser;
@@ -43,19 +39,14 @@ function normalizeConfig(cfg) {
   if (cfg.storageDir || cfg.YTT_STORAGE_DIR || cfg.YTT_OUTPUT_DIR) {
     norm.storageDir = cfg.storageDir || cfg.YTT_STORAGE_DIR || cfg.YTT_OUTPUT_DIR;
   }
-  // new shape
   if (Array.isArray(cfg.browsers)) norm.browsers = cfg.browsers;
   if (cfg.defaultBrowser) norm.defaultBrowser = cfg.defaultBrowser;
   if (cfg.storageDir !== undefined) norm.storageDir = cfg.storageDir;
-  // ensure default browser has an entry (auto-detect if missing)
   if (!norm.browsers.some(b => b.name === norm.defaultBrowser)) {
-    const prof = detectBrowserProfile(norm.defaultBrowser);
-    norm.browsers.push({ name: norm.defaultBrowser, profile: prof });
+    norm.browsers.push({ name: norm.defaultBrowser, profile: detectBrowserProfile(norm.defaultBrowser) });
   }
-  // auto-detect firefox if no browsers at all
   if (norm.browsers.length === 0) {
-    const prof = detectBrowserProfile('firefox');
-    norm.browsers.push({ name: 'firefox', profile: prof });
+    norm.browsers.push({ name: 'firefox', profile: detectBrowserProfile('firefox') });
     norm.defaultBrowser = 'firefox';
   }
   return norm;
@@ -79,88 +70,54 @@ function loadConfig() {
   return norm;
 }
 
-// Print usage text and exit.
-function usage() {
-  console.log(`${path.basename(process.argv[1])} [options] <"URL" | url_list.txt | shortcut.url>`);
-  console.log('          --dump          also dump transcript to stdout');
-  console.log('          --browser <name>  use browser cookies; *firefox');
-  console.log('          --profile <path>  browser profile path if not default');
-  console.log('          --output-dir <dir>  where to store subs/transcripts (default: OS temp dir)');
-  console.log('          --scan-browsers   auto-detect installed browsers and write config.json');
-  console.log('          --node <path>     use node at path for yt-dlp js runtime');
-  console.log('          -V | --verbose    disable quiet mode');
-  console.log('          --help            show this help');
-  process.exit(99);
-}
+// ---------------------------------------------------------------------------
+// Browser profile detection
+// ---------------------------------------------------------------------------
+function detectFirefoxProfile() {
+  let ffDir;
+  if (process.platform === 'win32') ffDir = path.join(process.env.APPDATA || '', 'Mozilla', 'Firefox');
+  else if (process.platform === 'darwin') ffDir = path.join(os.homedir(), 'Library', 'Application Support', 'Firefox');
+  else ffDir = path.join(os.homedir(), '.mozilla', 'firefox');
 
-// --- browser profile detection (Firefox) ---
-// Detect the default profile directory for a browser on the current OS.
-// Returns the absolute profile path, or null if not found.
-function detectBrowserProfile(browser) {
-  const home = os.homedir();
-  const name = (browser || '').toLowerCase();
+  const iniPath = path.join(ffDir, 'profiles.ini');
+  if (!fs.existsSync(iniPath)) return null;
 
-  // Firefox family
-  if (name === 'firefox') {
-    let ffDir;
-    if (process.platform === 'win32') ffDir = path.join(process.env.APPDATA || '', 'Mozilla', 'Firefox');
-    else if (process.platform === 'darwin') ffDir = path.join(home, 'Library', 'Application Support', 'Firefox');
-    else ffDir = path.join(home, '.mozilla', 'firefox');
-
-    const iniPath = path.join(ffDir, 'profiles.ini');
-    if (!fs.existsSync(iniPath)) return null;
-
-    const lines = fs.readFileSync(iniPath, 'utf8').split(/\r?\n/);
-    let curPath = null, curDefault = false, inInstall = false;
-    let relPath = null;
-    const commit = () => {
-      if (inInstall && !relPath && curPath) relPath = curPath;
-      if (!inInstall && curDefault && !relPath && curPath) { relPath = curPath; curDefault = false; }
-    };
-    for (const raw of lines) {
-      const line = raw.trim();
-      if (line.startsWith('[')) {
-        commit();
-        curPath = null; curDefault = false;
-        inInstall = line.toLowerCase().startsWith('[install');
-      } else {
-        const idx = line.indexOf('=');
-        if (idx > 0) {
-          const key = line.slice(0, idx).trim();
-          const val = line.slice(idx + 1).trim();
-          if (key.toLowerCase() === 'path') curPath = val;
-          if (key.toLowerCase() === 'default') {
-            if (val === '1') curDefault = true;
-            if (val.includes('/') || val.includes('\\\\')) relPath = val;
-          }
+  const lines = fs.readFileSync(iniPath, 'utf8').split(/\r?\n/);
+  let curPath = null, curDefault = false, inInstall = false;
+  let relPath = null;
+  const commit = () => {
+    if (inInstall && !relPath && curPath) relPath = curPath;
+    if (!inInstall && curDefault && !relPath && curPath) { relPath = curPath; curDefault = false; }
+  };
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (line.startsWith('[')) {
+      commit();
+      curPath = null; curDefault = false;
+      inInstall = line.toLowerCase().startsWith('[install');
+    } else {
+      const idx = line.indexOf('=');
+      if (idx > 0) {
+        const key = line.slice(0, idx).trim();
+        const val = line.slice(idx + 1).trim();
+        if (key.toLowerCase() === 'path') curPath = val;
+        if (key.toLowerCase() === 'default') {
+          if (val === '1') curDefault = true;
+          if (val.includes('/') || val.includes('\\')) relPath = val;
         }
       }
     }
-    commit();
-    if (!relPath && curPath && curDefault) relPath = curPath;
-    if (!relPath) return null;
-
-    const candidate = path.isAbsolute(relPath) ? relPath : path.join(ffDir, relPath);
-    if (fs.existsSync(candidate)) return candidate;
-    return null;
   }
+  commit();
+  if (!relPath && curPath && curDefault) relPath = curPath;
+  if (!relPath) return null;
 
-  // Chromium family (Chrome, Chromium, Edge, Brave, Vivaldi, Opera)
-  const chromiumBases = {
-    chrome: process.platform === 'win32' ? path.join(process.env.LOCALAPPDATA || '', 'Google', 'Chrome', 'User Data')
-      : process.platform === 'darwin' ? path.join(home, 'Library', 'Application Support', 'Google', 'Chrome')
-      : path.join(home, '.config', 'google-chrome'),
-    chromium: process.platform === 'win32' ? path.join(process.env.LOCALAPPDATA || '', 'Chromium', 'User Data')
-      : process.platform === 'darwin' ? path.join(home, 'Library', 'Application Support', 'Chromium')
-      : path.join(home, '.config', 'chromium'),
-    edge: process.platform === 'win32' ? path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'Edge', 'User Data')
-      : process.platform === 'darwin' ? path.join(home, 'Library', 'Application Support', 'Microsoft Edge')
-      : path.join(home, '.config', 'microsoft-edge'),
-  };
-  const baseDir = chromiumBases[name];
+  const candidate = path.isAbsolute(relPath) ? relPath : path.join(ffDir, relPath);
+  return fs.existsSync(candidate) ? candidate : null;
+}
+
+function detectChromiumProfile(baseDir) {
   if (!baseDir || !fs.existsSync(baseDir)) return null;
-
-  // read Local State to find the default/last-used profile
   let profileName = 'Default';
   const localState = path.join(baseDir, 'Local State');
   if (fs.existsSync(localState)) {
@@ -178,11 +135,40 @@ function detectBrowserProfile(browser) {
   const profPath = path.join(baseDir, profileName);
   if (fs.existsSync(profPath)) return profPath;
   const def = path.join(baseDir, 'Default');
-  if (fs.existsSync(def)) return def;
+  return fs.existsSync(def) ? def : null;
+}
+
+function chromiumBaseDir(browser) {
+  const home = os.homedir();
+  const bases = {
+    chrome: process.platform === 'win32'
+      ? path.join(process.env.LOCALAPPDATA || '', 'Google', 'Chrome', 'User Data')
+      : process.platform === 'darwin'
+        ? path.join(home, 'Library', 'Application Support', 'Google', 'Chrome')
+        : path.join(home, '.config', 'google-chrome'),
+    chromium: process.platform === 'win32'
+      ? path.join(process.env.LOCALAPPDATA || '', 'Chromium', 'User Data')
+      : process.platform === 'darwin'
+        ? path.join(home, 'Library', 'Application Support', 'Chromium')
+        : path.join(home, '.config', 'chromium'),
+    edge: process.platform === 'win32'
+      ? path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'Edge', 'User Data')
+      : process.platform === 'darwin'
+        ? path.join(home, 'Library', 'Application Support', 'Microsoft Edge')
+        : path.join(home, '.config', 'microsoft-edge'),
+  };
+  return bases[browser] || null;
+}
+
+function detectBrowserProfile(browser) {
+  const name = (browser || '').toLowerCase();
+  if (name === 'firefox') return detectFirefoxProfile();
+  if (['chrome', 'chromium', 'edge'].includes(name)) {
+    return detectChromiumProfile(chromiumBaseDir(name));
+  }
   return null;
 }
 
-// Scan all supported browsers and return [{name, profile}] for those found.
 function scanBrowsers() {
   const found = [];
   for (const name of ['firefox', 'chrome', 'chromium', 'edge']) {
@@ -192,11 +178,55 @@ function scanBrowsers() {
   return found;
 }
 
-function detectNodePath() {
-  return process.execPath;
+// ---------------------------------------------------------------------------
+// URL handling
+// ---------------------------------------------------------------------------
+function collectUrls(argv) {
+  const urls = [];
+  for (const a of argv) {
+    if (fs.existsSync(a) && (a.endsWith('.txt') || a.endsWith('.url'))) {
+      if (a.endsWith('.txt')) {
+        for (const l of fs.readFileSync(a, 'utf8').split(/\r?\n/)) {
+          const t = l.trim();
+          if (/^https?:\/\//i.test(t)) urls.push(t);
+        }
+      } else {
+        for (const l of fs.readFileSync(a, 'utf8').split(/\r?\n/)) {
+          const m = l.match(/^URL=(.+)$/i);
+          if (m) urls.push(m[1].trim());
+        }
+      }
+    } else {
+      urls.push(a);
+    }
+  }
+  return urls;
 }
 
-// Convert a VTT subtitle file's contents into a plain-text transcript.
+function videoIdFromUrl(u) {
+  let m = u.match(/[?&]v=([^&]+)/);
+  if (m) return m[1];
+  m = u.match(/youtu\.be\/([^?]+)/);
+  if (m) return m[1];
+  m = u.match(/\/shorts\/([^?]+)/);
+  if (m) return m[1];
+  m = u.match(/\/embed\/([^?]+)/);
+  if (m) return m[1];
+  return null;
+}
+
+function expandPlaylist(url, nodeRuntime, cookieArg) {
+  if (!/playlist/i.test(url)) return [url];
+  const r = spawnSync('yt-dlp', ['--quiet', '-x', '--flat-playlist', '--print', 'webpage_url',
+    '--js-runtimes', nodeRuntime, '--cookies-from-browser', cookieArg, url], { encoding: 'utf8' });
+  if (r.status !== 0 || !r.stdout) return [url];
+  const out = r.stdout.trim().split(/\r?\n/).filter(Boolean);
+  return out.length ? out : [url];
+}
+
+// ---------------------------------------------------------------------------
+// VTT -> transcript
+// ---------------------------------------------------------------------------
 function vttToTranscript(vtt) {
   const out = [];
   for (const raw of vtt.split(/\r?\n/)) {
@@ -220,66 +250,52 @@ function vttToTranscript(vtt) {
   return text.trim() + '\n';
 }
 
-// Collect video URLs from CLI args; expand .txt (one URL per line) and .url (shortcut) files.
-function collectUrls(argv) {
-  const urls = [];
-  for (const a of argv) {
-    if (fs.existsSync(a) && (a.endsWith('.txt') || a.endsWith('.url'))) {
-      if (a.endsWith('.txt')) {
-        for (const l of fs.readFileSync(a, 'utf8').split(/\r?\n/)) {
-          const t = l.trim();
-          if (/^https?:\/\//i.test(t)) urls.push(t);
-        }
-      } else {
-        for (const l of fs.readFileSync(a, 'utf8').split(/\r?\n/)) {
-          const m = l.match(/^URL=(.+)$/i);
-          if (m) urls.push(m[1].trim());
-        }
-      }
-    } else {
-      urls.push(a);
-    }
+// ---------------------------------------------------------------------------
+// CLI
+// ---------------------------------------------------------------------------
+function usage() {
+  const name = path.basename(process.argv[1] || 'ytt.js');
+  console.log(`${name} [options] <"URL" | url_list.txt | shortcut.url>`);
+  console.log('          --dump            also dump transcript to stdout');
+  console.log('          --browser <name>  use browser cookies; firefox (default)');
+  console.log('          --profile <path>  browser profile path if not default');
+  console.log('          --output-dir <dir>  where to store subs/transcripts');
+  console.log('          --scan-browsers   auto-detect installed browsers, write config.json');
+  console.log('          --node <path>     use node at path for yt-dlp js runtime');
+  console.log('          -V | --verbose    disable quiet mode');
+  console.log('          --help            show this help');
+  process.exit(99);
+}
+
+function parseArgs(argv) {
+  const opts = {
+    dump: false, verbose: false, browser: null, profile: null,
+    nodePath: null, outputDir: null, scanBrowsers: false, urls: [], usage: false,
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '-h' || a === '--help') opts.usage = true;
+    else if (a === '-V' || a === '--verbose') opts.verbose = true;
+    else if (a === '--dump') opts.dump = true;
+    else if (a === '--browser') opts.browser = argv[++i];
+    else if (a === '--profile') opts.profile = argv[++i];
+    else if (a === '--node') opts.nodePath = argv[++i];
+    else if (a === '--output-dir' || a === '--out' || a === '--storage') opts.outputDir = argv[++i];
+    else if (a === '--scan-browsers' || a === '--auto-discover' || a === '--list-browsers') opts.scanBrowsers = true;
+    else if (a === '--subs') { /* default, ignored */ }
+    else opts.urls.push(a);
   }
-  return urls;
+  return opts;
 }
 
-// Expand a playlist URL into individual video URLs via yt-dlp; pass through non-playlist URLs unchanged.
-function expandPlaylist(url, nodeRuntime, cookieArg) {
-  if (!/playlist/i.test(url)) return [url];
-  const r = spawnSync('yt-dlp', ['--quiet', '-x', '--flat-playlist', '--print', 'webpage_url',
-    '--js-runtimes', nodeRuntime, '--cookies-from-browser', cookieArg, url], { encoding: 'utf8' });
-  if (r.status !== 0 || !r.stdout) return [url];
-  const out = r.stdout.trim().split(/\r?\n/).filter(Boolean);
-  return out.length ? out : [url];
-}
-
-// Entry point: parse args, fetch subtitles via yt-dlp, convert VTT to transcript, dump if requested.
+// ---------------------------------------------------------------------------
+// Main
+// ---------------------------------------------------------------------------
 function main() {
-  const args = process.argv.slice(2);
-  let dump = false, verbose = false;
-  let browser = null;
-  let profile = null;
-  let nodePath = null;
-  let outputDirCli = null;
-  let scanBrowsersFlag = false;
-  const rawUrls = [];
-  let usageFlag = false;
+  const opts = parseArgs(process.argv.slice(2));
+  if (opts.usage || opts.urls.length === 0 && !opts.scanBrowsers) usage();
 
-  for (let i = 0; i < args.length; i++) {
-    const a = args[i];
-    if (a === '-h' || a === '--help') usageFlag = true;
-    else if (a === '-V' || a === '--verbose') verbose = true;
-    else if (a === '--dump') dump = true;
-    else if (a === '--browser') { browser = args[++i]; }
-    else if (a === '--profile') { profile = args[++i]; }
-    else if (a === '--node') { nodePath = args[++i]; }
-    else if (a === '--output-dir' || a === '--out' || a === '--storage') { outputDirCli = args[++i]; }
-    else if (a === '--scan-browsers' || a === '--auto-discover' || a === '--list-browsers') { scanBrowsersFlag = true; }
-    else if (a === '--subs') { /* default */ }
-    else rawUrls.push(a);
-  }
-
-  if (scanBrowsersFlag) {
+  if (opts.scanBrowsers) {
     const found = scanBrowsers();
     const cfg = loadConfig();
     cfg.browsers = found;
@@ -298,29 +314,25 @@ function main() {
     process.exit(0);
   }
 
-  if (usageFlag || rawUrls.length === 0) usage();
-
-  const urls = collectUrls(rawUrls);
+  const urls = collectUrls(opts.urls);
   if (urls.length === 0) { console.error('No URLs found.'); process.exit(1); }
 
   const cfg = loadConfig();
   const defaultStorage = path.join(os.homedir(), '.config', 'yt-transcript', 'history');
-  const outputDir = outputDirCli
+  const outputDir = opts.outputDir
     || process.env.YTT_STORAGE_DIR || process.env.YTT_OUTPUT_DIR
     || cfg.storageDir
     || defaultStorage;
-  // browser/profile: CLI overrides config
-  if (!browser) browser = cfg.defaultBrowser || 'firefox';
+  try { fs.mkdirSync(outputDir, { recursive: true }); } catch (e) {}
+
+  const browser = opts.browser || cfg.defaultBrowser || 'firefox';
+  let profile = opts.profile;
   if (!profile) {
     const entry = (cfg.browsers || []).find(b => b.name === browser);
     if (entry && entry.profile) profile = entry.profile;
   }
-  if (!profile && cfg.profile) profile = cfg.profile;
-  try { fs.mkdirSync(outputDir, { recursive: true }); } catch (e) {}
 
-  // No blanket cleanup: keep cached subs so repeated runs for the same video skip the download.
-
-  const nodeRuntime = 'node:' + (nodePath || process.execPath);
+  const nodeRuntime = 'node:' + (opts.nodePath || process.execPath);
   const prof = profile || detectBrowserProfile(browser);
   const cookieArg = prof ? `${browser}:${prof}` : browser;
 
@@ -328,7 +340,6 @@ function main() {
   let allUrls = [];
   for (const u of urls) allUrls = allUrls.concat(expandPlaylist(u, nodeRuntime, cookieArg));
 
-  // cache check: skip download if every requested video already has a VTT on disk
   function videoIdFromUrl(u) {
     let m = u.match(/[?&]v=([^&]+)/);
     if (m) return m[1];
@@ -340,6 +351,7 @@ function main() {
     if (m) return m[1];
     return null;
   }
+
   const requestedIds = allUrls.map(videoIdFromUrl).filter(Boolean);
   const hasVtt = (id) => fs.readdirSync(outputDir).some(f =>
     f.startsWith('subs.' + id + '.') && f.endsWith('.vtt')
@@ -350,23 +362,23 @@ function main() {
   fs.writeFileSync(playlistFile, allUrls.join('\n') + '\n');
 
   if (!allCached) {
-  const ytdlpArgs = [
-    verbose ? '' : '--quiet',
-    '--no-write-comments', '--ignore-no-formats-error', '--no-playlist', '--no-write-thumbnail',
-    '--skip-download', '--write-subs', '--write-auto-subs',
-    '--extractor-args', 'youtube:skip=translated_subs',
-    '-o', path.join(outputDir, 'subs.%(id)s'),
-    '--js-runtimes', nodeRuntime,
-    '--cookies-from-browser', cookieArg,
-    '--batch-file', playlistFile,
-  ].filter(Boolean);
+    const ytdlpArgs = [
+      opts.verbose ? '' : '--quiet',
+      '--no-write-comments', '--ignore-no-formats-error', '--no-playlist', '--no-write-thumbnail',
+      '--skip-download', '--write-subs', '--write-auto-subs',
+      '--extractor-args', 'youtube:skip=translated_subs',
+      '-o', path.join(outputDir, 'subs.%(id)s'),
+      '--js-runtimes', nodeRuntime,
+      '--cookies-from-browser', cookieArg,
+      '--batch-file', playlistFile,
+    ].filter(Boolean);
 
-  const proc = spawnSync('yt-dlp', ytdlpArgs, { stdio: verbose ? 'inherit' : 'pipe', encoding: 'utf8' });
-  if (proc.status !== 0) {
-    console.error('yt-dlp failed:', (proc.stderr || '').trim());
-    process.exit(proc.status || 1);
+    const proc = spawnSync('yt-dlp', ytdlpArgs, { stdio: opts.verbose ? 'inherit' : 'pipe', encoding: 'utf8' });
+    if (proc.status !== 0) {
+      console.error('yt-dlp failed:', (proc.stderr || '').trim());
+      process.exit(proc.status || 1);
+    }
   }
-  } // end if (!allCached)
 
   // normalize vtt filenames: strip the language segment (subs.<id>.<lang>.vtt -> subs.<id>.vtt)
   for (const f of fs.readdirSync(outputDir)) {
@@ -393,7 +405,7 @@ function main() {
     const vtt = fs.readFileSync(vttPath, 'utf8');
     const transcript = vttToTranscript(vtt);
     fs.writeFileSync(txtPath, transcript);
-    if (dump && requestedIds.includes(id)) process.stdout.write(transcript);
+    if (opts.dump && requestedIds.includes(id)) process.stdout.write(transcript);
   }
 }
 
