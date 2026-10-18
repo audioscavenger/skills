@@ -334,12 +334,17 @@ function main() {
     if (m) return m[1];
     m = u.match(/youtu\.be\/([^?]+)/);
     if (m) return m[1];
+    m = u.match(/\/shorts\/([^?]+)/);
+    if (m) return m[1];
+    m = u.match(/\/embed\/([^?]+)/);
+    if (m) return m[1];
     return null;
   }
   const requestedIds = allUrls.map(videoIdFromUrl).filter(Boolean);
-  const allCached = requestedIds.length > 0 && requestedIds.every(id =>
-    fs.readdirSync(outputDir).some(f => new RegExp('^subs\\.' + id.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&') + '\\..+\\.vtt$').test(f))
+  const hasVtt = (id) => fs.readdirSync(outputDir).some(f =>
+    f.startsWith('subs.' + id + '.') && f.endsWith('.vtt')
   );
+  const allCached = requestedIds.length > 0 && requestedIds.every(hasVtt);
 
   const playlistFile = path.join(TMP, 'ytt.playlist.txt');
   fs.writeFileSync(playlistFile, allUrls.join('\n') + '\n');
@@ -363,6 +368,17 @@ function main() {
   }
   } // end if (!allCached)
 
+  // normalize vtt filenames: strip the language segment (subs.<id>.<lang>.vtt -> subs.<id>.vtt)
+  for (const f of fs.readdirSync(outputDir)) {
+    const m = f.match(/^subs\.(.+)\.[^.]+\.vtt$/);
+    if (m) {
+      const target = 'subs.' + m[1] + '.vtt';
+      if (f !== target && !fs.existsSync(path.join(outputDir, target))) {
+        try { fs.renameSync(path.join(outputDir, f), path.join(outputDir, target)); } catch (e) {}
+      }
+    }
+  }
+
   // convert each vtt
   const vtts = fs.readdirSync(outputDir).filter(f => /^subs\..+\.vtt$/.test(f));
   if (vtts.length === 0) {
@@ -371,12 +387,13 @@ function main() {
   }
   for (const vttName of vtts) {
     const vttPath = path.join(outputDir, vttName);
-    const txtName = vttName.replace(/\.vtt$/, '.txt');
+    const id = vttName.replace(/^subs\./, '').replace(/\.vtt$/, '');
+    const txtName = 'subs.' + id + '.txt';
     const txtPath = path.join(outputDir, txtName);
     const vtt = fs.readFileSync(vttPath, 'utf8');
     const transcript = vttToTranscript(vtt);
     fs.writeFileSync(txtPath, transcript);
-    if (dump) process.stdout.write(fs.readFileSync(txtPath, 'utf8'));
+    if (dump && requestedIds.includes(id)) process.stdout.write(transcript);
   }
 }
 

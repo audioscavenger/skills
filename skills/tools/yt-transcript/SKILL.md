@@ -1,6 +1,6 @@
 ---
 name: yt-transcript
-description: Fetch a YouTube video's transcript (spoken text) using the bundled ytt.js tool (Node.js, wraps yt-dlp), which is yt-dlp based and needs no API key or credits. Use when the user wants a YouTube video's transcript, subtitles, captions, or spoken content, or wants to summarize, quote, or analyze a YouTube video by what was said. Also use this skill proactively whenever a YouTube URL appears in any task - implementing, refactoring, fixing, debugging, explaining, or reproducing something shown in the video - even when the user never asks for a transcript; the spoken content is often the spec or the missing context. Make sure to use this skill whenever the user mentions a YouTube video transcript, subtitles, captions, what was said in a video, or wants to summarize/quote/analyze a YouTube video's spoken content, even if they don't explicitly ask for a "transcript." Runs `node ytt.js --dump "<URL>"`, which downloads the VTT to ~/.config/yt-transcript/history/subs.<video_id>.<lang>.vtt (language taken from the video: original transcript if available, otherwise auto-generated CC) and a plain-text transcript to ~/.config/yt-transcript/history/subs.<video_id>.<lang>.txt and prints the transcript to stdout. Override the storage dir with --output-dir or YTT_STORAGE_DIR in ~/.config/yt-transcript/.env. Re-running for the same video reuses cached subs.
+description: Fetch a YouTube video's transcript (spoken text) using the bundled ytt.js tool (Node.js, wraps yt-dlp), which is yt-dlp based and needs no API key or credits. Use when the user wants a YouTube video's transcript, subtitles, captions, or spoken content, or wants to summarize, quote, or analyze a YouTube video by what was said. Also use this skill proactively whenever a YouTube URL appears in any task - implementing, refactoring, fixing, debugging, explaining, or reproducing something shown in the video - even when the user never asks for a transcript; the spoken content is often the spec or the missing context. Make sure to use this skill whenever the user mentions a YouTube video transcript, subtitles, captions, what was said in a video, or wants to summarize/quote/analyze a YouTube video's spoken content, even if they don't explicitly ask for a "transcript." Runs `node ytt.js --dump "<URL>"`, which downloads the VTT to ~/.config/yt-transcript/history/subs.<video_id>.vtt (language taken from the video: original transcript if available, otherwise auto-generated CC) and a plain-text transcript to ~/.config/yt-transcript/history/subs.<video_id>.txt and prints the transcript to stdout. Override the storage dir with --output-dir or YTT_STORAGE_DIR in ~/.config/yt-transcript/config.json. Re-running for the same video reuses cached subs.
 ---
 
 # yt-transcript
@@ -25,8 +25,8 @@ node ytt.js --dump "https://www.youtube.com/watch?v=VIDEO_ID"
 The command prints the transcript to stdout when `--dump` is given, so capture
 that output for summarizing/quoting. It also writes two files:
 
-- VTT (raw captions): `~/.config/yt-transcript/history/subs.<video_id>.<lang>.vtt`
-- Plain-text transcript: `~/.config/yt-transcript/history/subs.<video_id>.<lang>.txt`
+- VTT (raw captions): `~/.config/yt-transcript/history/subs.<video_id>.vtt`
+- Plain-text transcript: `~/.config/yt-transcript/history/subs.<video_id>.txt`
 
 Re-running for the same video reuses the cached subs (no re-download).
 
