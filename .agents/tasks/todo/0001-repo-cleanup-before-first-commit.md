@@ -31,14 +31,8 @@ Cloned mattpocock/skills, deleted most skills, kept the bucket layout, kept yt-t
 - [ ] Stage all deletions + edits.
 - [ ] Verify .gitignore is not hiding wanted files or tracking junk (node_modules excluded).
 - [ ] Run claude plugin validate if plugin infra kept.
-## Phase 3 - commit (user runs when ready)
-From E:\Gitea\skills:
-    git checkout --orphan clean-main
-    git rm -rf .
-    git add -A
-    git commit -m "Initial commit: private skills repo"
-    git branch -M main
-    git push --force-with-lease origin main
+## Phase 3 - commit (DONE)
+Completed 2026-10-17: orphan commit 38a015a "Initial commit: private skills repo", branch renamed to main, force-pushed to origin (no backup branch; MIT does not require history).
 Notes: force-with-lease because remote still has Matt's history. Only do this after Phase 1/2 are done and you are happy with the tree. If you want to keep Matt's history for reference, push to a backup branch first:
     git branch backup-matt-main
     git push origin backup-matt-main
