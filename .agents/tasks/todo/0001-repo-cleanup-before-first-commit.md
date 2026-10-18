@@ -28,8 +28,8 @@ Cloned upstream skills repo, deleted most skills, kept the bucket layout, kept y
 - [x] Rebrand .claude-plugin/plugin.json and marketplace.json (name, author, repo, URLs); set skills array to promoted set (empty for now).
 - [x] Fix dead references in CLAUDE.md (ask-matt path updated to global; triage-labels.md and all linked files verified present).
 - [x] Verify package.json name/description/repository (audioscavenger-skills, Eric Derewonko, gitea.derewonko.com/audioscavenger/skills).
-- [ ] Stage all deletions + edits.
-- [ ] Verify .gitignore is not hiding wanted files or tracking junk (node_modules excluded).
+- [x] Stage all deletions + edits.
+- [x] Verify .gitignore is not hiding wanted files or tracking junk (node_modules excluded; key files tracked-ok).
 - [ ] Run claude plugin validate if plugin infra kept.
 ## Phase 3 - commit (DONE)
 Completed 2026-10-17: orphan commit 38a015a "Initial commit: private skills repo", branch renamed to main, force-pushed to origin (no backup branch; MIT does not require history).
