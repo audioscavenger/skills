@@ -1,0 +1,23 @@
+{
+  "name": "audioscavenger",
+  "owner": {
+    "name": "Eric Derewonko",
+    "url": "https://gitea.derewonko.com/audioscavenger"
+  },
+  "description": "Eric Derewonko's skills for real engineering, as an installable Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "audioscavenger-skills",
+      "source": "./",
+      "description": "Eric Derewonko's agent skills for wannabe engineering.",
+      "category": "engineering",
+      "keywords": [
+        "engineering",
+        "skills",
+        "tdd",
+        "code-review",
+        "grilling"
+      ]
+    }
+  ]
+}

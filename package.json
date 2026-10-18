@@ -1,0 +1,22 @@
+{
+  "name": "audioscavenger-skills",
+  "version": "1.3.1",
+  "description": "Eric Derewonko's agent skills for wannabe engineering. Plug-and-play, not vibe coding.",
+  "author": {
+    "name": "Eric Derewonko",
+    "url": "https://gitea.derewonko.com/audioscavenger"
+  },
+  "homepage": "https://gitea.derewonko.com/audioscavenger/skills",
+  "repository": "https://gitea.derewonko.com/audioscavenger/skills",
+  "license": "MIT",
+  "keywords": [
+    "engineering",
+    "skills",
+    "tdd",
+    "code-review",
+    "grilling",
+    "domain-modeling",
+    "productivity"
+  ],
+  "skills": []
+}
