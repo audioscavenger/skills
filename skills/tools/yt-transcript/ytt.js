@@ -27,7 +27,40 @@ const CONFIG_FILE = path.join(CONFIG_DIR, 'config.json');
 const LEGACY_ENV = path.join(CONFIG_DIR, '.env');
 
 // Load ~/.config/yt-transcript/config.json (JSON) if present.
-// Migrates a legacy .env file on first run. Creates a starter config otherwise.
+// Config shape:
+//   { "defaultBrowser": "firefox",
+//     "browsers": [ { "name": "firefox", "profile": "/path/or/null" }, ... ],
+//     "storageDir": null }
+// Migrates legacy flat config (.env or old {browser,profile,storageDir}) on first run.
+function normalizeConfig(cfg) {
+  const norm = { defaultBrowser: 'firefox', browsers: [], storageDir: null };
+  // legacy flat keys
+  if (cfg.browser || cfg.defaultBrowser) norm.defaultBrowser = cfg.browser || cfg.defaultBrowser;
+  if (cfg.profile) {
+    const b = norm.defaultBrowser;
+    if (!norm.browsers.some(x => x.name === b)) norm.browsers.push({ name: b, profile: cfg.profile });
+  }
+  if (cfg.storageDir || cfg.YTT_STORAGE_DIR || cfg.YTT_OUTPUT_DIR) {
+    norm.storageDir = cfg.storageDir || cfg.YTT_STORAGE_DIR || cfg.YTT_OUTPUT_DIR;
+  }
+  // new shape
+  if (Array.isArray(cfg.browsers)) norm.browsers = cfg.browsers;
+  if (cfg.defaultBrowser) norm.defaultBrowser = cfg.defaultBrowser;
+  if (cfg.storageDir !== undefined) norm.storageDir = cfg.storageDir;
+  // ensure default browser has an entry (auto-detect if missing)
+  if (!norm.browsers.some(b => b.name === norm.defaultBrowser)) {
+    const prof = detectBrowserProfile(norm.defaultBrowser);
+    norm.browsers.push({ name: norm.defaultBrowser, profile: prof });
+  }
+  // auto-detect firefox if no browsers at all
+  if (norm.browsers.length === 0) {
+    const prof = detectBrowserProfile('firefox');
+    norm.browsers.push({ name: 'firefox', profile: prof });
+    norm.defaultBrowser = 'firefox';
+  }
+  return norm;
+}
+
 function loadConfig() {
   let cfg = {};
   if (fs.existsSync(CONFIG_FILE)) {
@@ -37,23 +70,13 @@ function loadConfig() {
       const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
       if (m) cfg[m[1]] = m[2].replace(/^["']|["']$/g, '');
     }
-    const norm = {};
-    if (cfg.YTT_STORAGE_DIR || cfg.YTT_OUTPUT_DIR) norm.storageDir = cfg.YTT_STORAGE_DIR || cfg.YTT_OUTPUT_DIR;
-    if (cfg.BROWSER) norm.browser = cfg.BROWSER;
-    if (cfg.PROFILE) norm.profile = cfg.PROFILE;
-    cfg = norm;
-    try {
-      fs.mkdirSync(CONFIG_DIR, { recursive: true });
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2) + '\n', 'utf8');
-    } catch (e) { /* ignore */ }
-  } else {
-    cfg = { browser: 'firefox', profile: null, storageDir: null };
-    try {
-      fs.mkdirSync(CONFIG_DIR, { recursive: true });
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2) + '\n', 'utf8');
-    } catch (e) { /* ignore */ }
   }
-  return cfg;
+  const norm = normalizeConfig(cfg);
+  try {
+    fs.mkdirSync(CONFIG_DIR, { recursive: true });
+    fs.writeFileSync(CONFIG_FILE, JSON.stringify(norm, null, 2) + '\n', 'utf8');
+  } catch (e) { /* ignore */ }
+  return norm;
 }
 
 // Print usage text and exit.
@@ -182,7 +205,7 @@ function expandPlaylist(url, nodeRuntime, cookieArg) {
 function main() {
   const args = process.argv.slice(2);
   let dump = false, verbose = false;
-  let browser = 'firefox';
+  let browser = null;
   let profile = null;
   let nodePath = null;
   let outputDirCli = null;
@@ -213,9 +236,13 @@ function main() {
     || process.env.YTT_STORAGE_DIR || process.env.YTT_OUTPUT_DIR
     || cfg.storageDir
     || defaultStorage;
-  // browser/profile from config (CLI overrides)
+  // browser/profile: CLI overrides config
+  if (!browser) browser = cfg.defaultBrowser || 'firefox';
+  if (!profile) {
+    const entry = (cfg.browsers || []).find(b => b.name === browser);
+    if (entry && entry.profile) profile = entry.profile;
+  }
   if (!profile && cfg.profile) profile = cfg.profile;
-  if (browser === 'firefox' && cfg.browser) browser = cfg.browser;
   try { fs.mkdirSync(outputDir, { recursive: true }); } catch (e) {}
 
   // No blanket cleanup: keep cached subs so repeated runs for the same video skip the download.
