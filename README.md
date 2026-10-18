@@ -12,7 +12,13 @@ If you want to keep up with changes to these skills, and any new ones I create, 
 
 ## Installation
 
-Manual install only: pull the skill from this repo.
+Claude Code 2.1.275 or later can install the plugin in one step from this repo's own marketplace:
+
+```
+/plugin install audioscavenger-skills --marketplace https://gitea.derewonko.com/audioscavenger/skills.git
+```
+
+Manual install: pull the skill from this repo.
 
 ```bash
 git clone https://gitea.derewonko.com/audioscavenger/skills.git

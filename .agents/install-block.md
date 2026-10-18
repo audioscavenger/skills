@@ -33,6 +33,18 @@ Updates itself by default.
 
 </canonical-block>
 
+Before the upstream listing exists, or for this private repo, Claude Code installs from this repo's own marketplace:
+
+<canonical-block name="claude-code-own-marketplace">
+
+```
+/plugin install audioscavenger-skills --marketplace https://gitea.derewonko.com/audioscavenger/skills.git
+```
+
+Works in one step on Claude Code 2.1.275 or later. Reinstalls only when the `version` in `plugin.json` changes.
+
+</canonical-block>
+
 ## Codex
 
 <canonical-block name="codex">

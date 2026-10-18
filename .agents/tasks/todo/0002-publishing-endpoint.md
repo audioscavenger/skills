@@ -16,6 +16,7 @@ Publish skill docs pages on the user's own blog (www.it-cooking.com) instead of 
 - [ ] Update .agents/writing-docs.md: replace the neutralized gitea.derewonko.com/audioscavenger references with the real blog URL.
 - [ ] Set up the remote endpoint / update channel that the published docs and install flows point at (DNS, WordPress permalink structure, maybe a small API or feed).
 - [ ] Re-sync any future docs pages against the new endpoint.
+- [ ] Retest the Claude manifest validation once the README install line ships: `claude plugin validate . --strict`. Expect only the by-design CLAUDE.md-at-root warning to remain.
 
 ## Notes
 
