@@ -18,15 +18,17 @@ quotes:
 node ytt.js --dump "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
-- `--subs` switches to subtitle/transcript mode (no video or audio download).
 - `--dump` also prints the transcript to stdout.
 - Language is whatever the video's transcript is in (original if available, otherwise auto-generated CC). No `--lang` option: the video decides.
+- `--output-dir <dir>` (alias `--out`/`--storage`) overrides where subs/transcripts are stored (default: `~/.config/yt-transcript/history`). Env: `YTT_STORAGE_DIR` / `YTT_OUTPUT_DIR`, or `~/.config/yt-transcript/.env`.
 
 The command prints the transcript to stdout when `--dump` is given, so capture
 that output for summarizing/quoting. It also writes two files:
 
-- VTT (raw captions): `/tmp/subs.raw_<video_id>.en.vtt`
-- Plain-text transcript: `/tmp/subs.<video_id>.en.txt`
+- VTT (raw captions): `~/.config/yt-transcript/history/subs.<video_id>.<lang>.vtt`
+- Plain-text transcript: `~/.config/yt-transcript/history/subs.<video_id>.<lang>.txt`
+
+Re-running for the same video reuses the cached subs (no re-download).
 
 If stdout is empty, the video had no usable captions.
 
