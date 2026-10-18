@@ -336,3 +336,5 @@
 - Added machine-wide rules pointer to CLAUDE.md (defer to global AGENTS.md), matching ollama-warden convention.
 
 - Patched scripts/link-skills.sh to prefer busybox ln on Windows (Git Bash ln silently copies instead of symlinking).
+
+- Replaced LICENSE copyright holder with Eric Derewonko.
