@@ -36,8 +36,8 @@ Completed 2026-10-17: orphan commit 38a015a "Initial commit: private skills repo
 Notes: force-with-lease because remote still has upstream history. Only do this after Phase 1/2 are done and you are happy with the tree. If you want to keep upstream history for reference, push to a backup branch first:
     git branch backup-matt-main
     git push origin backup-matt-main
-## Phase 4 - live sync (user, optional)
-- [ ] If you want skills from this repo live in ~/.agents/skills, either copy or symlink. link-skills.sh does this; keep or delete per Phase 1.
+## Phase 4 - live sync (DONE)
+- [x] yt-transcript symlinked into both ~/.claude/skills and ~/.agents/skills (real symlinks via busybox ln), pointing at the repo. Auto-updates on git pull.
 
 ## Open questions
 - .agents/adr/ removed: contained only upstream decision records. Recreate with our own ADRs when needed.
