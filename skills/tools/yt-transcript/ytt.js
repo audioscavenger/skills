@@ -23,20 +23,34 @@ const { spawnSync } = require('child_process');
 const TMP = os.tmpdir();
 const SUBS_PREFIX = 'subs.';
 const CONFIG_DIR = path.join(os.homedir(), '.config', 'yt-transcript');
-const CONFIG_FILE = path.join(CONFIG_DIR, '.env');
+const CONFIG_FILE = path.join(CONFIG_DIR, 'config.json');
+const LEGACY_ENV = path.join(CONFIG_DIR, '.env');
 
-// Load ~/.config/yt-transcript/.env (KEY=VALUE) if present; create a starter file on first run.
+// Load ~/.config/yt-transcript/config.json (JSON) if present.
+// Migrates a legacy .env file on first run. Creates a starter config otherwise.
 function loadConfig() {
-  const cfg = {};
+  let cfg = {};
   if (fs.existsSync(CONFIG_FILE)) {
-    for (const line of fs.readFileSync(CONFIG_FILE, 'utf8').split(/\r?\n/)) {
+    try { cfg = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')); } catch (e) { cfg = {}; }
+  } else if (fs.existsSync(LEGACY_ENV)) {
+    for (const line of fs.readFileSync(LEGACY_ENV, 'utf8').split(/\r?\n/)) {
       const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
       if (m) cfg[m[1]] = m[2].replace(/^["']|["']$/g, '');
     }
-  } else {
+    const norm = {};
+    if (cfg.YTT_STORAGE_DIR || cfg.YTT_OUTPUT_DIR) norm.storageDir = cfg.YTT_STORAGE_DIR || cfg.YTT_OUTPUT_DIR;
+    if (cfg.BROWSER) norm.browser = cfg.BROWSER;
+    if (cfg.PROFILE) norm.profile = cfg.PROFILE;
+    cfg = norm;
     try {
       fs.mkdirSync(CONFIG_DIR, { recursive: true });
-      fs.writeFileSync(CONFIG_FILE, '# yt-transcript config\n# YTT_STORAGE_DIR=\n', 'utf8');
+      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2) + '\n', 'utf8');
+    } catch (e) { /* ignore */ }
+  } else {
+    cfg = { browser: 'firefox', profile: null, storageDir: null };
+    try {
+      fs.mkdirSync(CONFIG_DIR, { recursive: true });
+      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2) + '\n', 'utf8');
     } catch (e) { /* ignore */ }
   }
   return cfg;
@@ -197,8 +211,11 @@ function main() {
   const defaultStorage = path.join(os.homedir(), '.config', 'yt-transcript', 'history');
   const outputDir = outputDirCli
     || process.env.YTT_STORAGE_DIR || process.env.YTT_OUTPUT_DIR
-    || cfg.YTT_STORAGE_DIR || cfg.YTT_OUTPUT_DIR
+    || cfg.storageDir
     || defaultStorage;
+  // browser/profile from config (CLI overrides)
+  if (!profile && cfg.profile) profile = cfg.profile;
+  if (browser === 'firefox' && cfg.browser) browser = cfg.browser;
   try { fs.mkdirSync(outputDir, { recursive: true }); } catch (e) {}
 
   // No blanket cleanup: keep cached subs so repeated runs for the same video skip the download.

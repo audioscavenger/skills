@@ -20,7 +20,7 @@ node ytt.js --dump "https://www.youtube.com/watch?v=VIDEO_ID"
 
 - `--dump` also prints the transcript to stdout.
 - Language is whatever the video's transcript is in (original if available, otherwise auto-generated CC). No `--lang` option: the video decides.
-- `--output-dir <dir>` (alias `--out`/`--storage`) overrides where subs/transcripts are stored (default: `~/.config/yt-transcript/history`). Env: `YTT_STORAGE_DIR` / `YTT_OUTPUT_DIR`, or `~/.config/yt-transcript/.env`.
+- `--output-dir <dir>` (alias `--out`/`--storage`) overrides where subs/transcripts are stored (default: `~/.config/yt-transcript/history`). Env: `YTT_STORAGE_DIR` / `YTT_OUTPUT_DIR`, or `~/.config/yt-transcript/config.json` (JSON: `browser`, `profile`, `storageDir`).
 
 The command prints the transcript to stdout when `--dump` is given, so capture
 that output for summarizing/quoting. It also writes two files:
