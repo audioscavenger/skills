@@ -55,6 +55,19 @@ Every `SKILL.md` is either user-invoked (human only) or model-invoked (model or
 human), and the two files that record it must agree. See
 [invocation.md](./invocation.md).
 
+## Tasks
+
+Tasks are local, gitignored (see `.gitignore`: `.agents/jira/`), and never
+committed. They live at `.agents/jira/NNNN-<slug>.md`, flat (no `todo/` or
+`done/` subfolders). A completed task is logged to `CHANGELOG.md` (use the
+`changelog` skill) and then deleted.
+
+- Numbers are sequential (`0001`, `0002`, ...) with no missing numbers.
+- ADRs (`docs/adr/`) and tasks (`.agents/jira/`) have separate sequences.
+- An ADR may describe the reason for a task (via `ADR: 0001` in the task
+  file) but an ADR **must never reference a task number**, because tasks
+  are local and may be lost. See `.agents/tasks.md`.
+
 ## Versions
 
 `package.json` is the source of truth for the version.

@@ -46,4 +46,4 @@ _Avoid_: auto-transcript (collides with **Transcript**), CC (ambiguous between t
 
 - "backlog" was previously used to mean both the *tool* hosting issues and the *body of work* inside it. Resolved: the tool is the **Issue tracker**; "backlog" is no longer used as a domain term.
 - "backlog backend" / "backlog manager". Resolved: collapsed into **Issue tracker**.
-- "transcript" was used as if the yt-transcript skill transcribed audio. Resolved: yt-transcript renders an existing **Caption track** and performs no speech recognition. See [.agents/tasks/adr/0007-captions-only-never-transcribe-audio.md](.agents/tasks/adr/0007-captions-only-never-transcribe-audio.md).
+- "transcript" was used as if the yt-transcript skill transcribed audio. Resolved: yt-transcript renders an existing **Caption track** and performs no speech recognition. See [docs/adr/0002-captions-only-never-transcribe-audio.md](docs/adr/0002-captions-only-never-transcribe-audio.md).

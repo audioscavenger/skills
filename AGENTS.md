@@ -25,9 +25,10 @@ write it in the format already in the file: Call the Skill tool with
 "changelog" for the rules.
 
 Domain vocabulary is [GLOSSARY.md](GLOSSARY.md) with decisions in
-[.agents/tasks/adr/](.agents/tasks/adr/).
+[docs/adr/](docs/adr/); see [.agents/domain.md](.agents/domain.md).
 Issue tracker and triage: [.agents/issue-tracker.md](.agents/issue-tracker.md)
 and [.agents/triage-labels.md](.agents/triage-labels.md).
-- Tasks and decision records live under `.agents/tasks/`, numbered and shared
-  across `todo/`, `done/` and `adr/`. See
-  `.agents/tasks/README.md` for the counter and the naming convention.
+Tasks and decision records: `.agents/jira/` holds local, gitignored open work;
+ADRs (`docs/adr/`) are committed, strictly sequential (`0001-...`), and never
+reference task numbers. See `.agents/tasks.md` for the mechanism and
+`.agents/repo-rules.md` for the rule.

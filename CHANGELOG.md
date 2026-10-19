@@ -33,4 +33,11 @@
 - **Added `.agents/issue-tracker.md`, `.agents/triage-labels.md`, `.agents/domain.md`** with agent-facing content, and updated `AGENTS.md` to point at them.
 - **Created `.github/workflows/release.yml`** that triggers on `v*` tags, syncs the manifests, and creates a Gitea release. Regular commits bump the patch version only; releases are tag-pushed.
 
-## Released
+## Released- **Resurrected `docs/adr/` as the permanent home for ADRs.** They are committed,
+  strictly sequential (`0001`, `0002`), and carry `Status:` / `Date:` headers.
+  ADRs never reference task numbers.
+- **Moved tasks to `.agents/jira/`, gitignored.** Flat folder; sequential
+  numbering; completed tasks deleted after CHANGELOG entry; `.agents/tasks.md`
+  documents the mechanic.
+- **Added ADR consistency tests** to `test/repo-consistency.test.js`: sequential
+  numbering, Status/Date headers present, no task references in ADR content.
