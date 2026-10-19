@@ -10,21 +10,21 @@ body:
     id: skill
     attributes:
       label: Skill
-      description: Which skill, e.g. `to-tickets`, `grilling`.
+      description: Which skill, e.g. `yt-transcript`.
     validations:
       required: true
   - type: input
     id: harness
     attributes:
       label: Harness and version
-      description: e.g. Claude Code 2.3.1, Codex CLI 0.40, Cursor. Say how you installed (plugin or skills.sh) and which skills version.
+      description: e.g. OpenCode 2.3.3.0, Claude Code 2.3.1, Codex CLI 0.40... Say how you installed (plugin or skills.sh) and which skills version.
     validations:
       required: true
   - type: input
     id: model
     attributes:
       label: Model and effort
-      description: e.g. Opus, high effort. Roughly how full was the context when it happened?
+      description: e.g. Qwen3.8, Opus, high effort. Roughly how full was the context when it happened?
     validations:
       required: true
   - type: textarea

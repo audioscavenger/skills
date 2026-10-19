@@ -4,18 +4,16 @@ body:
   - type: markdown
     attributes:
       value: |
-        This repo is curated. An idea stays open only if it clears **both** parts of the bar in [`SCOPE.md`](https://github.com/audioscavenger/skills/blob/main/SCOPE.md):
+        This repo is curated. An idea stays open only if it clears **both** parts of the bar in [`SCOPE.md`](https://gitea.derewonko.com/audioscavenger/skills/src/branch/main/SCOPE.md):
 
         1. **Observed failure**: it describes something that went wrong in a real session, not a hypothetical improvement.
-        2. **Fits the philosophy**: it doesn't match anything in [`.out-of-scope/`](https://github.com/audioscavenger/skills/tree/main/.out-of-scope), and it isn't a config option, a harness-specific branch, or a personal-workflow tweak.
-
-        New skills are not accepted. `misc/` skills are frozen.
+        2. **Fits the philosophy**: it isn't a config option, a harness-specific branch, or a personal-workflow tweak.
   - type: checkboxes
     id: read-scope
     attributes:
       label: Before filing
       options:
-        - label: I've read `SCOPE.md` and checked `.out-of-scope/`, and this isn't covered by either.
+        - label: I've read `SCOPE.md`, and this isn't covered by it.
           required: true
   - type: input
     id: skill

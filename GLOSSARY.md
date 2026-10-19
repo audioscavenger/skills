@@ -16,7 +16,7 @@ _Avoid_: ticket (use only when quoting external systems that call them tickets, 
 A `wayfinder` unit: a child **Issue** of a `wayfinder:map` holding a *question* whose resolution is a decision, not a slice of a build to execute. The **decision** qualifier is what keeps it distinct from an implementation ticket; `wayfinder` introduces the term, then uses "ticket".
 
 **Triage role**:
-A canonical state-machine label applied to an **Issue** during triage (e.g. `needs-triage`, `ready-for-afk`). Each role maps to a real label string in the **Issue tracker** via `docs/agents/triage-labels.md`.
+A canonical state-machine label applied to an **Issue** during triage (e.g. `needs-triage`, `ready-for-afk`). Each role maps to a real label string in the **Issue tracker** via `.agents/triage-labels.md`.
 
 **Transcript**:
 The plain-text rendering of a YouTube video's **Caption track**, produced by yt-transcript. It is never a transcription of audio: the words come from captions that already existed.
@@ -46,4 +46,4 @@ _Avoid_: auto-transcript (collides with **Transcript**), CC (ambiguous between t
 
 - "backlog" was previously used to mean both the *tool* hosting issues and the *body of work* inside it. Resolved: the tool is the **Issue tracker**; "backlog" is no longer used as a domain term.
 - "backlog backend" / "backlog manager". Resolved: collapsed into **Issue tracker**.
-- "transcript" was used as if the yt-transcript skill transcribed audio. Resolved: yt-transcript renders an existing **Caption track** and performs no speech recognition. See `docs/adr/0002-captions-only-never-transcribe-audio.md`.
+- "transcript" was used as if the yt-transcript skill transcribed audio. Resolved: yt-transcript renders an existing **Caption track** and performs no speech recognition. See [.agents/tasks/adr/0007-captions-only-never-transcribe-audio.md](.agents/tasks/adr/0007-captions-only-never-transcribe-audio.md).

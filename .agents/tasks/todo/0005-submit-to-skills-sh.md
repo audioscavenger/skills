@@ -15,7 +15,7 @@ Get this repo's promoted skills listed and installable via skills.sh.
 - [ ] Create a skills.sh account / claim the `audioscavenger` namespace (if required).
 - [ ] Ensure promoted skills live under skills/engineering/ or skills/productivity/ (skills.sh serves every skill in the repo, including in-progress/misc; decide what to expose).
 - [ ] Verify each SKILL.md has valid frontmatter (name + description) and passes skill-creator rules.
-- [ ] Submit the repo (mattpocock-style: `npx skills add audioscavenger/skills`) and confirm listing on skills.sh/audioscavenger/skills.
+- [ ] Submit the repo (`npx skills add audioscavenger/skills`) and confirm listing on skills.sh/audioscavenger/skills.
 - [ ] Test install end-to-end on at least one non-Claude agent (e.g. OpenCode) and document the command in README.
 - [ ] Add update instructions (`npx skills@latest update`) to README once published.
 - [ ] Re-run submission after promoting new skills.

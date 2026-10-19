@@ -1,12 +1,12 @@
 # The canonical install block
 
-One install story, one wording. `README.md`, `.changeset/*`, and every page under `docs/` must say **this** and nothing else. Change it here first, then propagate.
+One install story, one wording. `README.md` and every skill page must say **this** and nothing else. Change it here first, then propagate.
 
 ## Managed installs first
 
 Lead with installs that update themselves. Fall back to skills.sh, labelled "manual updates", only for agents that have no such install. Call a route managed only if it updates without the user running a command. Put any one-time opt-in beside its install command. Never promise "instant".
 
-Claude Code installs from its official marketplace, `claude-plugins-official`. Every other managed route installs from this repo's own marketplace, `.claude-plugin/marketplace.json` and `plugin.json`. Those routes reinstall only when the `version` in `plugin.json` changes. The Release workflow runs `npm run version`, which copies that field from `package.json`, so users get a release when the "chore: version skills" PR merges.
+Claude Code installs from its official marketplace, `claude-plugins-official`. Every other managed route installs from this repo's own marketplace, `.claude-plugin/marketplace.json` and `plugin.json`. Those routes reinstall only when the `version` in `plugin.json` changes, which is bumped by hand: `package.json` holds the real version and `npm run sync-version` copies it across.
 
 | Agent         | Route                            | Updates itself?                                                  |
 | ------------- | -------------------------------- | ---------------------------------------------------------------- |
@@ -79,28 +79,27 @@ Then, once, add to `~/.copilot/settings.json`:
 }
 ```
 
-In VS Code, run **Chat: Install Plugin From Source** and enter `https://github.com/audioscavenger/skills`. It updates daily.
+In VS Code, run **Chat: Install Plugin From Source** and enter `https://gitea.derewonko.com/audioscavenger/skills.git`. It updates daily.
 
 </canonical-block>
 
 ## Gemini CLI
 
-Gemini doesn't read `.claude-plugin`, and `--path` takes one bucket. One install per promoted bucket gives exactly the promoted set (27 skills, verified 2026-10-07).
+Gemini doesn't read `.claude-plugin`, and `--path` takes one bucket. Pointing it at `skills/tools` gives exactly the shipped set.
 
 <canonical-block name="gemini">
 
 ```bash
-gemini skills install https://github.com/audioscavenger/skills.git --path skills/engineering
-gemini skills install https://github.com/audioscavenger/skills.git --path skills/productivity
+gemini skills install https://gitea.derewonko.com/audioscavenger/skills.git --path skills/tools
 ```
 
-Re-run both commands to update.
+Re-run the command to update.
 
 </canonical-block>
 
 ## Every other agent, or editable files (skills.sh)
 
-`-a` preselects the agent. Each agent in the comment was run on 2026-10-07. Prefer skills.sh to an agent's own repo installer, such as `amp skill add` or `pi install git:…`, because those also pull in `misc/` and `in-progress/`. `npx skills update` skips skills added upstream since `add`, so the block tells users to re-run `add`.
+`-a` preselects the agent. Each agent in the comment was run on 2026-10-07. Prefer skills.sh to an agent's own repo installer, such as `amp skill add` or `pi install git:…`.
 
 <canonical-block name="other-agents">
 
@@ -112,7 +111,7 @@ When the installer asks which skills to take, include `setup-skills`. To update,
 
 </canonical-block>
 
-Use the single-skill form wherever one skill is named on its own. `docs/` pages don't use this block, because ai-hero renders the install widget above the page body. See [writing-docs.md](./writing-docs.md).
+Use the single-skill form wherever one skill is named on its own. Skill pages don't use this block, because ai-hero renders the install widget above the page body. See [writing-docs.md](./writing-docs.md).
 
 <canonical-block name="skills-sh-one-skill">
 

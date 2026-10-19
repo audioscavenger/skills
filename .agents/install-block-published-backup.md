@@ -61,8 +61,7 @@ In VS Code, run **Chat: Install Plugin From Source** and enter `https://gitea.de
 <summary><strong>Gemini CLI</strong> (manual updates)</summary>
 
 ```bash
-gemini skills install https://gitea.derewonko.com/audioscavenger/skills.git --path skills/engineering
-gemini skills install https://gitea.derewonko.com/audioscavenger/skills.git --path skills/productivity
+gemini skills install https://gitea.derewonko.com/audioscavenger/skills.git --path skills/tools
 ```
 
 Re-run both commands to update.
@@ -76,11 +75,11 @@ Re-run both commands to update.
 npx skills@latest add audioscavenger/skills -a <agent>  # cursor, opencode, devin, windsurf, amp, pi; omit -a to choose
 ```
 
-When the installer asks which skills to take, include `setup-matt-pocock-skills`. To update, run `npx skills@latest update`, and re-run `add` to pick up new skills.
+To update, run `npx skills@latest update`, and re-run `add` to pick up new skills.
 
 </details>
 
-### 2. Run `/setup-matt-pocock-skills`
+### 2. Run the setup skill
 
 In your agent, run it once per repo. It will:
 
