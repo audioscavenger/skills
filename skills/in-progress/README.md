@@ -8,4 +8,4 @@ The plugin won't give you these. Install one directly:
 npx skills@latest add audioscavenger/skills --skill=<name>
 ```
 
-_(no skills currently in progress)_
+- [changelog](changelog/SKILL.md): write and maintain `CHANGELOG.md` entries in a project's own established format.
