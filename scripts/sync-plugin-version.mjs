@@ -1,7 +1,16 @@
 #!/usr/bin/env node
 // Copies package.json's version into .claude-plugin/plugin.json.
-// Runs as part of `npm run version`, immediately after `changeset version`.
-// With --check it changes nothing and exits 1 if the two versions differ.
+//
+// package.json is the source of truth; the plugin manifest is what a Claude
+// Code user actually installs, so a stale number there ships the wrong version.
+//
+//   npm run sync-version   apply (package.json -> plugin.json)
+//   npm run check-version  verify only; exits 1 if the two disagree
+//
+// check-version is also run by `npm test`, so the two files cannot drift
+// unnoticed: a version bump without a matching manifest edit fails the suite.
+// It is deliberately not wired to `npm version`, which is an npm lifecycle hook
+// and would fire at the wrong moment; bump package.json by hand, then sync.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

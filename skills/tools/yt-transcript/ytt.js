@@ -1,10 +1,23 @@
 #!/usr/bin/env node
 /*
- * ytt.js - fetch a YouTube video's transcript (VTT + plain text).
+ * ytt.js - fetch a YouTube video's transcript (captions -> plain text).
  *
- * Cross-platform (Windows / macOS / Linux). Requires: node, yt-dlp on PATH, busybox.
- * Subs are stored in ~/.config/yt-transcript/history by default (override with
- * --output-dir or YTT_STORAGE_DIR). Re-running for the same video reuses cached subs.
+ * Cross-platform (Windows / macOS / Linux). Requires: node and yt-dlp on PATH.
+ * busybox is NOT needed here; scripts/link-skills.sh uses it, but only when
+ * linking this repo's skills on Windows.
+ *
+ * WHAT THIS TOOL DOES NOT DO: it does not transcribe audio. There is no speech
+ * recognition here and none is planned. It downloads captions that already
+ * exist on YouTube and converts them to text. See CAPTION_POLICY below.
+ *
+ * Settings resolve by the same precedence, highest first:
+ *   1. command line   --browser, --profile, --lang, --output-dir, --node
+ *   2. config file    ~/.config/yt-transcript/config.json
+ *   3. built-in default  firefox, ~/.config/yt-transcript/history
+ *
+ * There are no environment variables. If a setting matters, it lives in the
+ * config file, which is created with the defaults on first run and is meant to
+ * be read and edited by hand like any other skill's config.
  *
  * Examples (canonical test video):
  *   Windows:  node ytt.js --dump "https://www.youtube.com/watch?v=jNQXAC9IVRw"
@@ -23,58 +36,85 @@ const { spawnSync } = require('child_process');
 const TMP = os.tmpdir();
 const CONFIG_DIR = path.join(os.homedir(), '.config', 'yt-transcript');
 const CONFIG_FILE = path.join(CONFIG_DIR, 'config.json');
-const LEGACY_ENV = path.join(CONFIG_DIR, '.env');
 const DEFAULT_STORAGE = path.join(CONFIG_DIR, 'history');
 
 // ---------------------------------------------------------------------------
-// Config (JSON, with legacy .env migration)
+// Config
 // ---------------------------------------------------------------------------
-function normalizeConfig(cfg) {
-  const norm = { defaultBrowser: 'firefox', browsers: [], storageDir: null, defaultLang: null };
-  if (cfg.browser || cfg.defaultBrowser) norm.defaultBrowser = cfg.browser || cfg.defaultBrowser;
-  if (cfg.profile) {
-    const b = norm.defaultBrowser;
-    if (!norm.browsers.some(x => x.name === b)) norm.browsers.push({ name: b, profile: cfg.profile });
+// cfg is whatever was read from config.json. detect is injectable so tests need
+// no real browser profile.
+//
+// This does hit the filesystem, but only to record a profile path the user can
+// read back; resolveSettings re-detects for any profile it cannot find.
+function normalizeConfig(cfg, detect = detectBrowserProfile) {
+  const raw = (cfg && typeof cfg === 'object' && !Array.isArray(cfg)) ? cfg : {};
+
+  const defaultBrowser = raw.defaultBrowser || 'firefox';
+  // Defaults are materialized rather than left null, so config.json always
+  // spells out every setting and the user can edit it like any other skill.
+  const storageDir = raw.storageDir || DEFAULT_STORAGE;
+  // null means "the video's own language": see CAPTION_POLICY.
+  const defaultLang = raw.defaultLang || null;
+
+  // A hand-edited array can hold junk; drop nameless entries rather than crash
+  // on them, so --scan-browsers can still repair the file.
+  const browsers = (Array.isArray(raw.browsers) ? raw.browsers : [])
+    .filter((b) => b && typeof b.name === 'string' && b.name);
+  if (!browsers.some((b) => b.name === defaultBrowser)) {
+    browsers.push({ name: defaultBrowser, profile: detect(defaultBrowser) });
   }
-  if (cfg.storageDir || cfg.YTT_STORAGE_DIR || cfg.YTT_OUTPUT_DIR) {
-    norm.storageDir = cfg.storageDir || cfg.YTT_STORAGE_DIR || cfg.YTT_OUTPUT_DIR;
-  }
-  if (Array.isArray(cfg.browsers)) norm.browsers = cfg.browsers;
-  if (cfg.defaultBrowser) norm.defaultBrowser = cfg.defaultBrowser;
-  if (cfg.defaultLang !== undefined) norm.defaultLang = cfg.defaultLang;
-  if (cfg.lang !== undefined) norm.defaultLang = cfg.lang;
-  if (cfg.storageDir !== undefined) norm.storageDir = cfg.storageDir;
-  if (!norm.browsers.some(b => b.name === norm.defaultBrowser)) {
-    norm.browsers.push({ name: norm.defaultBrowser, profile: detectBrowserProfile(norm.defaultBrowser) });
-  }
-  if (norm.browsers.length === 0) {
-    norm.browsers.push({ name: 'firefox', profile: detectBrowserProfile('firefox') });
-    norm.defaultBrowser = 'firefox';
-  }
-  return norm;
+
+  // Spreading raw first keeps keys we do not own, so hand edits and any option a
+  // later version adds survive the write-back instead of being deleted.
+  return { ...raw, defaultBrowser, browsers, storageDir, defaultLang };
 }
 
 function loadConfig() {
   let cfg = {};
   if (fs.existsSync(CONFIG_FILE)) {
     try { cfg = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')); } catch (e) { cfg = {}; }
-  } else if (fs.existsSync(LEGACY_ENV)) {
-    for (const line of fs.readFileSync(LEGACY_ENV, 'utf8').split(/\r?\n/)) {
-      const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
-      if (m) cfg[m[1]] = m[2].replace(/^["']|["']$/g, '');
-    }
   }
   const norm = normalizeConfig(cfg);
+  // Written on every run, including the first, which is what creates the file
+  // with the defaults in it. Safe precisely because normalizeConfig preserves
+  // keys it does not own.
   try {
     fs.mkdirSync(CONFIG_DIR, { recursive: true });
     fs.writeFileSync(CONFIG_FILE, JSON.stringify(norm, null, 2) + '\n', 'utf8');
-  } catch (e) { /* ignore */ }
+  } catch (e) { /* ignore: a read-only home must not break a transcript run */ }
   return norm;
+}
+
+// ---------------------------------------------------------------------------
+// Settings resolution
+// ---------------------------------------------------------------------------
+// Tiers 1-3 of the precedence table in the file header. Pure, and takes the
+// detector as an argument, so the documented order is pinned by tests instead
+// of by whoever happens to be running the tool that day.
+function resolveSettings(opts, cfg, detect = detectBrowserProfile) {
+  const storageDir = opts.outputDir || cfg.storageDir || DEFAULT_STORAGE;
+
+  const browser = opts.browser || cfg.defaultBrowser || 'firefox';
+  const entry = (cfg.browsers || []).find((b) => b && b.name === browser);
+  // Tier 1 --profile, then the config entry, then detection.
+  const profile = opts.profile || (entry && entry.profile) || detect(browser);
+
+  return {
+    storageDir,
+    // null means "the video decides": author captions if offered, else auto.
+    lang: opts.lang || cfg.defaultLang || null,
+    nodeRuntime: 'node:' + (opts.nodePath || process.execPath),
+    cookieArg: profile ? `${browser}:${profile}` : browser,
+  };
 }
 
 // ---------------------------------------------------------------------------
 // Browser profile detection
 // ---------------------------------------------------------------------------
+// These read APPDATA / LOCALAPPDATA, and that is deliberate: they are not
+// settings, they are how Windows reports where the user's profile folders
+// live. Windows lets those be relocated, so deriving them from os.homedir()
+// would guess wrong on the machines that moved them. No other source exists.
 function detectFirefoxProfile() {
   let ffDir;
   if (process.platform === 'win32') ffDir = path.join(process.env.APPDATA || '', 'Mozilla', 'Firefox');
@@ -255,6 +295,52 @@ function vttToTranscript(vtt) {
 // ---------------------------------------------------------------------------
 // CLI
 // ---------------------------------------------------------------------------
+// Caption retrieval
+// ---------------------------------------------------------------------------
+// CAPTION_POLICY is the reason this script exists, so it is written down rather
+// than implied by a flag:
+//
+//   1. The author's own captions, when the uploader supplied them. These are
+//      the most faithful text available and the only track guaranteed to be the
+//      speaker's own words.
+//   2. Otherwise YouTube's auto-generated captions. Good enough to quote, and
+//      recognizably machine-made, which is worth knowing before you cite it.
+//   3. Never a machine-translated track. Those are somebody's words rendered
+//      into a language the speaker did not use, so they are excluded rather
+//      than silently preferred.
+//
+// This tool does not transcribe audio. There is no speech recognition here: a
+// video whose creator disabled captions has no transcript, and the correct
+// answer is to say so rather than invent text. The "transcript" this produces is
+// therefore always a caption track, converted to plain text.
+//
+// Language: null (the default) means "whatever the video is in", which is the
+// author's language. A specific code is only requested when the caller asked
+// for one on the command line or saved a preference in config.json.
+function buildYtdlpArgs({ outputDir, playlistFile, cookieArg, nodeRuntime, lang, verbose }) {
+  const args = [
+    ...(verbose ? [] : ['--quiet']),
+    '--no-write-comments', '--ignore-no-formats-error', '--no-playlist', '--no-write-thumbnail',
+    // Captions only, never media: --skip-download is what keeps this from
+    // becoming a video downloader.
+    '--skip-download',
+    // Order matters as documentation: yt-dlp prefers a manual track when both
+    // are requested, so --write-subs before --write-auto-subs is the expression
+    // of "author captions first, auto-generated as the fallback".
+    '--write-subs', '--write-auto-subs',
+    '--extractor-args', 'youtube:skip=translated_subs',
+    '-o', path.join(outputDir, 'subs.%(id)s'),
+    '--js-runtimes', nodeRuntime,
+    '--cookies-from-browser', cookieArg,
+  ];
+  // Only sent when a language was actually asked for; omitting it is what lets
+  // YouTube choose the video's own track.
+  if (lang) args.push('--sub-langs', lang);
+  args.push('--batch-file', playlistFile);
+  return args;
+}
+
+// ---------------------------------------------------------------------------
 function usage() {
   const name = path.basename(process.argv[1] || 'ytt.js');
   console.log(`${name} [options] <"URL" | url_list.txt | shortcut.url>`);
@@ -322,42 +408,12 @@ function main() {
   if (urls.length === 0) { console.error('No URLs found.'); process.exit(1); }
 
   const cfg = loadConfig();
-  const defaultStorage = path.join(os.homedir(), '.config', 'yt-transcript', 'history');
-  const outputDir = opts.outputDir
-    || process.env.YTT_STORAGE_DIR || process.env.YTT_OUTPUT_DIR
-    || cfg.storageDir
-    || defaultStorage;
-  try { fs.mkdirSync(outputDir, { recursive: true }); } catch (e) {}
-
-  const browser = opts.browser || cfg.defaultBrowser || 'firefox';
-  let profile = opts.profile;
-  if (!profile) {
-    const entry = (cfg.browsers || []).find(b => b.name === browser);
-    if (entry && entry.profile) profile = entry.profile;
-  }
-
-  // language: CLI --lang overrides config defaultLang; null means "video's own language"
-  const lang = opts.lang || cfg.defaultLang || null;
-
-  const nodeRuntime = 'node:' + (opts.nodePath || process.execPath);
-  const prof = profile || detectBrowserProfile(browser);
-  const cookieArg = prof ? `${browser}:${prof}` : browser;
+  const { storageDir: outputDir, lang, nodeRuntime, cookieArg } = resolveSettings(opts, cfg);
+  try { fs.mkdirSync(outputDir, { recursive: true }); } catch (e) { /* ignore */ }
 
   // expand playlists
   let allUrls = [];
   for (const u of urls) allUrls = allUrls.concat(expandPlaylist(u, nodeRuntime, cookieArg));
-
-  function videoIdFromUrl(u) {
-    let m = u.match(/[?&]v=([^&]+)/);
-    if (m) return m[1];
-    m = u.match(/youtu\.be\/([^?]+)/);
-    if (m) return m[1];
-    m = u.match(/\/shorts\/([^?]+)/);
-    if (m) return m[1];
-    m = u.match(/\/embed\/([^?]+)/);
-    if (m) return m[1];
-    return null;
-  }
 
   const requestedIds = allUrls.map(videoIdFromUrl).filter(Boolean);
   const hasVtt = (id) => fs.readdirSync(outputDir).some(f =>
@@ -369,17 +425,9 @@ function main() {
   fs.writeFileSync(playlistFile, allUrls.join('\n') + '\n');
 
   if (!allCached) {
-    const ytdlpArgs = [
-      opts.verbose ? '' : '--quiet',
-      '--no-write-comments', '--ignore-no-formats-error', '--no-playlist', '--no-write-thumbnail',
-      '--skip-download', '--write-subs', '--write-auto-subs',
-      '--extractor-args', 'youtube:skip=translated_subs',
-      '-o', path.join(outputDir, 'subs.%(id)s'),
-      '--js-runtimes', nodeRuntime,
-      '--cookies-from-browser', cookieArg,
-      '--batch-file', playlistFile,
-    ].filter(Boolean);
-    if (lang) ytdlpArgs.splice(ytdlpArgs.indexOf('--batch-file'), 0, '--sub-langs', lang);
+    const ytdlpArgs = buildYtdlpArgs({
+      outputDir, playlistFile, cookieArg, nodeRuntime, lang, verbose: opts.verbose,
+    });
 
     const proc = spawnSync('yt-dlp', ytdlpArgs, { stdio: opts.verbose ? 'inherit' : 'pipe', encoding: 'utf8' });
     if (proc.status !== 0) {
@@ -394,7 +442,7 @@ function main() {
     if (m) {
       const target = 'subs.' + m[1] + '.vtt';
       if (f !== target && !fs.existsSync(path.join(outputDir, target))) {
-        try { fs.renameSync(path.join(outputDir, f), path.join(outputDir, target)); } catch (e) {}
+        try { fs.renameSync(path.join(outputDir, f), path.join(outputDir, target)); } catch (e) { /* ignore */ }
       }
     }
   }
@@ -417,4 +465,9 @@ function main() {
   }
 }
 
-main();
+// The CLI runs only when this file is the entry point; requiring it (tests)
+// must not kick off a download. Exported: the settings and caption-policy
+// layers are where the rules worth pinning down live.
+if (require.main === module) main();
+
+module.exports = { normalizeConfig, resolveSettings, buildYtdlpArgs };

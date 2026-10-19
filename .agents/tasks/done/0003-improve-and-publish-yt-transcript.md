@@ -14,7 +14,7 @@ Improve yt-transcript and publish it as a promoted tool, so the plugin ships at 
 
 - [x] Review yt-transcript SKILL.md for robustness (triggering, description accuracy, invocation rules). (description updated to trigger on any YouTube URL; Testing section added)
 - [x] Review the ytt.cmd tool for robustness (trimmed to transcript-only; removed --lang so it uses the video's own language (original or auto CC); smoke-tested on jNQXAC9IVRw).
-- [x] Make output storage dir parametrable (--output-dir/--out/--storage, YTT_STORAGE_DIR env, ~/.config/yt-transcript/config.json) defaulting to ~/.config/yt-transcript/history; reuse cached subs for repeated video.
+- [x] Make output storage dir parametrable (--output-dir/--out/--storage, or storageDir in ~/.config/yt-transcript/config.json) defaulting to ~/.config/yt-transcript/history; reuse cached subs for repeated video.
 - [x] Detect user profile path for Chrome/Chromium/Edge on Windows (via `Local State` JSON, fallback `Default`). macOS/Linux paths added.
 - [x] Verify yt-dlp compatibility with profile path for Chromium and Edge (`--cookies-from-browser chromium:<path>`, `edge:<path>`); both work.
 - [x] Update ytt.js with Chrome/Chromium/Edge detection + mechanic (browser selection via config `browser` or `--browser`). Added `--scan-browsers`/`--auto-discover`/`--list-browsers` to rebuild config.json.
@@ -25,7 +25,7 @@ Improve yt-transcript and publish it as a promoted tool, so the plugin ships at 
 ## Implementation plan (from grilling)
 
 Decided answers (Q1-Q4):
-- Q1 CLI contract: keep --dump, --browser, --profile, --lang, --node, -V/--verbose, --help; drop --subs (always transcript). Output VTT/TXT to ~/.config/yt-transcript/history (parametrable via --output-dir/--out/--storage, YTT_STORAGE_DIR env, or config.json). `--lang` overrides config `defaultLang` (null = video language).
+- Q1 CLI contract: keep --dump, --browser, --profile, --lang, --node, -V/--verbose, --help; drop --subs (always transcript). Output VTT/TXT to ~/.config/yt-transcript/history (parametrable via --output-dir/--out/--storage or the config file's storageDir). `--lang` overrides config `defaultLang` (null = video language).
 - Q2 Browser profile: auto-detect Firefox profile on Windows/macOS/Linux; --profile overrides.
 - Q3 Node/yt-dlp: process.execPath for Node; yt-dlp from PATH via spawn; drop ffmpeg detection (subs don't need it).
 - Q4 Fallback: replace batch entirely with JS; remove ytt.cmd once JS verified; update SKILL.md to invoke the JS script.
@@ -44,7 +44,7 @@ Finding (web search 2026-10): yt-dlp is NOT available as a pure Node module. It 
 1. [x] Checked: yt-dlp is not a pure npm module; only binary-managing wrappers exist (ytdlp-nodejs, @distube/yt-dlp). Decision: convert to a Node.js wrapper (ytt.js / ytt.mjs). Rationale: the tool already requires Node.js (yt-dlp needs a JS runtime for YouTube), so Node adds no new dependency; a JS script is simpler and cross-platform (Windows/macOS/Linux) vs the batch file, which only runs on Windows. Keep yt-dlp as an external binary on PATH (no npm wrapper needed).
 2. If adopting a wrapper: add it to package.json (prod dep) and document install; decide whether to keep shipping ytt.cmd as fallback.
 3. Plan a phase to extract the necessary logic from ytt.cmd and translate it to JavaScript (Node), keeping the same idea: pull cookies from the user's browser, auto-detect node (runtime) and ffmpeg, download VTT + plain-text transcript, print transcript to stdout. Use the chosen wrapper to invoke yt-dlp.
-4. [x] Config file is JSON (config.json) under ~/.config/yt-transcript/, with keys browser, profile, storageDir. Migrates legacy .env on first run. Most skills in the ecosystem use .env, but JSON was chosen (native Node parser, no dependency, matches the user's preference). Browser switching via config `browser` key.
+4. [x] Config file is JSON (config.json) under ~/.config/yt-transcript/, with keys defaultBrowser, browsers, storageDir, defaultLang. Most skills in the ecosystem take settings from environment variables; JSON was chosen (native Node parser, no dependency, matches the user's preference), and it is the only settings source (ADR-0001). Browser switching via the `browsers` array and `defaultBrowser`.
 
 ## Claude validation (optional / non-breaking)
 

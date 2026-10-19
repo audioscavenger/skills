@@ -9,6 +9,11 @@
   "homepage": "https://gitea.derewonko.com/audioscavenger/skills",
   "repository": "https://gitea.derewonko.com/audioscavenger/skills",
   "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "sync-version": "node scripts/sync-plugin-version.mjs",
+    "check-version": "node scripts/sync-plugin-version.mjs --check"
+  },
   "keywords": [
     "engineering",
     "skills",
