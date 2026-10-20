@@ -25,7 +25,9 @@ jobs:
           chmod +x /usr/local/bin/tea
       - name: Login to Tea
         shell: sh
-        run: tea login add --name actions --url ${{ github.server_url }} --token ${{ secrets.GITEA_TOKEN }}
+        # github.server_url is the compose-internal ROOT_URL (http://server:3000),
+        # unresolvable from the job container; use the public instance URL.
+        run: tea login add --name actions --url https://gitea.derewonko.com --token ${{ secrets.GITEA_TOKEN }}
       - name: Add needs-triage
         shell: sh
         run: tea issues edit "${{ github.event.issue.number }}" --add-labels needs-triage
