@@ -99,6 +99,36 @@ presents a download for that version at Gitea's releases page. Publishing to
 public surfaces (skills.sh, the plugin marketplace) is a later, separate
 step that reuses the same tag trigger.
 
+## Workflows
+
+Both workflows (`.github/workflows/`) run in the custom runner image built
+from `docker/runner-tea`, which has tea, git, curl and node on PATH. See
+[docker/README.md](../docker/README.md) for the build, push and switch steps.
+
+One rule covers every workflow, and it is enforced by
+`test/workflows.test.js` (part of `npm test`): **the job container cannot
+resolve the runner's internal Gitea address, so every network call must go to
+the public instance URL** `https://gitea.derewonko.com`.
+
+- Git traffic: rewrite the address in the job, via
+  `git config --system url."https://gitea.derewonko.com/".insteadOf "http://server:3000/"`.
+  `actions/checkout` reads it from there.
+- API traffic: use `tea`, logged in to the public instance in the workflow's
+  own login step. Do not use `softprops/action-gh-release`: it reads the
+  internal address and fails with `Could not resolve host: server`.
+
+Both workflows start with a preflight step that curls the public instance, so
+an unreachable instance fails in seconds instead of after the checkout step
+retries. Before pushing a tag locally, check the same thing:
+
+```bash
+git ls-remote https://gitea.derewonko.com/audioscavenger/skills
+```
+
+`npm test` rejects a workflow that names the internal address (other than in
+the rewrite itself), uses a banned release action, or passes tea a flag the
+installed tea does not have.
+
 ## House style
 
 No em dashes in any prose in this repo: `SKILL.md` files, docs, `README.md`,

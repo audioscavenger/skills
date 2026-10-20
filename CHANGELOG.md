@@ -4,6 +4,8 @@
 
 - Built a custom tea-enabled runner image (`docker/runner-tea`, based on `gitea/runner-images:ubuntu-latest`) with `tea` baked in; added `docker/README.md` with build/push/switch instructions. Switched both workflows to the new image and dropped the per-run `apt-get` and tea download steps.
 - Fixed `release.yml` syntax: added `--login actions` to `tea releases create` (the `actions` login is the one created in the Login step), made the release-notes extraction use the tag's version instead of a hardcoded `1.5.0`, and corrected the job permission to `contents: write`.
+- Guardrails for the release and triage workflows: `test/workflows.test.js` asserts no workflow names the runner-internal instance address (http://server:3000), uses a banned release action (`softprops/action-gh-release`), passes `tea` a flag it does not have, or contains invalid YAML; both workflows start with a preflight that curls the public instance so an unreachable host fails before checkout retries. Added `docker/README.md` reference in `.agents/repo-rules.md` and `.github/AGENTS.md`.
+- Trimmed the global CHANGELOG rule in `~/.config/opencode/AGENTS.md` to a single line since the `changelog` skill already carries the format; the full rule lives in `.agents/repo-rules.md`.
 
 ## Released
 
