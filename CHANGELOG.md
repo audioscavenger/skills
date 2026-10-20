@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Built a custom tea-enabled runner image (`docker/runner-tea`, based on `gitea/runner-images:ubuntu-latest`) with `tea` baked in; added `docker/README.md` with build/push/switch instructions. Switched both workflows to the new image and dropped the per-run `apt-get` and tea download steps.
+- Fixed `release.yml` syntax: added `--login actions` to `tea releases create` (the `actions` login is the one created in the Login step), made the release-notes extraction use the tag's version instead of a hardcoded `1.5.0`, and corrected the job permission to `contents: write`.
+
 ## Released
 
 - 1.5.1 - Closeout: deleted the completed 0011 task file from .agents/jira/ (release-and-publish mechanism verified by run 821 green; v1.5.0 release live on Gitea). First clean release shipped successfully with package.json 1.5.0 matching the tag.
