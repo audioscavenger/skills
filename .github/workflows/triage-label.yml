@@ -15,6 +15,8 @@ jobs:
     permissions:
       issues: write
     steps:
+      - name: Install bash
+        run: apk add --no-cache bash
       - name: Install Tea CLI
         run: |
           curl -fsSL https://gitea.com/gitea/tea/releases/download/v0.13.0/tea_0.13.0_Linux_x86_64.tar.gz \
