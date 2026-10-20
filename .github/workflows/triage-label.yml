@@ -10,7 +10,8 @@ permissions: {}
 
 jobs:
   label:
-    # Point to your newly configured slim image which includes bash, git, and node.
+    # The slim runner image is node:20-bookworm-slim: bash and node are present,
+    # but curl and git are not, so the first step installs them.
     runs-on: ubuntu-latest
     permissions:
       issues: write
