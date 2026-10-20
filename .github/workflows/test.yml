@@ -1,0 +1,38 @@
+# Test workflow: runs the full suite on every push and pull request to main,
+# so a broken test surfaces before release time (release.yml only runs on tags).
+#
+# The runner's internal Gitea address does not resolve inside a job container;
+# this workflow does not touch the network beyond checkout, so it needs no
+# preflight or git rewrite. See .github/AGENTS.md and release.yml for the rules
+# that apply when a workflow does reach the network.
+
+name: Test
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
