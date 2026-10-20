@@ -21,8 +21,7 @@ jobs:
       - name: Install Tea CLI
         shell: sh
         run: |
-          wget -qO /tmp/tea.xz https://gitea.com/gitea/tea/releases/download/v0.16.0/tea-0.16.0-linux-amd64.xz
-          xz -d -c /tmp/tea.xz > /usr/local/bin/tea
+          wget -qO /usr/local/bin/tea https://gitea.com/gitea/tea/releases/download/v0.16.0/tea-0.16.0-linux-amd64
           chmod +x /usr/local/bin/tea
       - name: Login to Tea
         shell: sh
