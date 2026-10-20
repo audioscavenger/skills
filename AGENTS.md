@@ -6,6 +6,9 @@ removing a skill: it links everything into `~/.claude/skills` and
 Repo engineering rules are in [.agents/repo-rules.md](.agents/repo-rules.md).
 Read it before adding, promoting, or removing a skill.
 
+Pointers below are trigger-first: each states the condition under which to open
+the target, so an agent loads only what the task needs.
+
 - Adding or promoting a skill is two edits: `plugin.json`'s `skills` array, and
   one linked line in `README.md`. See repo-rules for the rest.
 - When choosing a skill's invocation mode or editing `openai.yaml`:
@@ -39,7 +42,7 @@ labels: [.agents/issue-tracker-tea.md](.agents/issue-tracker-tea.md) (this
 repo uses Gitea/tea; if the project moves to GitHub, use
 [.agents/issue-tracker-gh.md](.agents/issue-tracker-gh.md) instead) and
 [.agents/triage-labels.md](.agents/triage-labels.md).
-Tasks and decision records: `.agents/jira/` holds local, gitignored open work;
-ADRs (`docs/adr/`) are committed, strictly sequential (`0001-...`), and never
-reference task numbers. See `.agents/tasks.md` for the mechanism and
-`.agents/repo-rules.md` for the rule.
+When working with tasks or decision records: `.agents/jira/` holds local,
+gitignored open work; ADRs (`docs/adr/`) are committed, strictly sequential
+(`0001-...`), and never reference task numbers. See `.agents/tasks.md` for the
+mechanism and `.agents/repo-rules.md` for the rule.
