@@ -3,11 +3,13 @@
 ## Unreleased
 
 - Fixed triage-label workflow to use tea CLI instead of gh CLI for Gitea Actions compatibility: installs the tea binary on the fly with `curl`, authenticates via the built-in GITEA_TOKEN, and adds the needs-triage label to newly opened issues.
-- Added environment variables `TEA_VERSION` and `INSTANCE_URL` to keep version and instance points mutable.
-- Use `curl -sSLfO -L` with `--fail` for error detection and atomic download.
-- Changed em dash in comment to avoid em dash restriction.
-- Installs curl and git via `apt-get` on the slim image, which provides bash and node but not these tools.
-- Updated release.yml to run on `ubuntu-latest` (matching the updated runner image `gitea/runner-images:ubuntu-latest-slim`), ensuring compatibility with the slim runner which provides bash, git, curl, and Node.js out of the box.
+- Uses the `gitea/runner-images:ubuntu-latest-slim` image (node:20-bookworm-slim) which provides bash and node but not curl/git, so the workflow installs them with `apt-get` before downloading tea.
+- Hardcoded the tea binary URL and instance URL in the workflow steps for reliability, avoiding environment variable interpolation issues.
+- The workflow now runs successfully with three steps:
+  1. `Install runtime dependencies` (curl and git via apt-get)
+  2. `Install Tea CLI` (download tea v0.16.0 and install)
+  3. `Login to Tea` (authenticate and add the needs-triage label)
+- Verified end-to-end: run 810 succeeded and multiple test issues received the needs-triage label automatically.
 - Initial private repo: cleaned upstream skills repo down to yt-transcript (beta) plus bucket layout and plugin infra.
 - Dropped upstream ADR 0001; kept plugin infra (Claude plugin, changesets, workflows) for future publishing.
 - Rebranded plugin.json / marketplace.json / package.json to audioscavenger.
