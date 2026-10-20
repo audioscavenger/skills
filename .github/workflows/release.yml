@@ -35,14 +35,27 @@ jobs:
           tea login add --name actions --url https://gitea.derewonko.com --token ${{ secrets.GITEA_TOKEN }}
         shell: bash
       # The runner's internal address (http://server:3000) does not resolve
-      # from the job container (run 817/818: Could not resolve host: server),
+      # from the job container (run 817/818/819: Could not resolve host: server),
       # so actions/checkout cannot fetch. Clone from the public instance URL
       # instead; the repo is public so the clone needs no auth.
       - name: Checkout
         run: |
           cd /workspace/audioscavenger
-          rm -rf skills
-          git clone --depth 1 --branch "${GITHUB_REF_NAME}" https://gitea.derewonko.com/audioscavenger/skills.git
+          if [ -d "skills" ]; then
+            echo "skills directory already exists, trying to reset to correct tag..."
+            if [ -f "skills/.git" ]; then
+              git -C skills remote remove origin 2>/dev/null || true
+              git -C skills remote add origin https://gitea.derewonko.com/audioscavenger/skills.git
+              git -C skills fetch --depth 1 origin --tags
+              git -C skills checkout --force tags/v1.5.0
+            else
+              echo "skills is not a git repo, removing and cloning..."
+              rmdir skills
+              git clone --depth 1 --branch "${GITHUB_REF_NAME}" https://gitea.derewonko.com/audioscavenger/skills.git skills
+            fi
+          else
+            git clone --depth 1 --branch "${GITHUB_REF_NAME}" https://gitea.derewonko.com/audioscavenger/skills.git skills
+          fi
         shell: bash
       - name: Set up Node
         uses: actions/setup-node@v4
