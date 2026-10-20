@@ -1,10 +1,9 @@
 # Test workflow: runs the full suite on every push and pull request to main,
 # so a broken test surfaces before release time (release.yml only runs on tags).
 #
-# The runner's internal Gitea address does not resolve inside a job container;
-# this workflow does not touch the network beyond checkout, so it needs no
-# preflight or git rewrite. See .github/AGENTS.md and release.yml for the rules
-# that apply when a workflow does reach the network.
+# The runner's internal Gitea address does not resolve inside a job container,
+# so checkout needs the same preflight + git rewrite as release.yml. See
+# .github/AGENTS.md and .agents/repo-rules.md ("Workflows" section).
 
 name: Test
 
@@ -23,6 +22,20 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
+      # Fail fast here rather than in the checkout step.
+      - name: Preflight
+        run: |
+          curl -sSf -o /dev/null https://gitea.derewonko.com/api/v1/version
+          echo "public instance reachable"
+
+      # The runner's internal address (http://server:3000) does not resolve
+      # from the job container, so actions/checkout cannot fetch its origin.
+      # Rewrite it to the public instance URL. The repo is public, so no
+      # credentials are needed.
+      - name: Point git at the public instance
+        run: |
+          git config --system url."https://gitea.derewonko.com/".insteadOf "http://server:3000/"
+
       - name: Checkout
         uses: actions/checkout@v4
 
