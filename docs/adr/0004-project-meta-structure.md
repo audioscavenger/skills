@@ -23,7 +23,8 @@ worded for an agent reading them. ADRs never reference task numbers (tasks are
 local and may vanish); they stand alone.
 
 **All meta-tasks live at `.agents/jira/` root.** Flat folder, one file per
-open task (`NNNN-<slug>.md`), never committed (`.gitignore` ignores the folder).
+open task (`NNNN-<slug>.md`), stored in git (the folder is tracked, so open
+work survives across checkouts).
 No `todo/` or `done/` subfolders. A completed task is logged to `CHANGELOG.md`
 and deleted. Numbers are sequential (`max(existing) + 1`); there is no counter
 file.
@@ -45,8 +46,9 @@ project, their tests are added here rather than deferred.
   plus optionally running `scripts/link-skills.sh`; if the skill has behavior
   worth explaining, a `docs/<bucket>/<skill>.md` page is created on demand.
 - ADR 0003's "Considered options" format is deprecated; future ADRs omit it.
-- The `.agents/jira/` folder is a private task tracker; it does not travel
-  with clones, and completed work survives only in `CHANGELOG.md`.
+- The `.agents/jira/` folder is the owner's task tracker and is stored in
+  git, so open work travels with clones; completed work survives in
+  `CHANGELOG.md`.
 - `npm test` runs `node --test` across `test/*.test.js`; new skills must add
   coverage rather than leaving gaps.
 - No counter file is tracked; numbering drift is prevented by the

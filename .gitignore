@@ -21,8 +21,7 @@ README.cmd
 #AGENTS.md
 #CLAUDE.md
 #.agents
-.claude
-.agents/jira/
+#.claude
 
 # ---> Windows
 # Windows thumbnail cache files
