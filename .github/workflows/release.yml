@@ -34,9 +34,16 @@ jobs:
         run: |
           tea login add --name actions --url https://gitea.derewonko.com --token ${{ secrets.GITEA_TOKEN }}
         shell: bash
+      # The runner's internal address (http://server:3000) does not resolve
+      # from the job container (run 817: "Could not resolve host: server"), so
+      # the checkout action is pinned to the public instance URL.
+      # The repo is public, so the clone needs no auth.
       - name: Checkout
         uses: actions/checkout@v4
         shell: bash
+        env:
+          GITHUB_SERVER_URL: https://gitea.derewonko.com
+          GITHUB_API_URL: https://gitea.derewonko.com/api/v1
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
