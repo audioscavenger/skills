@@ -1,5 +1,4 @@
 name: Triage label
-
 # Every new issue gets `needs-triage`, so nothing skips the queue.
 # The issue forms already add it; this catches issues opened any other way.
 
@@ -11,17 +10,23 @@ permissions: {}
 
 jobs:
   label:
+    # docker-runner maps this label to node:20-alpine: no bash, busybox ash only.
+    # Every step therefore needs shell: sh, and must be ash-safe (no pipefail,
+    # no bash-isms): download to a file first, then extract, so each failure
+    # aborts on its own under sh -e.
     runs-on: alpine
     permissions:
       issues: write
     steps:
-      - name: Install bash
-        run: apk add --no-cache bash
       - name: Install Tea CLI
+        shell: sh
         run: |
-          curl -fsSL https://gitea.com/gitea/tea/releases/download/v0.13.0/tea_0.13.0_Linux_x86_64.tar.gz \
-            | tar -xz -C /usr/local/bin tea
+          wget -qO /tmp/tea.tar.gz https://gitea.com/gitea/tea/releases/download/v0.13.0/tea_0.13.0_Linux_x86_64.tar.gz
+          tar -xz -C /usr/local/bin -f /tmp/tea.tar.gz
+          chmod +x /usr/local/bin/tea
       - name: Login to Tea
+        shell: sh
         run: tea login add --name actions --url ${{ github.server_url }} --token ${{ secrets.GITEA_TOKEN }}
       - name: Add needs-triage
+        shell: sh
         run: tea issues edit "${{ github.event.issue.number }}" --add-labels needs-triage
