@@ -4,6 +4,8 @@
 
 ## Released
 
+- 1.5.1 - Closeout: deleted the completed 0011 task file from .agents/jira/ (release-and-publish mechanism verified by run 821 green; v1.5.0 release live on Gitea). First clean release shipped successfully with package.json 1.5.0 matching the tag.
+
 - 1.5.0 - Cut the first clean release: one release commit carrying the meta-structure block, ADR 0005 (release anchor and publishing strategy), the Release and Publishing surface glossary terms, the README install routes trimmed to the ones verified on public Gitea, and the nine foreign tags deleted locally and on Gitea; verified on the Gitea releases page
 - 1.5.0 - Fixed the release workflow before the first cut could be verified: the slim runner image has no git, so the checkout action fell back to an archive download that could not resolve the instance host (getaddrinfo ENOTFOUND server, run 816). Added the proven triage-label first step (install curl/git and the tea CLI) to release.yml and re-pointed the v1.5.0 tag at this fixed commit. The runner's internal address (http://server:3000) still does not resolve from the job container (run 817: Could not resolve host: server), so the checkout and release steps are pinned to the public instance URL (GITHUB_SERVER_URL / GITHUB_API_URL).
 - 1.5.0 - Added skill-flow guardrail to AGENTS.md: after a grilling session that reaches shared understanding, always offer `to-spec` next (then `to-tickets` for multi-session work) before any implementation
