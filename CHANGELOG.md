@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed triage-label workflow to use tea CLI instead of gh CLI for Gitea Actions compatibility: installs tea binary on the fly, logs in with the built-in GITEA_TOKEN, and adds the needs-triage label to newly opened issues.
 - Initial private repo: cleaned upstream skills repo down to yt-transcript (beta) plus bucket layout and plugin infra.
 - Dropped upstream ADR 0001; kept plugin infra (Claude plugin, changesets, workflows) for future publishing.
 - Rebranded plugin.json / marketplace.json / package.json to audioscavenger.
