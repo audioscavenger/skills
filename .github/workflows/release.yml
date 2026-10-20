@@ -24,7 +24,7 @@ jobs:
         shell: bash
       - name: Install Tea CLI
         run: |
-          # Fetch and install the native Linux AMD64 tea binary instantly via curl
+          # Immediately fetch and install the native Linux AMD64 tea binary with curl
           curl -sSLfO -L https://gitea.com/gitea/tea/releases/download/v0.16.0/tea-0.16.0-linux-amd64
           mv tea-0.16.0-linux-amd64 /usr/local/bin/tea
           chmod +x /usr/local/bin/tea
@@ -36,26 +36,15 @@ jobs:
         shell: bash
       # The runner's internal address (http://server:3000) does not resolve
       # from the job container (run 817/818/819: Could not resolve host: server),
-      # so actions/checkout cannot fetch. Clone from the public instance URL
-      # instead; the repo is public so the clone needs no auth.
-      - name: Checkout
+      # so actions/checkout cannot fetch its origin. Rewrite it to the public
+      # instance URL so every git call the checkout action makes lands on a host
+      # that resolves. The repo is public, so no credentials are needed.
+      - name: Point git at the public instance
         run: |
-          cd /workspace/audioscavenger
-          if [ -d "skills" ]; then
-            echo "skills directory already exists, trying to reset to correct tag..."
-            if [ -f "skills/.git" ]; then
-              git -C skills remote remove origin 2>/dev/null || true
-              git -C skills remote add origin https://gitea.derewonko.com/audioscavenger/skills.git
-              git -C skills fetch --depth 1 origin --tags
-              git -C skills checkout --force tags/v1.5.0
-            else
-              echo "skills is not a git repo, removing and cloning..."
-              rmdir skills
-              git clone --depth 1 --branch "${GITHUB_REF_NAME}" https://gitea.derewonko.com/audioscavenger/skills.git skills
-            fi
-          else
-            git clone --depth 1 --branch "${GITHUB_REF_NAME}" https://gitea.derewonko.com/audioscavenger/skills.git skills
-          fi
+          git config --system url."https://gitea.derewonko.com/".insteadOf "http://server:3000/"
+        shell: bash
+      - name: Checkout
+        uses: actions/checkout@v4
         shell: bash
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -87,3 +76,7 @@ jobs:
         shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITEA_TOKEN }}
+          # The runner injects the internal server address (http://server:3000)
+          # as the GitHub API base URL; redirect octokit-based actions to the
+          # public instance API so the release can actually be created.
+          GITHUB_API_URL: https://gitea.derewonko.com/api/v1
