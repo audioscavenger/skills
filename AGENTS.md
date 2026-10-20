@@ -14,6 +14,12 @@ Read it before adding, promoting, or removing a skill.
   [.agents/writing-docs.md](.agents/writing-docs.md).
 - Install commands for other agents: [.agents/install-block.md](.agents/install-block.md).
 
+Skill flow guardrail: after a grilling session that reaches shared
+understanding, always offer to run `to-spec` next: turn the thread into a
+spec and publish it to the issue tracker, and for work spanning more than
+one session, continue with `to-tickets`. Never jump from interview
+straight into implementation.
+
 `package.json` holds the version; run `npm run sync-version` after changing it.
 `npm test` covers the yt-transcript config layer and the version sync.
 

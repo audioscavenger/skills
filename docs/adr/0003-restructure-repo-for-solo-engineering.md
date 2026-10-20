@@ -65,7 +65,9 @@ they cover a skill's behaviour, not the tool itself.
 - Test suite coverage: `npm test` runs `node --test` across `test/*.test.js`,
   covering yt-transcript config, skill CLI, skill config, and repo consistency.
 
-## Considered options
+## Considered options (Deprecated)
+
+> **Note:** The "Considered options" section format is deprecated. See ADR 0004.
 
 - **Keep `docs/agents/`.** It carried reusable rules (`domain.md`, `issue-tracker.md`,
   `triage-labels.md`) inherited from Matt's upstream template. Those files mostly

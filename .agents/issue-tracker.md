@@ -23,6 +23,14 @@ Create a Gitea issue: `tea issues create --title "..." --description "..."`.
 
 Read it as in **Read an issue** above.
 
+## When a skill renders a Questionnaire
+You are strictly forbidden from outputting conversational markdown lists (e.g., "1. Option A, 2. Option B") whenever executing any `mattpocock/skills` pipeline phase:
+1. Grill Sessions (Stress-testing ideas/code alignment)
+2. To-Spec (Mapping out implementation boundaries)
+3. To-Ticket (Triage and breakdown for execution loops)
+
+Always structure decisions using machine-readable options so the OpenChamber GUI handles them via interactive visual radio components.
+
 ## Wayfinding operations
 
 Used by `/wayfinder`. The **map** is a single issue with **child** issues as tickets.
@@ -31,5 +39,5 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 - **Child ticket:** an issue linked to the map with `Part of #<map>` at the top of its body and labels `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). Once claimed, the ticket is assigned to the driving dev.
 - **Blocking:** `tea` does not expose Gitea's issue dependencies, so use a `Blocked by: #<n>, #<n>` line at the top of the child body. A ticket is unblocked when every blocker is closed.
 - **Frontier query:** list the map's open children (`tea issues list --state open`, scoped by the `Part of #<map>` lines or the `wayfinder:*` labels), drop any with an open blocker (an open issue in the `Blocked by` line) or an assignee; first in map order wins.
-- **Claim:** `tea issues edit <number> --add-assignees <username>`, the session's first write. `tea` does not accept `@me` — use the actual Gitea username.
+- **Claim:** `tea issues edit <number> --add-assignees <username>`, the session's first write. `tea` does not accept `@me`; use the actual Gitea username.
 - **Resolve:** `tea comments <number> "..."`, then `tea issues close <number>`, then append a context pointer (gist + link) to the map's Decisions-so-far.

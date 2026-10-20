@@ -39,6 +39,9 @@ Tasks are local and can be lost; ADRs are permanent and must stand alone.
 ```markdown
 # Task NNNN: <short title>
 
+**Status:** Not started (or Done / In progress / Blocked)
+**Date:** YYYY-MM-DD
+
 ## Context
 What triggered this work.
 

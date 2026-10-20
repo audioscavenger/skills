@@ -2,6 +2,19 @@
 
 One install story, one wording. `README.md` and every skill page must say **this** and nothing else. Change it here first, then propagate.
 
+## Status (1.5.0)
+
+The repo is public on Gitea; there is no GitHub mirror yet. The routes the
+README lists are the ones verified against the public Gitea repo today: the
+Claude Code own-marketplace command, the Codex git-URL marketplace form,
+VS Code install-from-source, the Gemini CLI command, and clone-plus-link.
+
+Every route that depends on another host (the Claude Code official
+marketplace, the Codex owner/repo marketplace, the Copilot owner/repo route,
+skills.sh) is **deferred**. Prerequisite for all of them: the owner's
+GitHub-mirror decision, which is deferred until later. They stay in this
+file so a future session restores them instead of rederiving them.
+
 ## Managed installs first
 
 Lead with installs that update themselves. Fall back to skills.sh, labelled "manual updates", only for agents that have no such install. Call a route managed only if it updates without the user running a command. Put any one-time opt-in beside its install command. Never promise "instant".
@@ -23,6 +36,8 @@ Nobody has run Auggie, Droid, Qwen or Goose against this repo, so they stay on s
 
 ## Claude Code
 
+> **Deferred at 1.5.0:** the official listing is not registered, and the route depends on another host. Prerequisite: the owner's GitHub-mirror decision.
+
 <canonical-block name="claude-code">
 
 ```bash
@@ -33,7 +48,7 @@ Updates itself by default.
 
 </canonical-block>
 
-Before the upstream listing exists, or for this private repo, Claude Code installs from this repo's own marketplace:
+This is the route the README lists; it is verified against the public Gitea repo:
 
 <canonical-block name="claude-code-own-marketplace">
 
@@ -47,6 +62,8 @@ Works in one step on Claude Code 2.1.275 or later. Reinstalls only when the `ver
 
 ## Codex
 
+> **Deferred at 1.5.0, this owner/repo form:** it depends on a GitHub host. Prerequisite: the owner's GitHub-mirror decision. The README lists the same pair with the marketplace source as a git URL (the form Codex documents for any HTTP(S) git host): `codex plugin marketplace add https://gitea.derewonko.com/audioscavenger/skills.git` then `codex plugin add audioscavenger-skills@audioscavenger`.
+
 <canonical-block name="codex">
 
 ```bash
@@ -59,6 +76,8 @@ Updates itself at startup.
 </canonical-block>
 
 ## GitHub Copilot (CLI and VS Code)
+
+> **Deferred at 1.5.0, the owner/repo marketplace route:** it depends on a GitHub host. Prerequisite: the owner's GitHub-mirror decision. **Not deferred:** the VS Code install-from-source line below (the Gitea URL); the README lists it as the VS Code route.
 
 Use the marketplace, not `copilot plugin install audioscavenger/skills`. Copilot has deprecated direct repo installs, and they can't auto-update. The `extraKnownMarketplaces` entry follows the documented schema, but nobody has run it yet.
 
@@ -85,6 +104,8 @@ In VS Code, run **Chat: Install Plugin From Source** and enter `https://gitea.de
 
 ## Gemini CLI
 
+This is the route the README lists; it is verified against the public Gitea repo.
+
 Gemini doesn't read `.claude-plugin`, and `--path` takes one bucket. Pointing it at `skills/tools` gives exactly the shipped set.
 
 <canonical-block name="gemini">
@@ -99,7 +120,9 @@ Re-run the command to update.
 
 ## Every other agent, or editable files (skills.sh)
 
-`-a` preselects the agent. Each agent in the comment was run on 2026-10-07. Prefer skills.sh to an agent's own repo installer, such as `amp skill add` or `pi install git:…`.
+> **Deferred at 1.5.0:** skills.sh cannot pull from this Gitea repo (no listing exists), so the README does not list it. Prerequisite: the owner's GitHub-mirror decision. Until then, the universal fallback is clone-plus-link.
+
+`-a` preselects the agent. Each agent in the comment was run on 2026-10-07. Prefer skills.sh to an agent's own repo installer, such as `amp skill add` or `pi install git:...`.
 
 <canonical-block name="other-agents">
 

@@ -18,6 +18,14 @@ A `wayfinder` unit: a child **Issue** of a `wayfinder:map` holding a *question* 
 **Triage role**:
 A canonical state-machine label applied to an **Issue** during triage (e.g. `needs-triage`, `ready-for-afk`). Each role maps to a real label string in the **Issue tracker** via `.agents/triage-labels.md`.
 
+**Release**:
+The versioned artifact the release workflow publishes from a v-tagged commit: the tag's number agrees with the version in `package.json`, the plugin manifest is synced, and the releases page presents that version. Cutting a release is an act on the repo's own releases page; it is not a version bump in an ordinary commit, and it is not listing a skill on an external channel.
+_Avoid_: publication, shipping a version, publishing (a release is cut, not published to a surface)
+
+**Publishing surface**:
+An external channel where a skill can be installed or discovered without cloning the repo: a marketplace listing, a skills.sh entry, a blog page. Adding a skill to one is the act of publishing, and every such surface is deferred until the owner's GitHub decision lands; as of 1.5.0 the repo has no live publishing surface.
+_Avoid_: release (a release is an artifact inside the repo, not a channel), distribution
+
 **Transcript**:
 The plain-text rendering of a YouTube video's **Caption track**, produced by yt-transcript. It is never a transcription of audio: the words come from captions that already existed.
 _Avoid_: transcription, speech-to-text, dictation
@@ -32,7 +40,7 @@ _Avoid_: manual subtitles, original transcript
 
 **Auto-generated captions**:
 The **Caption track** YouTube produced with speech recognition, used when no **Author captions** exist. Usable to quote, but machine-made enough to be attributed to YouTube rather than to the speaker.
-_Avoid_: auto-transcript (collides with **Transcript**), CC (ambiguous between the track and the feature)
+_Avoid_: auto-transcript (collides with **Transcript**), CC (ambiguous between the track or the feature)
 
 ## Relationships
 
@@ -41,9 +49,12 @@ _Avoid_: auto-transcript (collides with **Transcript**), CC (ambiguous between t
 - A **Decision ticket** is an **Issue** (a child of a `wayfinder:map`)
 - A **Transcript** is rendered from exactly one **Caption track**
 - A video's **Caption track** is its **Author captions**, or failing that its **Auto-generated captions**
+- A **Release** is cut from a v-tagged commit and presented on the releases page
+- A **Publishing surface** is external to the repo; a **Release** is not
 
 ## Flagged ambiguities
 
 - "backlog" was previously used to mean both the *tool* hosting issues and the *body of work* inside it. Resolved: the tool is the **Issue tracker**; "backlog" is no longer used as a domain term.
 - "backlog backend" / "backlog manager". Resolved: collapsed into **Issue tracker**.
 - "transcript" was used as if the yt-transcript skill transcribed audio. Resolved: yt-transcript renders an existing **Caption track** and performs no speech recognition. See [docs/adr/0002-captions-only-never-transcribe-audio.md](docs/adr/0002-captions-only-never-transcribe-audio.md).
+- "publish" was used for three different acts: posting a document to the **Issue tracker**, cutting a **Release**, and adding a skill to a **Publishing surface**. Resolved: in this repo's vocabulary "publishing" names the third act only; a release is cut from a tag, and posting a document is a tracker act, not a domain term.
