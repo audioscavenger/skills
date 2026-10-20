@@ -10,24 +10,13 @@ permissions: {}
 
 jobs:
   label:
-    # The slim runner image is node:20-bookworm-slim: bash and node are present,
-    # but curl and git are not, so the first step installs them.
+    # Runs in the custom tea-enabled runner image
+    # (gitea.derewonko.com/audioscavenger/runner-tea): tea, git, curl and node
+    # are on PATH, so no apt-get and no tea download at runtime.
     runs-on: ubuntu-latest
     permissions:
       issues: write
     steps:
-      - name: Install runtime dependencies
-        run: |
-          apt-get update && apt-get install -y curl git
-          rm -rf /var/lib/apt/lists/*
-
-      - name: Install Tea CLI
-        run: |
-          # Fetch and install the native Linux AMD64 tea binary instantly via curl
-          curl -sSLfO -L https://gitea.com/gitea/tea/releases/download/v0.16.0/tea-0.16.0-linux-amd64
-          mv tea-0.16.0-linux-amd64 /usr/local/bin/tea
-          chmod +x /usr/local/bin/tea
-
       - name: Login to Tea
         # Safe to run in default bash. Uses your public instance URL.
         run: |

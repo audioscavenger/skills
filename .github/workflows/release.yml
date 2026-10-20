@@ -10,30 +10,18 @@ permissions:
 
 jobs:
   release:
+    # Runs in the custom tea-enabled runner image
+    # (gitea.derewonko.com/audioscavenger/runner-tea): tea, git, curl and node
+    # are on PATH, so no apt-get and no tea download at runtime.
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      # The slim runner image is node:20-bookworm-slim: bash and node are
-      # present, but curl and git are not, so the first step installs them.
-      # Without git the checkout action falls back to an archive download
-      # that cannot resolve the instance host (ENOTFOUND server), and the
-      # run dies at step one. Proven pattern: triage-label.yml.
-      - name: Install runtime dependencies
-        run: |
-          apt-get update && apt-get install -y curl git
-          rm -rf /var/lib/apt/lists/*
-        shell: bash
-      - name: Install Tea CLI
-        run: |
-          # Immediately fetch and install the native Linux AMD64 tea binary with curl
-          curl -sSLfO -L https://gitea.com/gitea/tea/releases/download/v0.16.0/tea-0.16.0-linux-amd64
-          mv tea-0.16.0-linux-amd64 /usr/local/bin/tea
-          chmod +x /usr/local/bin/tea
-        shell: bash
       - name: Login to Tea
         # Safe to run in default bash. Uses your public instance URL.
         run: |
           tea login add --name actions --url https://gitea.derewonko.com --token ${{ secrets.GITEA_TOKEN }}
-        shell: bash
+
       # The runner's internal address (http://server:3000) does not resolve
       # from the job container (run 817/818/819: Could not resolve host: server),
       # so actions/checkout cannot fetch its origin. Rewrite it to the public
@@ -42,21 +30,21 @@ jobs:
       - name: Point git at the public instance
         run: |
           git config --system url."https://gitea.derewonko.com/".insteadOf "http://server:3000/"
-        shell: bash
+
       - name: Checkout
         uses: actions/checkout@v4
-        shell: bash
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-        shell: bash
+
       - name: Install dependencies
         run: npm ci
-        shell: bash
+
       - name: Run tests
         run: npm test
-        shell: bash
+
       - name: Verify version matches tag
         run: |
           TAG="${GITHUB_REF_NAME#v}"
@@ -65,17 +53,17 @@ jobs:
             echo "Tag v$TAG does not match package.json $PGVER"
             exit 1
           fi
-        shell: bash
+
       - name: Sync plugin version
         run: npm run sync-version
-        shell: bash
+
       # The runner's internal API address (http://server:3000) does not resolve,
       # so softprops/action-gh-release fails. Use tea (already installed and
       # authenticated in the Login to Tea step) to create the release — proven
       # pattern from triage-label.yml.
       - name: Create Gitea release
         run: |
-          # Extract the v1.5.0 changelog entry for release notes
-          NOTES=$(awk '/^- 1\.5\.0 /{flag=1; print; next} flag && /^## /{exit} flag{print}' CHANGELOG.md)
-          tea releases create --repo audioscavenger/skills --tag "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --note "${NOTES}"
-        shell: bash
+          # Extract this version's changelog entries for release notes.
+          TAG="${GITHUB_REF_NAME#v}"
+          NOTES=$(awk -v ver="${TAG}" '$0 ~ "^- " ver " " {flag=1; print; next} flag && /^## / {exit} flag {print}' CHANGELOG.md)
+          tea releases create --login actions --repo audioscavenger/skills --tag "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --note "${NOTES}"
