@@ -61,7 +61,7 @@ const writeConfig = (home, cfg) => {
   fs.writeFileSync(configPath(home), JSON.stringify(cfg, null, 2) + '\n', 'utf8');
 };
 
-test('a first run creates config.json with the defaults in it', (t) => {
+test('skill:yt-transcript: cli: a first run creates config.json with the defaults in it', (t) => {
   const home = sandboxHome(t);
   const r = run(home, [URL]);
 
@@ -75,7 +75,7 @@ test('a first run creates config.json with the defaults in it', (t) => {
   assert.deepEqual(cfg.browsers, [{ name: 'firefox', profile: null }]);
 });
 
-test('a hand-added key survives a real run', (t) => {
+test('skill:yt-transcript: cli: a hand-added key survives a real run', (t) => {
   // Regression, end to end: the normalizer used to rebuild the config from a
   // fixed four-key object and write that over the file, deleting anything else.
   const home = sandboxHome(t);
@@ -86,7 +86,7 @@ test('a hand-added key survives a real run', (t) => {
   assert.equal(readConfig(home).myOwnSetting, 'keep me');
 });
 
-test('a user-edited storage dir is respected, not reset to the default', (t) => {
+test('skill:yt-transcript: cli: a user-edited storage dir is respected, not reset to the default', (t) => {
   const home = sandboxHome(t);
   const mine = path.join(home, 'my-subs');
   writeConfig(home, { defaultBrowser: 'firefox', storageDir: mine, defaultLang: null });
@@ -97,7 +97,7 @@ test('a user-edited storage dir is respected, not reset to the default', (t) => 
   assert.ok(fs.existsSync(mine), 'the configured dir should be the one created');
 });
 
-test('environment variables are ignored', (t) => {
+test('skill:yt-transcript: cli: environment variables are ignored', (t) => {
   // These settings used to be readable as YTT_STORAGE_DIR / YTT_OUTPUT_DIR.
   // There are none now, so setting them must change nothing at all.
   const home = sandboxHome(t);
@@ -113,7 +113,7 @@ test('environment variables are ignored', (t) => {
   );
 });
 
-test('running twice leaves the config byte-identical', (t) => {
+test('skill:yt-transcript: cli: running twice leaves the config byte-identical', (t) => {
   const home = sandboxHome(t);
   writeConfig(home, { defaultBrowser: 'firefox', defaultLang: 'de', myOwnSetting: 'keep me' });
 
@@ -125,7 +125,7 @@ test('running twice leaves the config byte-identical', (t) => {
   assert.equal(second, first);
 });
 
-test('a corrupt config.json is rebuilt rather than crashing the run', (t) => {
+test('skill:yt-transcript: cli: a corrupt config.json is rebuilt rather than crashing the run', (t) => {
   const home = sandboxHome(t);
   fs.mkdirSync(path.dirname(configPath(home)), { recursive: true });
   fs.writeFileSync(configPath(home), '{ not json at all', 'utf8');
@@ -136,7 +136,7 @@ test('a corrupt config.json is rebuilt rather than crashing the run', (t) => {
   assert.doesNotMatch(r.stderr, /is not a function|of undefined/);
 });
 
-test('--scan-browsers reports no browsers in an empty sandbox and still writes config', (t) => {
+test('skill:yt-transcript: cli: --scan-browsers reports no browsers in an empty sandbox and still writes config', (t) => {
   const home = sandboxHome(t);
 
   const r = run(home, ['--scan-browsers']);

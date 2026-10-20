@@ -22,7 +22,7 @@ const SYNC_SCRIPT = path.join(REPO, 'scripts', 'sync-plugin-version.mjs');
 const ADR_DIR = path.join(REPO, 'docs', 'adr');
 const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(REPO, ...parts), 'utf8'));
 
-test('package.json and plugin.json agree on the version', () => {
+test('repo: version package.json and plugin.json agree on the version', () => {
   const pkg = readJson('package.json').version;
   const plugin = readJson('.claude-plugin', 'plugin.json').version;
   assert.equal(
@@ -31,20 +31,20 @@ test('package.json and plugin.json agree on the version', () => {
   );
 });
 
-test('npm run check-version passes', () => {
+test('repo: version npm run check-version passes', () => {
   // Proves the wiring itself, not just the invariant: a renamed script or a
   // broken path would otherwise make the check quietly stop running.
   const r = spawnSync(process.execPath, [SYNC_SCRIPT, '--check'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr || r.stdout);
 });
 
-test('npm run sync-version is wired to the script', () => {
+test('repo: version npm run sync-version is wired to the script', () => {
   const { scripts } = readJson('package.json');
   assert.equal(scripts['check-version'], 'node scripts/sync-plugin-version.mjs --check');
   assert.equal(scripts['sync-version'], 'node scripts/sync-plugin-version.mjs');
 });
 
-test('ADR files exist and are numbered sequentially', () => {
+test('repo: ad ADR files exist and are numbered sequentially', () => {
   const files = fs.readdirSync(ADR_DIR).filter(f => f.endsWith('.md')).sort();
   assert.ok(files.length >= 1, 'no ADR files found');
   // Strictly sequential, zero-padded, no gaps
@@ -54,7 +54,7 @@ test('ADR files exist and are numbered sequentially', () => {
   }
 });
 
-test('each ADR has Status and Date headers', () => {
+test('repo: ad each ADR has Status and Date headers', () => {
   const files = fs.readdirSync(ADR_DIR).filter(f => f.endsWith('.md'));
   for (const file of files) {
     const content = fs.readFileSync(path.join(ADR_DIR, file), 'utf8');
@@ -64,7 +64,7 @@ test('each ADR has Status and Date headers', () => {
   }
 });
 
-test('no ADR references task numbers', () => {
+test('repo: ad no ADR references task numbers', () => {
   const files = fs.readdirSync(ADR_DIR).filter(f => f.endsWith('.md'));
   for (const file of files) {
     const content = fs.readFileSync(path.join(ADR_DIR, file), 'utf8');
@@ -80,24 +80,12 @@ test('no ADR references task numbers', () => {
   }
 });
 
-test('AGENTS.md relative links resolve to existing files', () => {
-  const content = fs.readFileSync(path.join(REPO, 'AGENTS.md'), 'utf8');
-  const lines = content.split('\n');
-  const linkRe = /\[([^\]]*)\]\(([^)]+)\)/g;
-  const missing = [];
-  lines.forEach((line, i) => {
-    let m;
-    linkRe.lastIndex = 0;
-    while ((m = linkRe.exec(line)) !== null) {
-      const href = m[2].trim();
-      if (/^(https?:|mailto:|#)/.test(href)) continue;
-      const target = href.split('#')[0];
-      if (!target) continue;
-      const resolved = path.resolve(REPO, target);
-      if (!fs.existsSync(resolved)) {
-        missing.push(`AGENTS.md:${i + 1}: ${href}`);
-      }
-    }
-  });
-  assert.deepEqual(missing, [], `Broken relative links in AGENTS.md:\n${missing.join('\n')}`);
+test('repo: links AGENTS.md relative links resolve to existing files', () => {
+  const agents = fs.readFileSync(path.join(REPO, 'AGENTS.md'), 'utf8');
+  const links = [...agents.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)];
+  for (const [, href] of links) {
+    if (/^(https?:|mailto:|#)/.test(href)) continue;
+    const target = path.resolve(REPO, href);
+    assert.ok(fs.existsSync(target), `AGENTS.md link ${href} does not resolve to ${target}`);
+  }
 });

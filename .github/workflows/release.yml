@@ -9,9 +9,10 @@
 #   1. Git traffic goes through the "Point git at the public instance"
 #      step, which rewrites the internal address to the public URL.
 #   2. API traffic goes through tea, which is logged in to the public
-#      instance in the "Login to Tea" step. Do not use softprops/action-gh-release
-#      here: it reads the runner's internal address and fails with
-#      "Could not resolve host: server".
+#      instance in the "Login to Tea" step. Use `tea releases create` (the
+#      `actions` login is already set; it talks to the public instance URL)
+#      instead of `softprops/action-gh-release` here — the latter reads the
+#      runner's internal address and fails with `Could not resolve host: server`.
 #
 # The runner image, and how to rebuild it, are documented in docker/README.md.
 
@@ -83,10 +84,10 @@ jobs:
       - name: Sync plugin version
         run: npm run sync-version
 
-      # The runner's internal API address (http://server:3000) does not resolve,
-      # so softprops/action-gh-release fails. Use tea (already installed and
-      # authenticated in the Login to Tea step) to create the release — proven
-      # pattern from triage-label.yml.
+      # Create the release with `tea` (installed/authenticated in the Login to
+      # Tea step; it reaches the public instance URL). `tea releases create`
+      # is the proven pattern from triage-label.yml. Never use
+      # `softprops/action-gh-release`: it reads the runner's internal address.
       - name: Create Gitea release
         run: |
           # Extract this version's changelog entries for release notes.

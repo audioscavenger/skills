@@ -42,7 +42,7 @@ const hasCommand = cmd => {
   return r.status === 0;
 };
 
-test('the workflow directory holds the expected workflows', () => {
+test('workflow: syntax: expected workflow files present', () => {
   assert.ok(workflowFiles.length > 0, 'no workflow files found');
   assert.ok(
     workflowFiles.includes('release.yml'),
@@ -50,7 +50,7 @@ test('the workflow directory holds the expected workflows', () => {
   );
 });
 
-test('no workflow reaches the runner-internal instance address', () => {
+test('workflow: syntax: internal instance address never reached', () => {
   for (const file of workflowFiles) {
     const lines = readWorkflow(file).split('\n');
     for (const [i, raw] of lines.entries()) {
@@ -70,7 +70,7 @@ test('no workflow reaches the runner-internal instance address', () => {
   }
 });
 
-test('no workflow uses a release action that reaches the internal address', () => {
+test('workflow: syntax: no banned release action', () => {
   for (const file of workflowFiles) {
     const lines = readWorkflow(file).split('\n');
     for (const [i, raw] of lines.entries()) {
@@ -86,7 +86,7 @@ test('no workflow uses a release action that reaches the internal address', () =
   }
 });
 
-test('every tea command passes a flag tea actually has', {
+test('workflow: syntax: every tea command flag is valid', {
   skip: hasCommand('tea') ? false : 'tea is not on PATH',
 }, () => {
   // Ask tea itself which flags exist, so the check cannot drift from the
@@ -124,19 +124,19 @@ test('every tea command passes a flag tea actually has', {
   }
 });
 
-test('the release workflow creates the release with tea', () => {
+test('workflow: release: release created with tea', () => {
   const content = readWorkflow('release.yml');
   assert.match(content, /tea\s+releases\s+create/, 'release.yml must create the release with tea');
   assert.match(content, /--login\s+actions/, 'tea must name the login it created in the login step');
 });
 
-test('the release workflow checks the tag against package.json', () => {
+test('workflow: release: tag checked against package.json', () => {
   const content = readWorkflow('release.yml');
   assert.match(content, /GITHUB_REF_NAME/, 'release.yml must compare the tag with the version');
   assert.match(content, /package\.json/, 'release.yml must read the version from package.json');
 });
 
-test('workflow files are valid YAML', {
+test('workflow: syntax: all YAML files valid', {
   skip: hasCommand('yq') ? false : 'yq is not on PATH',
 }, () => {
   // yq parses and re-emits; a parse error exits non-zero.

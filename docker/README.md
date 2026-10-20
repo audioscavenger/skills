@@ -14,7 +14,7 @@ install/download steps.
 - Registry: `gitea.derewonko.com/audioscavenger/runner-tea`
 - Tags: `0.16.0` (pinned tea version) and `latest`
 - Base: `gitea/runner-images:ubuntu-latest` (catthehacker/ubuntu:act-24.04)
-- Adds: `tea` v0.16.0 at `/usr/local/bin/tea` (on PATH)
+- Adds: `tea` v0.16.0 and `yq` v4.53.6 at `/usr/local/bin/` (both on PATH)
 
 ## Build and push (run on the host that has Docker)
 
