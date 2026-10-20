@@ -11,13 +11,15 @@ permissions: {}
 
 jobs:
   label:
-    runs-on: ubuntu-latest
+    runs-on: alpine
     permissions:
       issues: write
     steps:
+      - name: Install Tea CLI
+        run: |
+          curl -fsSL https://gitea.com/gitea/tea/releases/download/v0.13.0/tea_0.13.0_Linux_x86_64.tar.gz \
+            | tar -xz -C /usr/local/bin tea
+      - name: Login to Tea
+        run: tea login add --name actions --url ${{ github.server_url }} --token ${{ secrets.GITEA_TOKEN }}
       - name: Add needs-triage
-        run: gh issue edit "$NUMBER" --add-label needs-triage
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          NUMBER: ${{ github.event.issue.number }}
+        run: tea issues edit "${{ github.event.issue.number }}" --add-labels needs-triage
