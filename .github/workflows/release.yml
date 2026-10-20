@@ -69,14 +69,13 @@ jobs:
       - name: Sync plugin version
         run: npm run sync-version
         shell: bash
+      # The runner's internal API address (http://server:3000) does not resolve,
+      # so softprops/action-gh-release fails. Use tea (already installed and
+      # authenticated in the Login to Tea step) to create the release — proven
+      # pattern from triage-label.yml.
       - name: Create Gitea release
-        uses: softprops/action-gh-release@v2
-        with:
-          generate_release_notes: true
+        run: |
+          # Extract the v1.5.0 changelog entry for release notes
+          NOTES=$(awk '/^- 1\.5\.0 /{flag=1; print; next} flag && /^## /{exit} flag{print}' CHANGELOG.md)
+          tea releases create --repo audioscavenger/skills --tag "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --note "${NOTES}" --draft=false
         shell: bash
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITEA_TOKEN }}
-          # The runner injects the internal server address (http://server:3000)
-          # as the GitHub API base URL; redirect octokit-based actions to the
-          # public instance API so the release can actually be created.
-          GITHUB_API_URL: https://gitea.derewonko.com/api/v1
