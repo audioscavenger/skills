@@ -30,4 +30,6 @@ jobs:
         run: tea login add --name actions --url https://gitea.derewonko.com --token ${{ secrets.GITEA_TOKEN }}
       - name: Add needs-triage
         shell: sh
-        run: tea issues edit "${{ github.event.issue.number }}" --add-labels needs-triage
+        # No git binary in the job container, so tea cannot infer the repo from
+        # a remote: pass --login and --repo explicitly instead.
+        run: tea issues edit "${{ github.event.issue.number }}" --add-labels needs-triage --login actions --repo ${{ github.repository }}
