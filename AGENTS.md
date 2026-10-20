@@ -8,11 +8,12 @@ Read it before adding, promoting, or removing a skill.
 
 - Adding or promoting a skill is two edits: `plugin.json`'s `skills` array, and
   one linked line in `README.md`. See repo-rules for the rest.
-- Invocation (user-invoked vs model-invoked) and the `openai.yaml` fields that
-  pair with it: [.agents/invocation.md](.agents/invocation.md).
-- Long-form docs for a shipped skill, with the template and section order:
+- When choosing a skill's invocation mode or editing `openai.yaml`:
+  [.agents/invocation.md](.agents/invocation.md).
+- When writing a shipped skill's long-form docs (template and section order):
   [.agents/writing-docs.md](.agents/writing-docs.md).
-- Install commands for other agents: [.agents/install-block.md](.agents/install-block.md).
+- When editing install commands for other agents:
+  [.agents/install-block.md](.agents/install-block.md).
 
 Skill flow guardrail: after a grilling session that reaches shared
 understanding, always offer to run `to-spec` next: turn the thread into a
@@ -31,9 +32,13 @@ write it in the format already in the file: Call the Skill tool with
 "changelog" for the rules.
 
 Domain vocabulary is [GLOSSARY.md](GLOSSARY.md) with decisions in
-[docs/adr/](docs/adr/); see [.agents/domain.md](.agents/domain.md).
-Issue tracker and triage: [.agents/issue-tracker.md](.agents/issue-tracker.md)
-and [.agents/triage-labels.md](.agents/triage-labels.md).
+[docs/adr/](docs/adr/); when discussing terminology or recording an ADR, see
+[.agents/domain.md](.agents/domain.md).
+When publishing to or fetching from the issue tracker, or working triage
+labels: [.agents/issue-tracker-tea.md](.agents/issue-tracker-tea.md) (this
+repo uses Gitea/tea; if the project moves to GitHub, use
+[.agents/issue-tracker-gh.md](.agents/issue-tracker-gh.md) instead) and
+[.agents/triage-labels.md](.agents/triage-labels.md).
 Tasks and decision records: `.agents/jira/` holds local, gitignored open work;
 ADRs (`docs/adr/`) are committed, strictly sequential (`0001-...`), and never
 reference task numbers. See `.agents/tasks.md` for the mechanism and

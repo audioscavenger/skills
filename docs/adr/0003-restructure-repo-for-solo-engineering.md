@@ -58,7 +58,7 @@ they cover a skill's behaviour, not the tool itself.
   the reverse.
 - The `docs/` folder does not exist. A docs page per skill is created on demand
   when the skill's `SKILL.md` cannot carry the explanation. Agent rules live in
-  `.agents/`: `issue-tracker.md`, `triage-labels.md`, `domain.md`.
+  `.agents/`: `issue-tracker-tea.md`, `triage-labels.md`, `domain.md`.
 - Versioning separates two things: ordinary commits bump the patch digit only
   (`1.5.0`); releases are tags (`v1.6.0`) that trigger `.github/workflows/release.yml`,
   which syncs manifests and presents a Gitea release. Commits publish nothing.
@@ -69,7 +69,7 @@ they cover a skill's behaviour, not the tool itself.
 
 > **Note:** The "Considered options" section format is deprecated. See ADR 0004.
 
-- **Keep `docs/agents/`.** It carried reusable rules (`domain.md`, `issue-tracker.md`,
+- **Keep `docs/agents/`.** It carried reusable rules (`domain.md`, `issue-tracker-tea.md`,
   `triage-labels.md`) inherited from Matt's upstream template. Those files mostly
   describe skills not in this repo, and the issues they describe are still handled
   via `tea` directly. Moving them to `.agents/` keeps them reachable by agents

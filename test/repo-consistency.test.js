@@ -79,3 +79,25 @@ test('no ADR references task numbers', () => {
     }
   }
 });
+
+test('AGENTS.md relative links resolve to existing files', () => {
+  const content = fs.readFileSync(path.join(REPO, 'AGENTS.md'), 'utf8');
+  const lines = content.split('\\n');
+  const linkRe = /\[([^\]]*)\]\(([^)]+)\)/g;
+  const missing = [];
+  lines.forEach((line, i) => {
+    let m;
+    linkRe.lastIndex = 0;
+    while ((m = linkRe.exec(line)) !== null) {
+      const href = m[2].trim();
+      if (/^(https?:|mailto:|#)/.test(href)) continue;
+      const target = href.split('#')[0];
+      if (!target) continue;
+      const resolved = path.resolve(REPO, target);
+      if (!fs.existsSync(resolved)) {
+        missing.push(`line ${i + 1}: ${href}`);
+      }
+    }
+  });
+  assert.deepEqual(missing, [], `Broken relative links in AGENTS.md:\\n${missing.join('\\n')}`);
+});
