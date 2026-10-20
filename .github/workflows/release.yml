@@ -77,5 +77,5 @@ jobs:
         run: |
           # Extract the v1.5.0 changelog entry for release notes
           NOTES=$(awk '/^- 1\.5\.0 /{flag=1; print; next} flag && /^## /{exit} flag{print}' CHANGELOG.md)
-          tea releases create --repo audioscavenger/skills --tag "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --note "${NOTES}" --draft=false
+          tea releases create --repo audioscavenger/skills --tag "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --note "${NOTES}"
         shell: bash
