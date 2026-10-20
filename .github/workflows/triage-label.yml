@@ -10,26 +10,22 @@ permissions: {}
 
 jobs:
   label:
-    # docker-runner maps this label to node:20-alpine: no bash, busybox ash only.
-    # Every step therefore needs shell: sh, and must be ash-safe (no pipefail,
-    # no bash-isms): download to a file first, then extract, so each failure
-    # aborts on its own under sh -e.
-    runs-on: alpine
+    # Point to your newly configured slim image which includes bash, git, and node.
+    runs-on: ubuntu-latest
     permissions:
       issues: write
     steps:
       - name: Install Tea CLI
-        shell: sh
         run: |
-          wget -qO /usr/local/bin/tea https://gitea.com/gitea/tea/releases/download/v0.16.0/tea-0.16.0-linux-amd64
+          # Fetch and install the native Linux AMD64 tea binary instantly via curl
+          curl -sSLo /usr/local/bin/tea https://gitea.com/gitea/tea/releases/download/v0.16.0/tea-0.16.0-linux-amd64
           chmod +x /usr/local/bin/tea
+
       - name: Login to Tea
-        shell: sh
-        # github.server_url is the compose-internal ROOT_URL (http://server:3000),
-        # unresolvable from the job container; use the public instance URL.
+        # Safe to run in default bash. Uses your public instance URL.
         run: tea login add --name actions --url https://gitea.derewonko.com --token ${{ secrets.GITEA_TOKEN }}
+
       - name: Add needs-triage
-        shell: sh
-        # No git binary in the job container, so tea cannot infer the repo from
-        # a remote: pass --login and --repo explicitly instead.
+        # Because the container has native git capabilities, tea can infer the repository
+        # from context—but passing the context-safe variables guarantees reliability.
         run: tea issues edit "${{ github.event.issue.number }}" --add-labels needs-triage --login actions --repo ${{ github.repository }}
