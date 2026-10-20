@@ -1,3 +1,20 @@
+# Release workflow: runs on a v* tag push, verifies the tag matches
+# package.json, syncs the manifests, and creates the Gitea release.
+#
+# The job container cannot resolve the runner's internal Gitea address, so
+# every step here must reach the public instance URL
+# (https://gitea.derewonko.com) instead. Two rules follow from that, and
+# both are enforced by test/workflows.test.js:
+#
+#   1. Git traffic goes through the "Point git at the public instance"
+#      step, which rewrites the internal address to the public URL.
+#   2. API traffic goes through tea, which is logged in to the public
+#      instance in the "Login to Tea" step. Do not use softprops/action-gh-release
+#      here: it reads the runner's internal address and fails with
+#      "Could not resolve host: server".
+#
+# The runner image, and how to rebuild it, are documented in docker/README.md.
+
 name: Release
 
 on:
@@ -17,6 +34,15 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Fail fast here rather than in the checkout step: an unreachable
+      # public instance is the failure mode that cost five runs of v1.5.0.
+      # Before pushing a tag locally, run:
+      #   git ls-remote https://gitea.derewonko.com/audioscavenger/skills
+      - name: Preflight
+        run: |
+          curl -sSf -o /dev/null https://gitea.derewonko.com/api/v1/version
+          echo "public instance reachable"
+
       - name: Login to Tea
         # Safe to run in default bash. Uses your public instance URL.
         run: |

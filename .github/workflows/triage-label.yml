@@ -1,6 +1,12 @@
-name: Triage label
-# Every new issue gets `needs-triage`, so nothing skips the queue.
+# Triage label: every new issue gets needs-triage so nothing skips the queue.
 # The issue forms already add it; this catches issues opened any other way.
+#
+# The job container cannot resolve the runner's internal Gitea address, so this
+# workflow must reach the public instance URL (https://gitea.derewonko.com).
+# The tea CLI is logged in to the public instance in the "Login to Tea" step.
+# The runner image is documented in docker/README.md.
+
+name: Triage label
 
 on:
   issues:
@@ -17,6 +23,15 @@ jobs:
     permissions:
       issues: write
     steps:
+      # Fail fast here rather than in the label step: an unreachable public
+      # instance is the failure mode that cost multiple runs before it was
+      # pinned. Before triggering a test issue, run:
+      #   curl -sSf -o /dev/null https://gitea.derewonko.com/api/v1/version
+      - name: Preflight
+        run: |
+          curl -sSf -o /dev/null https://gitea.derewonko.com/api/v1/version
+          echo "public instance reachable"
+
       - name: Login to Tea
         # Safe to run in default bash. Uses your public instance URL.
         run: |
