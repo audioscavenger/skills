@@ -145,3 +145,26 @@ test('workflow: syntax: all YAML files valid', {
     assert.equal(r.status, 0, `${file} is not valid YAML: ${(r.stderr || '').trim()}`);
   }
 });
+
+test('every workflow starts with a Preflight step', () => {
+  for (const file of workflowFiles) {
+    const lines = readWorkflow(file).split('\n');
+    const idx = lines.findIndex(l => /^\s*-\s*name:\s*Preflight\s*$/.test(l));
+    assert.ok(idx !== -1, `${file}: missing a "Preflight" step`);
+  }
+});
+
+test('workflows that checkout rewrite the git address and preflight first', () => {
+  for (const file of workflowFiles) {
+    const content = readWorkflow(file);
+    if (!content.includes('actions/checkout')) continue;
+    const lines = content.split('\n');
+    const preflightIdx = lines.findIndex(l => /^\s*-\s*name:\s*Preflight\s*$/.test(l));
+    const rewriteIdx = lines.findIndex(l => /insteadOf/.test(l));
+    const checkoutIdx = lines.findIndex(l => l.includes('uses: actions/checkout'));
+    assert.ok(preflightIdx !== -1, `${file}: checkout present but no Preflight step`);
+    assert.ok(rewriteIdx !== -1, `${file}: checkout present but no git address rewrite`);
+    assert.ok(preflightIdx < checkoutIdx, `${file}: Preflight must precede Checkout`);
+    assert.ok(rewriteIdx < checkoutIdx, `${file}: git rewrite must precede Checkout`);
+  }
+});
