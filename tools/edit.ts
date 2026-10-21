@@ -1,37 +1,3 @@
-/**
- * Global override of OpenCode's built-in `edit` tool.
- *
- * Drop this file (or copy it) into `~/.config/opencode/tools/edit.ts` (global)
- * or `.opencode/tools/edit.ts` (per project). A custom tool with the same name
- * as a built-in takes precedence, so every agent keeps calling `edit(...)` with
- * the identical argument shape - no skill, no rule to obey, no adoption friction.
- *
- * Why this exists: the built-in edit requires an exact byte match of `oldString`
- * and its error messages are misleading. Combined with JSON transport of the
- * arguments, agents routinely fail on backslash/whitespace/unicode escapes and
- * then spiral through retries. This override keeps the same call signature but:
- *   - tries a literal byte match first (opaque, no silent \uXXXX normalization)
- *   - falls back to escape-normalized matching, applied to BOTH old and new
- *     (the built-in only unescapes oldString, leaving literal \\n in output)
- *   - falls back to line-trimmed / whitespace-normalized matching
- *   - on failure, reports a near-miss diagnosis: over-escaped backslashes,
- *     whitespace/indentation drift, or the closest matching line window with
- *     the first differing line
- *   - supports an escape-proof file/stdin channel via `oldFile`/`newFile`
- *   - writes atomically (temp file + rename), preserving BOM and line endings
- *
- * Args:
- *   filePath   (string, required)  target file
- *   oldString  (string)            text to replace (standard mode)
- *   newString  (string)            replacement text (standard mode)
- *   replaceAll (boolean, optional) replace every occurrence (default false)
- *   oldFile    (string, optional)  path to a file whose contents are the old text
- *   newFile    (string, optional)  path to a file whose contents are the new text
- *
- * When oldFile/newFile are given they take precedence over oldString/newString,
- * letting the caller avoid JSON escaping entirely by writing the texts with the
- * `write` tool first.
- */
 import { z } from "zod"
 import fs from "node:fs"
 import path from "node:path"
@@ -45,24 +11,15 @@ const args = {
   newFile: z.string().optional().describe("Path to a file whose contents are the new text (escape-proof mode)"),
 }
 
-type Args = {
-  filePath: string
-  oldString?: string
-  newString?: string
-  replaceAll?: boolean
-  oldFile?: string
-  newFile?: string
+function resolve(p, dir) {
+  return path.isAbsolute(p) ? p : path.resolve(dir || process.cwd(), p)
 }
 
-function resolve(p: string, dir?: string): string {
-  return path.isAbsolute(p) ? p : path.resolve(dir ?? process.cwd(), p)
-}
-
-function readText(p: string): string {
+function readText(p) {
   return fs.readFileSync(p, "utf8")
 }
 
-function unescape(s: string): string {
+function unescape(s) {
   return s
     .replace(/\\n/g, "\n")
     .replace(/\\t/g, "\t")
@@ -72,7 +29,7 @@ function unescape(s: string): string {
     .replace(/\\\\/g, "\\")
 }
 
-function countOccurrences(haystack: string, needle: string): number {
+function countOccurrences(haystack, needle) {
   if (needle === "") return 0
   let n = 0
   let i = 0
@@ -83,7 +40,7 @@ function countOccurrences(haystack: string, needle: string): number {
   return n
 }
 
-function lineTrimmedMatch(content: string, needle: string): { index: number; matched: string } | null {
+function lineTrimmedMatch(content, needle) {
   const cLines = content.split(/\r?\n/)
   const nLines = needle.split(/\r?\n/)
   if (nLines.length === 0 || nLines.length > cLines.length) return null
@@ -99,12 +56,12 @@ function lineTrimmedMatch(content: string, needle: string): { index: number; mat
   return null
 }
 
-function whitespaceNormalized(content: string, needle: string): boolean {
-  const norm = (s: string) => s.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim()
+function whitespaceNormalized(content, needle) {
+  const norm = (s) => s.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim()
   return norm(content).includes(norm(needle))
 }
 
-function closestWindow(content: string, needle: string): string | null {
+function closestWindow(content, needle) {
   const cLines = content.split(/\r?\n/)
   const nLines = needle.split(/\r?\n/)
   if (nLines.length === 0 || nLines.length > cLines.length) return null
@@ -125,14 +82,14 @@ function closestWindow(content: string, needle: string): string | null {
       break
     }
   }
-  const snippet = (s: string) => (s.length > 120 ? s.slice(0, 117) + "..." : s)
+  const snippet = (s) => (s.length > 120 ? s.slice(0, 117) + "..." : s)
   if (firstDiff === -1) {
-    return `Closest match: lines ${best.start + 1}-${best.start + nLines.length} (${best.score}/${nLines.length} lines already match). All lines match after trimming - likely whitespace/indentation drift.`
+    return "Closest match: lines " + (best.start + 1) + "-" + (best.start + nLines.length) + " (" + best.score + "/" + nLines.length + " lines already match). All lines match after trimming - likely whitespace/indentation drift."
   }
-  return `Closest match: lines ${best.start + 1}-${best.start + nLines.length} (${best.score}/${nLines.length} lines already match). First difference at line ${best.start + firstDiff + 1}: file has \`${snippet(windowLines[firstDiff])}\` but your block has \`${snippet(nLines[firstDiff])}\`.`
+  return "Closest match: lines " + (best.start + 1) + "-" + (best.start + nLines.length) + " (" + best.score + "/" + nLines.length + " lines already match). First difference at line " + (best.start + firstDiff + 1) + ": file has `" + snippet(windowLines[firstDiff]) + "` but your block has `" + snippet(nLines[firstDiff]) + "`."
 }
 
-function nearMissDiagnosis(content: string, needle: string): string {
+function nearMissDiagnosis(content, needle) {
   const dedoubled = needle.replace(/\\\\/g, "\\")
   if (dedoubled !== needle && content.includes(dedoubled)) {
     return "Your block over-escapes backslashes (e.g. \\\\ where the file has \\). Re-send the same edit with single backslashes. Alternatively, write the old/new text to temp files with the `write` tool and pass them via oldFile/newFile."
@@ -142,12 +99,12 @@ function nearMissDiagnosis(content: string, needle: string): string {
   return "No close match found. Re-read the file and copy the exact text (including whitespace and line endings) into oldString. If escaping is the blocker, write the old/new text to temp files and pass them via oldFile/newFile."
 }
 
-async function execute(args: Args, context: { directory?: string; worktree?: string }): Promise<{ output: string }> {
-  const dir = context?.directory ?? context?.worktree ?? process.cwd()
+async function execute(args, context) {
+  const dir = (context && (context.directory || context.worktree)) || process.cwd()
   const filePath = resolve(args.filePath, dir)
 
-  let oldText = args.oldString ?? ""
-  let newText = args.newString ?? ""
+  let oldText = args.oldString || ""
+  let newText = args.newString || ""
   if (args.oldFile) oldText = readText(resolve(args.oldFile, dir))
   if (args.newFile) newText = readText(resolve(args.newFile, dir))
 
@@ -164,10 +121,9 @@ async function execute(args: Args, context: { directory?: string; worktree?: str
   if (bom) content = content.slice(1)
   const hasCRLF = content.includes("\r\n")
 
-  // Normalize CRLF files: agents usually send LF; align endings so literal match works.
   if (hasCRLF) {
-    if (!oldText.includes("\r\n") && oldText.includes("\n")) oldText = oldText.replace(/\n/g, "\r\n")
-    if (!newText.includes("\r\n") && newText.includes("\n")) newText = newText.replace(/\n/g, "\r\n")
+    if (oldText.indexOf("\r\n") === -1 && oldText.indexOf("\n") !== -1) oldText = oldText.replace(/\n/g, "\r\n")
+    if (newText.indexOf("\r\n") === -1 && newText.indexOf("\n") !== -1) newText = newText.replace(/\n/g, "\r\n")
   }
 
   const replaceAll = args.replaceAll === true
@@ -176,13 +132,13 @@ async function execute(args: Args, context: { directory?: string; worktree?: str
   let next = ""
   let matchNeedle = oldText
 
-  if (content.includes(oldText)) {
+  if (content.indexOf(oldText) !== -1) {
     strategy = "literal"
     next = replaceAll ? content.split(oldText).join(newText) : content.replace(oldText, newText)
   } else {
     const oldU = unescape(oldText)
     const newU = unescape(newText)
-    if (oldU !== oldText && content.includes(oldU)) {
+    if (oldU !== oldText && content.indexOf(oldU) !== -1) {
       strategy = "escape-normalized"
       matchNeedle = oldU
       next = replaceAll ? content.split(oldU).join(newU) : content.replace(oldU, newU)
@@ -197,7 +153,7 @@ async function execute(args: Args, context: { directory?: string; worktree?: str
   }
 
   if (strategy === "") {
-    throw new Error(`Could not find oldString in ${filePath}.\n${nearMissDiagnosis(content, oldText)}`)
+    throw new Error("Could not find oldString in " + filePath + ".\n" + nearMissDiagnosis(content, oldText))
   }
 
   const replaced = replaceAll ? countOccurrences(content, matchNeedle) : 1
@@ -207,8 +163,8 @@ async function execute(args: Args, context: { directory?: string; worktree?: str
   fs.writeFileSync(tmp, out, "utf8")
   fs.renameSync(tmp, filePath)
 
-  const suffix = strategy === "literal" ? "" : ` [strategy: ${strategy}]`
-  return { output: `Edited ${filePath} (${replaced} replacement${replaced === 1 ? "" : "s"})${suffix}` }
+  const suffix = strategy === "literal" ? "" : " [strategy: " + strategy + "]"
+  return { output: "Edited " + filePath + " (" + replaced + " replacement" + (replaced === 1 ? "" : "s") + ")" + suffix }
 }
 
 export default {
@@ -221,9 +177,7 @@ export default {
     "with `write`, then pass their paths. Prefer rewriting whole files under " +
     "~100 lines with `write`.",
   args,
-  async execute(a: Args, context: { directory?: string; worktree?: string }) {
-    return execute(a, context ?? {})
+  async execute(a, context) {
+    return execute(a, context || {})
   },
 }
-EOF
-echo done
