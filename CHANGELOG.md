@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Added global OpenCode tool overrides for `edit` and `write` (`tools/edit.ts`, `tools/write.ts`) with robust matching, atomic writes, near-miss diagnostics, and an escape-proof `oldFile`/`newFile` channel; installer `scripts/install-opencode-tools.sh`; unambiguous global rule (rewrite under ~100 lines). Findings note for ticket #32 in scratch dir.
+- Added pre-commit hooks (husky + lint-staged + prettier) with an automatic patch version bump and plugin version sync in `.husky/pre-commit`; verified end-to-end on the setup commit. (ticket #31)
+- Researched parallel sub-agent dispatch: concurrent dispatch cancels one agent; sequential dispatch works. Findings note in scratch dir; recommendation to document "dispatch one at a time" in global AGENTS.md. (ticket #29)
 - Renamed `.agents/issue-tracker.md` to `.agents/issue-tracker-tea.md` (Gitea/tea-specific) and added `.agents/issue-tracker-gh.md` (GitHub/gh equivalent); updated `AGENTS.md` to point at the tea file and mention the gh file for a GitHub move, plus stale references in ADR 0003.
 - Tightened `AGENTS.md` pointers to state each one's trigger condition (so an agent reaches a `.agents/` file only for the task at hand), and added a `repo-consistency` test asserting every relative link in `AGENTS.md` resolves to an existing file.
 - Fixed the new link check to report the file and line number of each broken link (the first version split on a literal backslash-n and always reported line 1), and documented the trigger-first pointer convention in `AGENTS.md`.
