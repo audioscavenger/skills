@@ -1,0 +1,5 @@
+npx lint-staged
+npm version patch --no-git-tag-version
+npm run sync-version
+git add package.json package-lock.json .claude-plugin/plugin.json
+npm test
