@@ -33,65 +33,50 @@ layout. Mention the difference once, briefly, and do not convert it.
 
 The common case: a change was just made, or is about to be made.
 
-Pick the section by what the entry *is*, not by which change you made:
+Pick the section by what the entry _is_, not by which change you made:
 
-| Section        | Holds                                                              |
-| -------------- | ------------------------------------------------------------------ |
-| `## Bugs`      | A known defect, not yet fixed                                       |
-| `## Ideas`     | Work that is wanted but not promised or started                     |
-| `## Unreleased`| Work that has landed but has not shipped yet                       |
-| `## Released`  | Work that shipped, carrying the version it shipped in              |
+| Section         | Holds                                                 |
+| --------------- | ----------------------------------------------------- |
+| `## Bugs`       | A known defect, not yet fixed                         |
+| `## Ideas`      | Work that is wanted but not promised or started       |
+| `## Unreleased` | Work that has landed but has not shipped yet          |
+| `## Released`   | Work that shipped, carrying the version it shipped in |
 
 A change that has actually been implemented belongs under `## Unreleased`. A
 defect you noticed but did not fix belongs under `## Bugs`. A capability
 proposed but not built belongs under `## Ideas`.
 
-Under `## Unreleased`, write one entry per logical change:
-
-```markdown
-* [ ] - Fixed the storage dir being wiped on every config write
-  * the normalizer rebuilt config.json from a fixed set of keys, so any key
-    it did not own was deleted
-  * now preserves unknown keys
-```
+Under `## Unreleased`, write one entry per logical change.
 
 Rules for the entry itself:
 
 - The summary is one line, written for a human skimming a release note. Say
   what changed, not which files changed. Prefer "Fixed X" over "Updated Y".
-- Detail goes in indented child bullets, two spaces in, `* ` each. Use them
-  when there is a reason a reader would want one, and skip them when the
-  summary is the whole story. A one-line entry is a valid entry.
 - No version number under `## Unreleased`. The version is not known until the
   release, and inventing one is worse than leaving it off.
 - If the work fixed or closed something already listed under `## Bugs` or
-  `## Ideas`, move that entry rather than writing a second one about the same
-  thing. Moving an entry is allowed; rewriting its wording is not.
+  `## Ideas`, MOVE that entry under `## Released`; rewriting its wording is forbidden.
 
 ## Releasing
 
 When the user bumps a version, tags, publishes, or otherwise ships, the entries
 move from `## Unreleased` to `## Released`:
 
-1. Stamp each shipped entry with the version it shipped in, and flip `[ ]` to
-   `[x]`.
-2. Move them into `## Released`, preserving the order they were written in.
+1. Stamp each shipped entry with the version it shipped in and
+   that exact format: `* [x] version - description sentence`.
+2. Move them into `## Released`, preserving their original order.
 3. Leave `## Unreleased` empty. Do not carry entries forward by inertia: an
    entry that did not ship is not released.
 
 ```markdown
 ## Released
 
-* [x] 1.6.27 - Fixed the storage dir being wiped on every config write
-  * the normalizer rebuilt config.json from a fixed set of keys, so any key
-    it did not own was deleted
-  * now preserves unknown keys
+- [x] 1.6.27 - description sentence
 ```
 
 Never reuse a version, never renumber one that exists, and never reorder
 released entries. Match whatever version shape the project already uses:
-`1.6.27`, `v1.6.27`, or a date such as `2026.10.18`. Add a date beside a
-released entry only if the project already does that.
+`1.6.27` or `v1.6.27`.
 
 ## What not to do
 
