@@ -11,7 +11,7 @@ This repo's issues are hosted on GitHub. Use the `gh` CLI for all operations. (T
 - **List issues:** `gh issue list --state open --label "..."` with `--json` field selection and `--search` as needed, plus `--author`, `--assignee`.
 - **Comment on an issue:** `gh issue comment <number> --body "..."`.
 - **Apply / remove labels:** `gh issue edit <number> --add-label "..."` / `--remove-label "..."`. Comma-separated lists or repeat the flag.
-- **Close:** `gh issue close <number> --comment "..."` (gh accepts a closing comment directly).
+- **Close:** `gh issue close <number> --comment "..."` (gh accepts a closing comment directly). Use `--comment "Reason: completed"` (or `not planned` / `wontfix`) so the close reason is recorded; a ticket closed without one shows only "closed" with no completed/not-planned distinction.
 
 Infer the repo from `git remote -v`; `gh` resolves the repo from the remote (or `gh repo set-default`).
 
