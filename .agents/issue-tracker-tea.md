@@ -11,7 +11,7 @@ This repo's issues are hosted on Gitea. Use the `tea` CLI for all operations. (T
 - **List issues:** `tea issues list --state open --labels "..."` with `--fields` and `--output json` filters, plus `--author`, `--assignee`, `--keyword` as needed.
 - **Comment on an issue:** `tea comments <number> "..."` (or `tea comments add <number> --description "..."`).
 - **Apply / remove labels:** `tea issues edit <number> --add-labels "..."` / `--remove-labels "..."`. Comma-separated lists or repeat the flag.
-- **Close:** `tea issues close <number>`. It accepts no closing comment, so post the explanation first with `tea comments <number> "..."`, then close.
+- **Close:** `tea issues close <number>`. It accepts no closing comment, so post the explanation first with `tea comments <number> "..."`, then close. Gitea reads the close comment as the close reason: use `Reason: completed` for work that is done, or `Reason: not planned` for rejections (see triage-labels.md). The reason is recorded on the issue, so a ticket closed without one shows only "closed" with no completed/not-planned distinction.
 
 Infer the repo from `git remote -v`; `tea` reads the logged-in Gitea instance from its config (`tea logins`) and resolves the repo from the remote.
 
@@ -24,7 +24,9 @@ Create a Gitea issue: `tea issues create --title "..." --description "..."`.
 Read it as in **Read an issue** above.
 
 ## When a skill renders a Questionnaire
+
 You are strictly forbidden from outputting conversational markdown lists (e.g., "1. Option A, 2. Option B") whenever executing any `mattpocock/skills` pipeline phase:
+
 1. Grill Sessions (Stress-testing ideas/code alignment)
 2. To-Spec (Mapping out implementation boundaries)
 3. To-Ticket (Triage and breakdown for execution loops)
@@ -40,4 +42,4 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 - **Blocking:** `tea` does not expose Gitea's issue dependencies, so use a `Blocked by: #<n>, #<n>` line at the top of the child body. A ticket is unblocked when every blocker is closed.
 - **Frontier query:** list the map's open children (`tea issues list --state open`, scoped by the `Part of #<map>` lines or the `wayfinder:*` labels), drop any with an open blocker (an open issue in the `Blocked by` line) or an assignee; first in map order wins.
 - **Claim:** `tea issues edit <number> --add-assignees <username>`, the session's first write. `tea` does not accept `@me`; use the actual Gitea username.
-- **Resolve:** `tea comments <number> "..."`, then `tea issues close <number>`, then append a context pointer (gist + link) to the map's Decisions-so-far.
+- **Resolve:** `tea comments <number> "Reason: completed"`, then `tea issues close <number>`, then append a context pointer (gist + link) to the map's Decisions-so-far.
