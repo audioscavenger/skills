@@ -40,8 +40,7 @@ Domain vocabulary is [GLOSSARY.md](GLOSSARY.md) with decisions in
 When publishing to or fetching from the issue tracker, or working triage
 labels: [.agents/issue-tracker.md](.agents/issue-tracker.md).
 [.agents/triage-labels.md](.agents/triage-labels.md). 
-When closing an implemented ticket, include the close reason (`Reason: completed` / `not planned` / `wontfix`)
-as a `tea comments` line first.
+When closing an implemented ticket, include the close reason (`Reason: completed` / `not planned` / `wontfix`).
 When working with tasks or decision records: `.agents/jira/` holds local,
 gitignored open work; ADRs (`docs/adr/`) are committed, strictly sequential
 (`0001-...`), and never reference task numbers. See `.agents/tasks.md` for the
