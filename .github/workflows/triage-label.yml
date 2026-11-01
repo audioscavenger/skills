@@ -37,7 +37,7 @@ jobs:
         env:
           GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
           GITEA_INSTANCE_URL: https://gitea.derewonko.com
-        run: gt auth login --no-input
+        run: echo "$GITEA_TOKEN" | gt auth login --no-input --with-token --host https://gitea.derewonko.com
 
       - name: Add needs-triage
         # gt cannot infer the repo from git since there is no git checkout in the job container.

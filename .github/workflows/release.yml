@@ -45,11 +45,12 @@ jobs:
           echo "public instance reachable"
 
       - name: Login to gt
-        # CI auth uses GITEA_TOKEN + GITEA_INSTANCE_URL env vars (gt does not take --token/--host flags).
+        # CI auth uses GITEA_TOKEN. Pipe it into gt via stdin with --with-token.
+        # --no-input alone asks for a login method, so --with-token is required.
         env:
           GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
           GITEA_INSTANCE_URL: https://gitea.derewonko.com
-        run: gt auth login --no-input
+        run: echo "$GITEA_TOKEN" | gt auth login --no-input --with-token --host https://gitea.derewonko.com
 
       # The runner's internal address (http://server:3000) does not resolve
       # from the job container (run 817/818/819: Could not resolve host: server),
