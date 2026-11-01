@@ -91,4 +91,4 @@ jobs:
           # Extract this version's changelog entries for release notes.
           TAG="${GITHUB_REF_NAME#v}"
           NOTES=$(awk -v ver="${TAG}" '$0 ~ "^- " ver " " {flag=1; print; next} flag && /^## / {exit} flag {print}' CHANGELOG.md)
-          gt release create --no-input --repo audioscavenger/skills --title "${TAG}" --notes "${NOTES}"
+          gt release create --no-input --repo audioscavenger/skills "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --notes "${NOTES}"
