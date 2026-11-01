@@ -8,8 +8,8 @@
 #
 #   1. Git traffic goes through the "Point git at the public instance"
 #      step, which rewrites the internal address to the public URL.
-#   2. API traffic goes through tea, which is logged in to the public
-#      instance in the "Login to Tea" step. Use `tea releases create` (the
+#   2. API traffic goes through gt, which is logged in to the public
+#      instance in the "Login to gt" step. Use `gt release create` (the
 #      `actions` login is already set; it talks to the public instance URL)
 #      instead of `softprops/action-gh-release` here — the latter reads the
 #      runner's internal address and fails with `Could not resolve host: server`.
@@ -21,16 +21,16 @@ name: Release
 on:
   push:
     tags:
-      - 'v*'
+      - "v*"
 
 permissions:
   contents: write
 
 jobs:
   release:
-    # Runs in the custom tea-enabled runner image
-    # (gitea.derewonko.com/audioscavenger/runner-tea): tea, git, curl and node
-    # are on PATH, so no apt-get and no tea download at runtime.
+    # Runs in the custom gt-enabled runner image
+    # (gitea.derewonko.com/audioscavenger/runner-gt): gt, git, curl and node
+    # are on PATH, so no apt-get and no gt download at runtime.
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -44,10 +44,12 @@ jobs:
           curl -sSf -o /dev/null https://gitea.derewonko.com/api/v1/version
           echo "public instance reachable"
 
-      - name: Login to Tea
-        # Safe to run in default bash. Uses your public instance URL.
-        run: |
-          tea login add --name actions --url https://gitea.derewonko.com --token ${{ secrets.GITEA_TOKEN }}
+      - name: Login to gt
+        # CI auth uses GITEA_TOKEN + GITEA_INSTANCE_URL env vars (gt does not take --token/--host flags).
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+          GITEA_INSTANCE_URL: https://gitea.derewonko.com
+        run: gt auth login --no-input
 
       # The runner's internal address (http://server:3000) does not resolve
       # from the job container (run 817/818/819: Could not resolve host: server),
@@ -84,8 +86,8 @@ jobs:
       - name: Sync plugin version
         run: npm run sync-version
 
-      # Create the release with `tea` (installed/authenticated in the Login to
-      # Tea step; it reaches the public instance URL). `tea releases create`
+      # Create the release with `gt` (installed/authenticated in the Login to
+      # gt step; it reaches the public instance URL). `gt release create`
       # is the proven pattern from triage-label.yml. Never use
       # `softprops/action-gh-release`: it reads the runner's internal address.
       - name: Create Gitea release
@@ -93,4 +95,4 @@ jobs:
           # Extract this version's changelog entries for release notes.
           TAG="${GITHUB_REF_NAME#v}"
           NOTES=$(awk -v ver="${TAG}" '$0 ~ "^- " ver " " {flag=1; print; next} flag && /^## / {exit} flag {print}' CHANGELOG.md)
-          tea releases create --login actions --repo audioscavenger/skills --tag "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --note "${NOTES}"
+          gt release create --no-input --repo audioscavenger/skills --title "${GITHUB_REF_NAME}" --notes "${NOTES}"

@@ -12,11 +12,11 @@ Do not add a rule "for completeness".
 Skills live under `skills/`, one directory per skill, each holding a `SKILL.md`
 and an `agents/openai.yaml`.
 
-| Bucket         | Ships in the plugin | Notes                                              |
-| -------------- | ------------------- | -------------------------------------------------- |
-| `tools/`       | Yes                 | The skills I actually use day to day                |
-| `productivity/`| Yes                 | Workflow and automation skills                      |
-| `operations/`  | Yes                 | Guardrail and validation skills                     |
+| Bucket          | Ships in the plugin | Notes                                |
+| --------------- | ------------------- | ------------------------------------ |
+| `tools/`        | Yes                 | The skills I actually use day to day |
+| `productivity/` | Yes                 | Workflow and automation skills       |
+| `operations/`   | Yes                 | Guardrail and validation skills      |
 
 `engineering/`, `in-progress/`, `misc/` and `deprecated/` are retired. Do not
 create or reference them.
@@ -102,8 +102,9 @@ step that reuses the same tag trigger.
 ## Workflows
 
 Both workflows (`.github/workflows/`) run in the custom runner image built
-from `docker/runner-tea`, which has tea, git, curl and node on PATH. See
-[docker/README.md](../docker/README.md) for the build, push and switch steps.
+from `docker/runner-gt` (custom image that bakes in `gt`), or in the official
+`gitea/runner` image after migration. See `docker/README.md` for build,
+compose migration, and switch steps.
 
 One rule covers every workflow, and it is enforced by
 `test/workflows.test.js` (part of `npm test`): **the job container cannot
@@ -113,7 +114,7 @@ the public instance URL** `https://gitea.derewonko.com`.
 - Git traffic: rewrite the address in the job, via
   `git config --system url."https://gitea.derewonko.com/".insteadOf "http://server:3000/"`.
   `actions/checkout` reads it from there.
-- API traffic: use `tea`, logged in to the public instance in the workflow's
+- API traffic: use `gt`, logged in to the public instance in the workflow's
   own login step. Do not use `softprops/action-gh-release`: it reads the
   internal address and fails with `Could not resolve host: server`.
 
@@ -126,8 +127,8 @@ git ls-remote https://gitea.derewonko.com/audioscavenger/skills
 ```
 
 `npm test` rejects a workflow that names the internal address (other than in
-the rewrite itself), uses a banned release action, or passes tea a flag the
-installed tea does not have.
+the rewrite itself), uses a banned release action, or passes gt a flag the
+installed gt does not have.
 
 ## House style
 

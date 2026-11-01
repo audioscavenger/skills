@@ -3,7 +3,7 @@
 #
 # The job container cannot resolve the runner's internal Gitea address, so this
 # workflow must reach the public instance URL (https://gitea.derewonko.com).
-# The tea CLI is logged in to the public instance in the "Login to Tea" step.
+# The gt CLI is logged in to the public instance in the "Login to gt" step.
 # The runner image is documented in docker/README.md.
 
 name: Triage label
@@ -16,9 +16,9 @@ permissions: {}
 
 jobs:
   label:
-    # Runs in the custom tea-enabled runner image
-    # (gitea.derewonko.com/audioscavenger/runner-tea): tea, git, curl and node
-    # are on PATH, so no apt-get and no tea download at runtime.
+    # Runs in the custom gt-enabled runner image
+    # (gitea.derewonko.com/audioscavenger/runner-gt): gt, git, curl and node
+    # are on PATH, so no apt-get and no gt download at runtime.
     runs-on: ubuntu-latest
     permissions:
       issues: write
@@ -32,12 +32,14 @@ jobs:
           curl -sSf -o /dev/null https://gitea.derewonko.com/api/v1/version
           echo "public instance reachable"
 
-      - name: Login to Tea
-        # Safe to run in default bash. Uses your public instance URL.
-        run: |
-          tea login add --name actions --url https://gitea.derewonko.com --token ${{ secrets.GITEA_TOKEN }}
+      - name: Login to gt
+        # CI auth uses GITEA_TOKEN + GITEA_INSTANCE_URL env vars.
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+          GITEA_INSTANCE_URL: https://gitea.derewonko.com
+        run: gt auth login --no-input
 
       - name: Add needs-triage
-        # Tea cannot infer the repo from git since there is no git checkout in the job container.
+        # gt cannot infer the repo from git since there is no git checkout in the job container.
         # Passing --login actions --repo ${{ github.repository }} guarantees reliability.
-        run: tea issues edit "${{ github.event.issue.number }}" --add-labels needs-triage --login actions --repo ${{ github.repository }}
+        run: gt issue edit --no-input --repo ${{ github.repository }} --add-label needs-triage "${{ github.event.issue.number }}"

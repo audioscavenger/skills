@@ -5,166 +5,217 @@
  * address, and a release action that reaches the network by that address
  * fails with "Could not resolve host: server". Two runs of v1.5.0 were lost
  * to that before the address was pinned to the public instance. A third was
- * lost to a tea flag that does not exist.
+ * lost to a gt flag that does not exist.
  *
  * These are mechanical checks, so they live here rather than in a review
- * rule: a banned action, an address nothing may reach, a flag tea does not
+ * rule: a banned action, an address nothing may reach, a flag gt does not
  * know, and a workflow that is not parseable.
  *
  * Run with: npm test
  */
 
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const { spawnSync } = require('node:child_process');
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { spawnSync } = require("node:child_process");
 
-const REPO = path.join(__dirname, '..');
-const WORKFLOW_DIR = path.join(REPO, '.github', 'workflows');
+const REPO = path.join(__dirname, "..");
+const WORKFLOW_DIR = path.join(REPO, ".github", "workflows");
 
 // The runner's own address for the Gitea instance. It resolves inside the
 // runner container but not inside a job container, so no workflow may reach
 // the network by it.
-const INTERNAL_ADDRESS = 'http://server:3000';
+const INTERNAL_ADDRESS = "http://server:3000";
 
-// Actions that reach the network by that address. The release step uses tea
+// Actions that reach the network by that address. The release step uses gt
 // instead, which talks to the public instance URL.
-const BANNED_ACTIONS = ['softprops/action-gh-release'];
+const BANNED_ACTIONS = ["softprops/action-gh-release"];
 
-const workflowFiles = fs.readdirSync(WORKFLOW_DIR).filter(f => /\.ya?ml$/.test(f));
-const readWorkflow = name => fs.readFileSync(path.join(WORKFLOW_DIR, name), 'utf8');
+const workflowFiles = fs
+  .readdirSync(WORKFLOW_DIR)
+  .filter((f) => /\.ya?ml$/.test(f));
+const readWorkflow = (name) =>
+  fs.readFileSync(path.join(WORKFLOW_DIR, name), "utf8");
 
-const hasCommand = cmd => {
+const hasCommand = (cmd) => {
   // Direct binary check (works in both bash and cmd.exe through node); skip
   // shell wrapping to avoid path divergence between the OS shell and bash.
-  const r = spawnSync(cmd, ['--version'], { encoding: 'utf8', timeout: 5000 });
+  const r = spawnSync(cmd, ["--version"], { encoding: "utf8", timeout: 5000 });
   return r.status === 0;
 };
 
-test('workflow: syntax: expected workflow files present', () => {
-  assert.ok(workflowFiles.length > 0, 'no workflow files found');
+test("workflow: syntax: expected workflow files present", () => {
+  assert.ok(workflowFiles.length > 0, "no workflow files found");
   assert.ok(
-    workflowFiles.includes('release.yml'),
-    `expected release.yml in ${workflowFiles.join(', ')}`,
+    workflowFiles.includes("release.yml"),
+    `expected release.yml in ${workflowFiles.join(", ")}`
   );
 });
 
-test('workflow: syntax: internal instance address never reached', () => {
+test("workflow: syntax: internal instance address never reached", () => {
   for (const file of workflowFiles) {
-    const lines = readWorkflow(file).split('\n');
+    const lines = readWorkflow(file).split("\n");
     for (const [i, raw] of lines.entries()) {
       const line = raw.trim();
       // A comment may name the address to explain it. A command may not
       // reach it.
-      if (line.startsWith('#')) continue;
+      if (line.startsWith("#")) continue;
       if (!line.includes(INTERNAL_ADDRESS)) continue;
       // The one legitimate mention is the rewrite that maps it onto the
       // public URL. Anything else would try to reach it.
       assert.ok(
-        line.includes('insteadOf'),
+        line.includes("insteadOf"),
         `${file}:${i + 1} reaches ${INTERNAL_ADDRESS}, which does not resolve inside a job container. ` +
-          'Use the public instance URL (https://gitea.derewonko.com) instead.',
+          "Use the public instance URL (https://gitea.derewonko.com) instead."
       );
     }
   }
 });
 
-test('workflow: syntax: no banned release action', () => {
+test("workflow: syntax: no banned release action", () => {
   for (const file of workflowFiles) {
-    const lines = readWorkflow(file).split('\n');
+    const lines = readWorkflow(file).split("\n");
     for (const [i, raw] of lines.entries()) {
       const line = raw.trim();
-      if (line.startsWith('#')) continue;
+      if (line.startsWith("#")) continue;
       for (const action of BANNED_ACTIONS) {
         assert.ok(
           !line.includes(action),
-          `${file}:${i + 1} uses ${action}. Use "tea releases create" against the public instance URL.`,
+          `${file}:${i + 1} uses ${action}. Use "gt release create" against the public instance URL.`
         );
       }
     }
   }
 });
 
-test('workflow: syntax: every tea command flag is valid', {
-  skip: hasCommand('tea') ? false : 'tea is not on PATH',
-}, () => {
-  // Ask tea itself which flags exist, so the check cannot drift from the
-  // installed CLI. A subcommand tea does not know fails the check.
-  const knownFlags = new Map();
+test(
+  "workflow: syntax: every gt command flag is valid",
+  {
+    skip: hasCommand("gt") ? false : "gt is not on PATH",
+  },
+  () => {
+    // Ask gt itself which flags exist, so the check cannot drift from the
+    // installed CLI. A subcommand gt does not know fails the check.
+    const knownFlags = new Map();
 
-  const flagsFor = subcommand => {
-    if (knownFlags.has(subcommand)) return knownFlags.get(subcommand);
-    const r = spawnSync('tea', [...subcommand.split(' '), '--help'], { encoding: 'utf8' });
-    const flags = r.status === 0 ? new Set() : null;
-    if (flags) {
-      for (const m of r.stdout.matchAll(/--([a-z][a-z0-9-]*)/g)) flags.add(m[1]);
-    }
-    knownFlags.set(subcommand, flags);
-    return flags;
-  };
+    const flagsFor = (subcommand) => {
+      if (knownFlags.has(subcommand)) return knownFlags.get(subcommand);
+      const r = spawnSync("gt", [...subcommand.split(" "), "--help"], {
+        encoding: "utf8",
+      });
+      const flags = r.status === 0 ? new Set() : null;
+      if (flags) {
+        for (const m of r.stdout.matchAll(/--([a-z][a-z0-9-]*)/g))
+          flags.add(m[1]);
+      }
+      knownFlags.set(subcommand, flags);
+      return flags;
+    };
 
-  for (const file of workflowFiles) {
-    const content = readWorkflow(file);
-    // Match "tea <subcommand> ... --flag" invocations inside run blocks.
-    for (const line of content.split('\n')) {
-      const m = line.match(/\btea\s+((?:releases|issues)\s+[a-z]+)\b(.*)$/);
-      if (!m) continue;
-      const [, subcommand, tail] = m;
-      const known = flagsFor(subcommand);
-      assert.ok(known, `tea has no subcommand "${subcommand}" (checked in ${file})`);
-      for (const flagMatch of tail.matchAll(/--([a-z][a-z0-9-]*)/g)) {
+    for (const file of workflowFiles) {
+      const content = readWorkflow(file);
+      // Match "gt <subcommand> ... --flag" invocations inside run blocks.
+      for (const line of content.split("\n")) {
+        const m = line.match(/\bgt\s+((?:release|issue|auth)\s+[a-z]+)\b(.*)$/);
+        if (!m) continue;
+        const [, subcommand, tail] = m;
+        const known = flagsFor(subcommand);
         assert.ok(
-          known.has(flagMatch[1]),
-          `${file}: "tea ${subcommand}" has no --${flagMatch[1]} flag. ` +
-            `Known flags: ${[...known].sort().join(', ')}`,
+          known,
+          `gt has no subcommand "${subcommand}" (checked in ${file})`
         );
+        for (const flagMatch of tail.matchAll(/--([a-z][a-z0-9-]*)/g)) {
+          assert.ok(
+            known.has(flagMatch[1]),
+            `${file}: "gt ${subcommand}" has no --${flagMatch[1]} flag. ` +
+              `Known flags: ${[...known].sort().join(", ")}`
+          );
+        }
       }
     }
   }
+);
+
+test("workflow: release: release created with gt", () => {
+  const content = readWorkflow("release.yml");
+  assert.match(
+    content,
+    /gt\s+release\s+create/,
+    "release.yml must create the release with gt"
+  );
+  assert.match(content, /--no-input/, "gt must use --no-input");
 });
 
-test('workflow: release: release created with tea', () => {
-  const content = readWorkflow('release.yml');
-  assert.match(content, /tea\s+releases\s+create/, 'release.yml must create the release with tea');
-  assert.match(content, /--login\s+actions/, 'tea must name the login it created in the login step');
+test("workflow: release: tag checked against package.json", () => {
+  const content = readWorkflow("release.yml");
+  assert.match(
+    content,
+    /GITHUB_REF_NAME/,
+    "release.yml must compare the tag with the version"
+  );
+  assert.match(
+    content,
+    /package\.json/,
+    "release.yml must read the version from package.json"
+  );
 });
 
-test('workflow: release: tag checked against package.json', () => {
-  const content = readWorkflow('release.yml');
-  assert.match(content, /GITHUB_REF_NAME/, 'release.yml must compare the tag with the version');
-  assert.match(content, /package\.json/, 'release.yml must read the version from package.json');
-});
-
-test('workflow: syntax: all YAML files valid', {
-  skip: hasCommand('yq') ? false : 'yq is not on PATH',
-}, () => {
-  // yq parses and re-emits; a parse error exits non-zero.
-  for (const file of workflowFiles) {
-    const r = spawnSync('yq', ['eval', '.', path.join(WORKFLOW_DIR, file)], { encoding: 'utf8' });
-    assert.equal(r.status, 0, `${file} is not valid YAML: ${(r.stderr || '').trim()}`);
+test(
+  "workflow: syntax: all YAML files valid",
+  {
+    skip: hasCommand("yq") ? false : "yq is not on PATH",
+  },
+  () => {
+    // yq parses and re-emits; a parse error exits non-zero.
+    for (const file of workflowFiles) {
+      const r = spawnSync("yq", ["eval", ".", path.join(WORKFLOW_DIR, file)], {
+        encoding: "utf8",
+      });
+      assert.equal(
+        r.status,
+        0,
+        `${file} is not valid YAML: ${(r.stderr || "").trim()}`
+      );
+    }
   }
-});
+);
 
-test('every workflow starts with a Preflight step', () => {
+test("every workflow starts with a Preflight step", () => {
   for (const file of workflowFiles) {
-    const lines = readWorkflow(file).split('\n');
-    const idx = lines.findIndex(l => /^\s*-\s*name:\s*Preflight\s*$/.test(l));
+    const lines = readWorkflow(file).split("\n");
+    const idx = lines.findIndex((l) => /^\s*-\s*name:\s*Preflight\s*$/.test(l));
     assert.ok(idx !== -1, `${file}: missing a "Preflight" step`);
   }
 });
 
-test('workflows that checkout rewrite the git address and preflight first', () => {
+test("workflows that checkout rewrite the git address and preflight first", () => {
   for (const file of workflowFiles) {
     const content = readWorkflow(file);
-    if (!content.includes('actions/checkout')) continue;
-    const lines = content.split('\n');
-    const preflightIdx = lines.findIndex(l => /^\s*-\s*name:\s*Preflight\s*$/.test(l));
-    const rewriteIdx = lines.findIndex(l => /insteadOf/.test(l));
-    const checkoutIdx = lines.findIndex(l => l.includes('uses: actions/checkout'));
-    assert.ok(preflightIdx !== -1, `${file}: checkout present but no Preflight step`);
-    assert.ok(rewriteIdx !== -1, `${file}: checkout present but no git address rewrite`);
-    assert.ok(preflightIdx < checkoutIdx, `${file}: Preflight must precede Checkout`);
-    assert.ok(rewriteIdx < checkoutIdx, `${file}: git rewrite must precede Checkout`);
+    if (!content.includes("actions/checkout")) continue;
+    const lines = content.split("\n");
+    const preflightIdx = lines.findIndex((l) =>
+      /^\s*-\s*name:\s*Preflight\s*$/.test(l)
+    );
+    const rewriteIdx = lines.findIndex((l) => /insteadOf/.test(l));
+    const checkoutIdx = lines.findIndex((l) =>
+      l.includes("uses: actions/checkout")
+    );
+    assert.ok(
+      preflightIdx !== -1,
+      `${file}: checkout present but no Preflight step`
+    );
+    assert.ok(
+      rewriteIdx !== -1,
+      `${file}: checkout present but no git address rewrite`
+    );
+    assert.ok(
+      preflightIdx < checkoutIdx,
+      `${file}: Preflight must precede Checkout`
+    );
+    assert.ok(
+      rewriteIdx < checkoutIdx,
+      `${file}: git rewrite must precede Checkout`
+    );
   }
 });

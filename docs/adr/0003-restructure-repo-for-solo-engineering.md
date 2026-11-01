@@ -72,7 +72,7 @@ they cover a skill's behaviour, not the tool itself.
 - **Keep `docs/agents/`.** It carried reusable rules (`domain.md`, `issue-tracker.md`,
   `triage-labels.md`) inherited from Matt's upstream template. Those files mostly
   describe skills not in this repo, and the issues they describe are still handled
-  via `tea` directly. Moving them to `.agents/` keeps them reachable by agents
+  via `gt` directly. Moving them to `.agents/` keeps them reachable by agents
   without resurrecting a `docs/` folder.
 - **Keep `todo/` and `done/` subfolders under the task tracker.** They caused
   git history pollution (each move = a commit for logistics), merge conflicts, and
