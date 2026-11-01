@@ -34,8 +34,8 @@ frame. Two existing decisions became `0001` (settings in config.json only) and
 `0002` (captions only, never transcribe audio).
 
 **Tasks.** Move the local task tracker to `.agents/jira/`, a flat gitignored folder
-(`.`gitignore` ignores `.agents/jira/`). Tasks are never committed; a completed task
-is logged to `CHANGELOG.md` and then deleted. No `todo/` or `done/` subfolders —
+(`.`gitignore`ignores`.agents/jira/`). Tasks are never committed; a completed task
+is logged to `CHANGELOG.md`and then deleted. No`todo/`or`done/` subfolders —
 a completed task is deleted, not relocated. No counter file is tracked; numbers
 are assigned sequentially (`max(existing) + 1`), and the next available number
 follows the strict sequence. ADRs and tasks have separate sequences.
@@ -54,11 +54,11 @@ they cover a skill's behaviour, not the tool itself.
 - The bucket layout is stable: adding a skill means two edits (plugin manifest +
   one README line) plus optionally running `link-skills.sh`.
 - ADRs are permanent and self-contained. A drift between an ADR and its task is
-  now expected; the ADR records the *why*, the task records the *how*, and never
+  now expected; the ADR records the _why_, the task records the _how_, and never
   the reverse.
 - The `docs/` folder does not exist. A docs page per skill is created on demand
   when the skill's `SKILL.md` cannot carry the explanation. Agent rules live in
-  `.agents/`: `issue-tracker-tea.md`, `triage-labels.md`, `domain.md`.
+  `.agents/`: `issue-tracker.md`, `triage-labels.md`, `domain.md`.
 - Versioning separates two things: ordinary commits bump the patch digit only
   (`1.5.0`); releases are tags (`v1.6.0`) that trigger `.github/workflows/release.yml`,
   which syncs manifests and presents a Gitea release. Commits publish nothing.
@@ -69,7 +69,7 @@ they cover a skill's behaviour, not the tool itself.
 
 > **Note:** The "Considered options" section format is deprecated. See ADR 0004.
 
-- **Keep `docs/agents/`.** It carried reusable rules (`domain.md`, `issue-tracker-tea.md`,
+- **Keep `docs/agents/`.** It carried reusable rules (`domain.md`, `issue-tracker.md`,
   `triage-labels.md`) inherited from Matt's upstream template. Those files mostly
   describe skills not in this repo, and the issues they describe are still handled
   via `tea` directly. Moving them to `.agents/` keeps them reachable by agents

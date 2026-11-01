@@ -38,13 +38,15 @@ Domain vocabulary is [GLOSSARY.md](GLOSSARY.md) with decisions in
 [docs/adr/](docs/adr/); when discussing terminology or recording an ADR, see
 [.agents/domain.md](.agents/domain.md).
 When publishing to or fetching from the issue tracker, or working triage
-labels: [.agents/issue-tracker-tea.md](.agents/issue-tracker-tea.md) (this
-repo uses Gitea/tea; if the project moves to GitHub, use
-[.agents/issue-tracker-gh.md](.agents/issue-tracker-gh.md) instead) and
-[.agents/triage-labels.md](.agents/triage-labels.md). When closing an implemented
-ticket, include the close reason (`Reason: completed` / `not planned` / `wontfix`)
+labels: [.agents/issue-tracker.md](.agents/issue-tracker.md).
+[.agents/triage-labels.md](.agents/triage-labels.md). 
+When closing an implemented ticket, include the close reason (`Reason: completed` / `not planned` / `wontfix`)
 as a `tea comments` line first.
 When working with tasks or decision records: `.agents/jira/` holds local,
 gitignored open work; ADRs (`docs/adr/`) are committed, strictly sequential
 (`0001-...`), and never reference task numbers. See `.agents/tasks.md` for the
 mechanism and `.agents/repo-rules.md` for the rule.
+
+### Ticket update rule
+
+After implementing any ticket (checking all checkbox items, committing code, passing tests), the agent MUST post the close reason first via `tea comments <number>`: `Reason: completed` when the work is done, or `Reason: not planned` for rejections. Then close the ticket with `tea issues close <number>`. The agent must also update `CHANGELOG.md`. A sub-agent reviewing the work must check the ticket was closed with the right reason; if not, treat the ticket as incomplete even if the code is present. See `docs/agents/commit-work.md` for the universal commit rule that applies to all work, not just ticket closures.

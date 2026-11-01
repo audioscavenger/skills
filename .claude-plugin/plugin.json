@@ -1,6 +1,6 @@
 {
   "name": "audioscavenger-skills",
-  "version": "1.5.12",
+  "version": "1.5.14",
   "description": "Eric Derewonko's agent skills for wannabe engineering. Plug-and-play, not vibe coding.",
   "author": {
     "name": "Eric Derewonko",
@@ -17,7 +17,5 @@
     "yt-dlp",
     "tools"
   ],
-  "skills": [
-    "./skills/tools/yt-transcript"
-  ]
+  "skills": ["./skills/tools/yt-transcript"]
 }
