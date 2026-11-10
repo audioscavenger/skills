@@ -8,6 +8,10 @@
 
 ## Released
 
+- [x] v1.5.34 - Removed redundant comments and duplicate filename checks from `yt-transcript`
+  - `selectVttFiles` no longer repeats the `.vtt` and `subs` prefix tests that `idFromFileName` already performs, and `idFromFileName` now anchors its slug pattern like the legacy pattern beside it.
+  - The fix narrative that appeared twice, once in the doc comment and again at the call site, is down to one line each.
+
 - [x] v1.5.33 - Added a repo-consistency test and sharpened AGENTS.md changelog pointer
   - Added a repo-consistency test that fails when a `CHANGELOG.md` entry is left in `## Unreleased`.
   - Sharpened the `AGENTS.md` changelog pointer to name `docs/repo-rules.md` "Versioning and releases" as the authority for where a stamp goes.

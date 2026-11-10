@@ -276,31 +276,21 @@ function videoIdFromUrl(u) {
   return null;
 }
 
-// idFromFileName: the video id a stored subtitle file belongs to. Cache
-// detection recognizes both the legacy UID-only scheme (subs.<id>.vtt) and the
-// slug scheme (subs-<slug>-<id>.vtt), so a partially migrated dir still counts
-// as cached.
+// idFromFileName: the video id a stored file belongs to, under the slug scheme
+// (subs-<slug>-<id>.vtt) or the legacy one (subs.<id>.vtt).
 function idFromFileName(f) {
-  let m = f.match(/subs-.*-([A-Za-z0-9_-]{11})\.vtt$/);
+  let m = f.match(/^subs-.*-([A-Za-z0-9_-]{11})\.vtt$/);
   if (m) return m[1];
   m = f.match(/^subs\.([^.]+)\.vtt$/);
   if (m) return m[1];
   return null;
 }
 
-// selectVttFiles: of the files in the storage dir, the subtitles belonging to
-// the videos THIS run was asked for. A run must only rewrite the requested
-// videos' transcripts and index entries, never any other entry in the dir.
-// (Fixes: adding a new video re-wrote every other entry's .md and index.json
-// and, for any whose metadata had once failed to fetch, left them blank.)
+// selectVttFiles: the stored subtitles of the videos this run was asked for,
+// so a run never rewrites another video's transcript or index entry.
 function selectVttFiles(fileNames, requestedIds) {
-  const requested = new Set(requestedIds || []);
-  return fileNames.filter(
-    (f) =>
-      /\.vtt$/.test(f) &&
-      /^subs[-.]/.test(f) &&
-      requested.has(idFromFileName(f))
-  );
+  const requested = new Set(requestedIds);
+  return fileNames.filter((f) => requested.has(idFromFileName(f)));
 }
 
 // yt-dlp spawns its own Node process with --permission for challenge solving.
@@ -742,9 +732,6 @@ function main() {
     }
 
     // convert each vtt
-    // Only the videos this run was asked for: a run must never rewrite or
-    // re-index another entry in the directory. (Fixes: adding a new video
-    // blanked the frontmatter and index.json entries of videos already stored.)
     const vtts = selectVttFiles(fs.readdirSync(outputDir), requestedIds);
     if (vtts.length === 0) {
       console.error("No subtitles downloaded (video may have no captions).");
