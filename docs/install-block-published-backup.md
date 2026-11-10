@@ -64,7 +64,7 @@ In VS Code, run **Chat: Install Plugin From Source** and enter `https://gitea.de
 <summary><strong>Gemini CLI</strong> (manual updates)</summary>
 
 ```bash
-gemini skills install https://gitea.derewonko.com/audioscavenger/skills.git --path skills/tools
+gemini skills install https://gitea.derewonko.com/audioscavenger/skills.git --path skills/
 ```
 
 Re-run both commands to update.

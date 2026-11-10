@@ -109,12 +109,12 @@ In VS Code, run **Chat: Install Plugin From Source** and enter `https://gitea.de
 
 This is the route the README lists; it is verified against the public Gitea repo.
 
-Gemini doesn't read `.claude-plugin`, and `--path` takes one bucket. Pointing it at `skills/tools` gives exactly the shipped set.
+Gemini doesn't read `.claude-plugin`, and `--path` takes one bucket. Pointing it at `skills/` gives exactly the shipped set.
 
 <canonical-block name="gemini">
 
 ```bash
-gemini skills install https://gitea.derewonko.com/audioscavenger/skills.git --path skills/tools
+gemini skills install https://gitea.derewonko.com/audioscavenger/skills.git --path skills/
 ```
 
 Re-run the command to update.

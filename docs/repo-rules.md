@@ -12,14 +12,12 @@ Do not add a rule "for completeness".
 Skills live under `skills/`, one directory per skill, each holding a `SKILL.md`
 and an `agents/openai.yaml`.
 
-| Bucket          | Ships in the plugin | Notes                                |
-| --------------- | ------------------- | ------------------------------------ |
-| `tools/`        | Yes                 | The skills I actually use day to day |
-| `productivity/` | Yes                 | Workflow and automation skills       |
-| `operations/`   | Yes                 | Guardrail and validation skills      |
+| Bucket           | Ships in the plugin | Notes                               |
+| ---------------- | ------------------- | ----------------------------------- |
+| `changelog/`     | Yes                 | Changelog writing and release notes |
+| `yt-transcript/` | Yes                 | YouTube transcript fetching         |
 
-`engineering/`, `in-progress/`, `misc/` and `deprecated/` are retired. Do not
-create or reference them.
+`engineering/`, `productivity/`, `operations/`, `tools/`, `in-progress/`, `misc/` and `deprecated/` are retired. Do not create or reference them.
 
 `scripts/link-skills.sh` links everything into
 `~/.claude/skills` and `~/.agents/skills`. Run it after adding, renaming, or
