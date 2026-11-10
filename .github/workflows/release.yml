@@ -93,7 +93,9 @@ jobs:
       # before the move publishes with no notes and fails silently.
       - name: Verify changelog is ready to ship
         run: |
-          UNRELEASED=$(awk '/^## Unreleased/{f=1;next} /^## /{f=0} f' CHANGELOG.md | grep -v '^[[:space:]]*$')
+          # awk exits 0 even when it prints nothing; `grep -v` would exit 1 on
+          # an empty section and, under bash -e, fail the step for no reason.
+          UNRELEASED=$(awk '/^## Unreleased/{f=1;next} /^## /{f=0} f && !/^[[:space:]]*$/' CHANGELOG.md)
           if [ -n "$UNRELEASED" ]; then
             echo "::error::## Unreleased still has entries. Move them under ## Released with the version stamp before tagging."
             echo "$UNRELEASED"
