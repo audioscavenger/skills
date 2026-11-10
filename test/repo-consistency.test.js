@@ -150,6 +150,26 @@ test("repo: release a tag cannot ship while ## Unreleased still has entries", ()
   );
 });
 
+test("repo: the committed CHANGELOG never parks entries in ## Unreleased", () => {
+  // This repo stamps each entry under ## Released on the commit that makes
+  // the change (docs/repo-rules.md: Versioning and releases). The release
+  // guard above only runs at tag-push, so a normal commit can ship with an
+  // entry still under ## Unreleased and nothing fails. Pin the invariant here.
+  const changelog = fs.readFileSync(path.join(REPO, "CHANGELOG.md"), "utf8");
+  const parts = changelog.split(/^##\s+Unreleased\s*$/m);
+  assert.equal(
+    parts.length,
+    2,
+    "CHANGELOG.md must contain a ## Unreleased heading"
+  );
+  const body = parts[1].split(/^##\s+/m)[0];
+  assert.equal(
+    body.trim(),
+    "",
+    "entries are parked under ## Unreleased; stamp them under ## Released with the bumped version (docs/repo-rules.md: Versioning and releases)"
+  );
+});
+
 // ---------------------------------------------------------------------------
 // Skill discovery stays in sync with the shipped list
 // ---------------------------------------------------------------------------

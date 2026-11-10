@@ -31,9 +31,11 @@ pre-commit hook enforce.
 No em dashes in any prose in this repo. Machine-wide file, encoding, and
 line-ending rules live in the global `~/.config/opencode/AGENTS.md`.
 
-Add a `CHANGELOG.md` entry for any change here, agent-made ones included, and
-write it in the format already in the file: Call the Skill tool with
-"changelog" for the rules.
+Add a `CHANGELOG.md` entry for any change here, agent-made ones included.
+Format: the `changelog` skill. Where the stamp goes is this repo's own rule,
+not the skill's: an entry sits under `## Released` stamped with the bumped
+version, never left in `## Unreleased` ([docs/repo-rules.md](docs/repo-rules.md),
+"Versioning and releases").
 
 Domain vocabulary is [GLOSSARY.md](GLOSSARY.md) with decisions in
 [docs/adr/](docs/adr/); when discussing terminology or recording an ADR, see
