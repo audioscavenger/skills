@@ -25,7 +25,8 @@ one session, continue with `to-tickets`. Never jump from interview
 straight into implementation.
 
 `package.json` holds the version; run `npm run sync-version` after changing it.
-`npm test` covers the yt-transcript config layer and the version sync.
+`npm run check` runs lint, format check and tests; it is the gate CI and the
+pre-commit hook enforce.
 
 No em dashes in any prose in this repo. Machine-wide file, encoding, and
 line-ending rules live in the global `~/.config/opencode/AGENTS.md`.
@@ -39,7 +40,7 @@ Domain vocabulary is [GLOSSARY.md](GLOSSARY.md) with decisions in
 [docs/agents/domain.md](docs/agents/domain.md).
 When publishing to or fetching from the issue tracker, or working triage
 labels: [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
-[docs/agents/triage-labels.md](docs/agents/triage-labels.md). 
+[docs/agents/triage-labels.md](docs/agents/triage-labels.md).
 When closing an implemented ticket, include the close reason (`Reason: completed` / `not planned` / `wontfix`).
 When working with tasks or decision records: `docs/jira/` holds local,
 gitignored open work; ADRs (`docs/adr/`) are committed, strictly sequential

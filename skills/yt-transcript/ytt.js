@@ -817,7 +817,7 @@ function main() {
     const finalEntries = requestedIds.length
       ? requestedIds.map((id) => indexById.get(id)).filter(Boolean)
       : Array.from(indexById.values());
-    for (const [id, e] of indexById) {
+    for (const e of indexById.values()) {
       if (!finalEntries.includes(e)) finalEntries.push(e);
     }
     try {

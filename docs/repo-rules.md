@@ -66,6 +66,27 @@ committed. They live at `docs/jira/NNNN-<slug>.md`, flat (no `todo/` or
   file) but an ADR **must never reference a task number**, because tasks
   are local and may be lost. See `docs/tasks.md`.
 
+## Checks
+
+`npm run check` runs four things, in this order:
+
+| Command                | Catches                                |
+| ---------------------- | -------------------------------------- |
+| `npm run lint`         | ESLint errors (`eslint.config.js`)     |
+| `npm run format:check` | Anything Prettier would rewrite        |
+| `npm run slop:check`   | En/em dashes and ellipses in code      |
+| `npm test`             | Versions, skills, workflows, changelog |
+
+`.github/workflows/release.yml` runs them before publishing, and
+`.github/workflows/test.yml` runs them on every push and pull request to
+`main`, so nothing reaches a tag that has not passed.
+
+The pre-commit hook runs `lint-staged`: `scripts/fix-slop.mjs`, then
+`eslint --fix`, then `prettier --write`, on staged files only. That is the
+automatic half of the house style rule below; `slop:check` is the half that
+fails a build. `eslint.config.js` reports the same dash rule as a warning, so
+the two never disagree.
+
 ## Versions
 
 `package.json` is the source of truth for the version.
@@ -85,17 +106,23 @@ Two different things, do not mix them:
 
 - **Every ordinary commit** bumps the patch digit in `package.json` in the
   plain `1.5.9` format, then runs `npm run sync-version`. It publishes
-  nothing.
+  nothing. The bump is a deliberate edit: the pre-commit hook does not do it,
+  because a hook that bumps after the changelog is staged makes the number a
+  release stamps unknowable when it is written.
 - **A release** is the word for: bump the version to the one being shipped,
-  commit, tag the commit `v1.6.0` (same numbers as `package.json`, plus the
-  `v` prefix), and push the tag. Releasing is what triggers publication; no
-  ordinary commit does.
+  move the `## Unreleased` entries under `## Released` stamped with that
+  version (the `changelog` skill's Releasing section), commit, tag the commit
+  `v1.6.0` (same numbers as `package.json`, plus the `v` prefix), and push the
+  tag. Releasing is what triggers publication; no ordinary commit does.
 
 The Gitea Actions workflow `.github/workflows/release.yml` runs on `v*` tag
 pushes: it verifies the tag matches `package.json`, syncs the manifests, and
-presents a download for that version at Gitea's releases page. Publishing to
-public surfaces (skills.sh, the plugin marketplace) is a later, separate
-step that reuses the same tag trigger.
+presents a download for that version at Gitea's releases page. It fails, and
+publishes nothing, in two cases: `## Unreleased` still has entries, or no entry
+carries the tagged version. Both checks exist because v1.5.28 and v1.5.30
+shipped with empty release bodies after the move was skipped. Publishing to
+public surfaces (skills.sh, the plugin marketplace) is a later, separate step
+that reuses the same tag trigger.
 
 ## Workflows
 

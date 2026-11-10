@@ -19,7 +19,9 @@ import { fileURLToPath } from "node:url";
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pluginPath = join(repo, ".claude-plugin", "plugin.json");
 
-const { version } = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
+const { version } = JSON.parse(
+  readFileSync(join(repo, "package.json"), "utf8")
+);
 const source = readFileSync(pluginPath, "utf8");
 const plugin = JSON.parse(source);
 
@@ -30,16 +32,13 @@ if (plugin.version === version) {
 
 if (process.argv.includes("--check")) {
   console.error(
-    `plugin.json version is ${plugin.version}, package.json is ${version}. Run \`node scripts/sync-plugin-version.mjs\`.`,
+    `plugin.json version is ${plugin.version}, package.json is ${version}. Run \`node scripts/sync-plugin-version.mjs\`.`
   );
   process.exit(1);
 }
 
 // Rewrite only the version line, to keep the key order and the formatting.
-const updated = source.replace(
-  /("version"\s*:\s*")[^"]*(")/,
-  `$1${version}$2`,
-);
+const updated = source.replace(/("version"\s*:\s*")[^"]*(")/, `$1${version}$2`);
 
 if (JSON.parse(updated).version !== version) {
   console.error(`Could not find a version field to replace in ${pluginPath}.`);

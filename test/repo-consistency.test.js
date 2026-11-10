@@ -124,3 +124,71 @@ test("repo: links AGENTS.md relative links resolve to existing files", () => {
     );
   }
 });
+
+// ---------------------------------------------------------------------------
+// Release guards
+// ---------------------------------------------------------------------------
+
+test("repo: release a tag cannot ship while ## Unreleased still has entries", () => {
+  // v1.5.28 and v1.5.30 shipped with empty release bodies because nothing
+  // moved the entries out of ## Unreleased. The guard lives in the workflow;
+  // this test fails if someone deletes it again.
+  const workflow = fs.readFileSync(
+    path.join(REPO, ".github", "workflows", "release.yml"),
+    "utf8"
+  );
+  assert.match(workflow, /name: Verify changelog is ready to ship/);
+  assert.match(
+    workflow,
+    /\^## Unreleased/,
+    "the guard must read the Unreleased section"
+  );
+  assert.match(
+    workflow,
+    /refusing to publish an empty release/,
+    "an empty NOTES value must fail the job"
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Skill discovery stays in sync with the shipped list
+// ---------------------------------------------------------------------------
+
+test("repo: every skill directory is listed in plugin.json and ships a SKILL.md", () => {
+  const skillsDir = path.join(REPO, "skills");
+  const dirs = fs
+    .readdirSync(skillsDir, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name);
+
+  const declared = readJson(".claude-plugin", "plugin.json").skills || [];
+  for (const dir of dirs) {
+    assert.ok(
+      fs.existsSync(path.join(skillsDir, dir, "SKILL.md")),
+      `skills/${dir} has no SKILL.md`
+    );
+    assert.ok(
+      declared.some((s) => path.basename(s.replace(/^\.\//, "")) === dir),
+      `skills/${dir} is missing from plugin.json skills array`
+    );
+  }
+  for (const entry of declared) {
+    const target = path.join(REPO, entry.replace(/^\.\//, ""), "SKILL.md");
+    assert.ok(
+      fs.existsSync(target),
+      `plugin.json ships ${entry}, which has no SKILL.md (${target})`
+    );
+  }
+});
+
+test("repo: the README links every skill declared in plugin.json", () => {
+  const readme = fs.readFileSync(path.join(REPO, "README.md"), "utf8");
+  const declared = readJson(".claude-plugin", "plugin.json").skills || [];
+  for (const entry of declared) {
+    const name = path.basename(entry.replace(/^\.\//, ""));
+    assert.ok(
+      readme.includes(`skills/${name}/SKILL.md`),
+      `README.md does not link skills/${name}/SKILL.md`
+    );
+  }
+});

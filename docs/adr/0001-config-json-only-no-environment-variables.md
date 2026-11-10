@@ -13,8 +13,9 @@ installed base to stay compatible with.
 ## Decision
 
 Every setting resolves as command line > `~/.config/yt-transcript/config.json`
+
 > built-in default, and nothing else is consulted. There are no environment
-variables and no `.env` support. Do not add them, and do not read them.
+> variables and no `.env` support. Do not add them, and do not read them.
 
 ## Consequences
 

@@ -70,6 +70,12 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
       - name: Verify version matches tag
         run: |
           TAG="${GITHUB_REF_NAME#v}"
@@ -82,6 +88,18 @@ jobs:
       - name: Sync plugin version
         run: npm run sync-version
 
+      # Guardrail added after v1.5.28 and v1.5.30 shipped with empty release
+      # bodies: nothing moves entries out of ## Unreleased, so a release cut
+      # before the move publishes with no notes and fails silently.
+      - name: Verify changelog is ready to ship
+        run: |
+          UNRELEASED=$(awk '/^## Unreleased/{f=1;next} /^## /{f=0} f' CHANGELOG.md | grep -v '^[[:space:]]*$')
+          if [ -n "$UNRELEASED" ]; then
+            echo "::error::## Unreleased still has entries. Move them under ## Released with the version stamp before tagging."
+            echo "$UNRELEASED"
+            exit 1
+          fi
+
       # Create the release with `gt` (installed/authenticated in the Login to
       # gt step; it reaches the public instance URL). `gt release create`
       # is the proven pattern from triage-label.yml. Never use
@@ -90,5 +108,14 @@ jobs:
         run: |
           # Extract this version's changelog entries for release notes.
           TAG="${GITHUB_REF_NAME#v}"
-          NOTES=$(awk -v ver="${TAG}" '$0 ~ "^- " ver " " {flag=1; print; next} flag && /^## / {exit} flag {print}' CHANGELOG.md)
+          NOTES=$(awk -v ver="${TAG}" '
+            $0 ~ "^- " ver " - " {found=1; print; next}
+            found && /^- [0-9]/ {exit}
+            found && /^## / {exit}
+            found {print}
+          ' CHANGELOG.md)
+          if [ -z "$(printf '%s' "$NOTES" | tr -d '[:space:]')" ]; then
+            echo "::error::No CHANGELOG entries stamped ${TAG}; refusing to publish an empty release."
+            exit 1
+          fi
           gt release create --no-input --repo audioscavenger/skills "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --notes "${NOTES}"

@@ -1,6 +1,6 @@
 {
   "name": "audioscavenger-skills",
-  "version": "1.5.30",
+  "version": "1.5.31",
   "description": "Eric Derewonko's agent skills for wannabe engineering. Plug-and-play, not vibe coding.",
   "author": {
     "name": "Eric Derewonko",
@@ -11,6 +11,13 @@
   "license": "MIT",
   "scripts": {
     "test": "node --test",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --ignore-unknown --write .",
+    "format:check": "prettier --ignore-unknown --check .",
+    "slop": "node scripts/fix-slop.mjs",
+    "slop:check": "node scripts/fix-slop.mjs --check skills test scripts",
+    "check": "npm run lint && npm run format:check && npm run slop:check && npm test",
     "sync-version": "node scripts/sync-plugin-version.mjs",
     "check-version": "node scripts/sync-plugin-version.mjs --check",
     "prepare": "husky"
@@ -26,6 +33,11 @@
   ],
   "skills": [],
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.8",
+    "espree": "^11.2.0",
+    "globals": "^16.5.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
     "prettier": "^3.9.10"

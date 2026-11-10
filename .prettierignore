@@ -1,0 +1,7 @@
+node_modules/
+package-lock.json
+.git/
+
+# The user hand-maintains the changelog in its own established layout.
+# Reformatting it fights the changelog skill, which says to match the file.
+CHANGELOG.md
