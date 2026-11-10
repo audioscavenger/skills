@@ -42,6 +42,13 @@ _Avoid_: manual subtitles, original transcript
 The **Caption track** YouTube produced with speech recognition, used when no **Author captions** exist. Usable to quote, but machine-made enough to be attributed to YouTube rather than to the speaker.
 _Avoid_: auto-transcript (collides with **Transcript**), CC (ambiguous between the track or the feature)
 
+**Title**:
+The full, unmodified title of a YouTube video as reported by YouTube. Carried verbatim in a transcript file's frontmatter and in `index.json`; never used directly in filenames (the **Slug** is).
+
+**Slug**:
+The filesystem- and terminal-friendly rendering of a video **Title**: lowercased, runs of non-alphanumeric characters collapsed to a single hyphen, trimmed, capped at 64 characters at a word boundary, falling back to `video` when nothing survives. Used in transcript filenames (`subs-<slug>-<id>...`). The full **Title** is kept verbatim in frontmatter and `index.json`.
+_Avoid_: title (the title is the original; the slug is its sanitized form)
+
 ## Relationships
 
 - An **Issue tracker** holds many **Issues**

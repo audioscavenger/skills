@@ -19,14 +19,18 @@ node ytt.js --dump "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
 - `--dump` also prints the transcript to stdout.
+- `--force` reprocesses the URL even when it is cached and its index entry is complete.
 - `--lang <code>` subtitle language code (e.g. `fr`, `de`). Default: null, meaning the video's own language. Can be set persistently as `defaultLang` in `~/.config/yt-transcript/config.json`.
 - `--output-dir <dir>` (alias `--out`/`--storage`) overrides where subs/transcripts are stored (default: `~/.config/yt-transcript/history`). Persist it as `storageDir` in `~/.config/yt-transcript/config.json`. See "Settings precedence" below for the order these are applied in.
 
 The command prints the transcript to stdout when `--dump` is given, so capture
-that output for summarizing/quoting. It also writes two files:
+that output for summarizing/quoting. It also writes, per video:
 
-- VTT (raw captions): `~/.config/yt-transcript/history/subs.<video_id>.vtt`
-- Plain-text transcript: `~/.config/yt-transcript/history/subs.<video_id>.txt`
+- VTT (raw captions): `~/.config/yt-transcript/history/subs-<slug>-<video_id>.vtt`
+- Markdown transcript (YAML frontmatter with slug/url/author/lang/description, then `---`, then the transcript): `~/.config/yt-transcript/history/subs-<slug>-<video_id>.md`
+- A catalog of all processed videos: `~/.config/yt-transcript/history/index.json`
+
+`--dump` prints only the transcript portion (the text after the second `---`).
 
 Re-running for the same video reuses the cached subs (no re-download).
 
