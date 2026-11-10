@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed yt-transcript touching other videos when you added a new one: a run now only rewrites the video(s) it was asked for, so every other entry's `.md` frontmatter and `index.json` entry in the storage dir is left untouched (a video whose metadata had once failed to fetch was being re-blanked on every later run).
+
 ## Released
 
 - 1.5.31 - Added lint, format and slop gates: `eslint.config.js` retargeted from its original project to this repo's layout (`skills/`, `test/`, `scripts/`, root files), with `npm run lint`, `format`, `format:check`, `slop`, `slop:check` and an aggregate `npm run check`; devDependencies `eslint`, `@eslint/js`, `eslint-config-prettier`, `globals` and `espree` added, `.prettierignore` created. `scripts/fix-slop.mjs` is wired into the pre-commit hook for code files, its Windows entrypoint guard now compares file URLs (the old string form silently did nothing under Git Bash), and its default scan covers `skills/` and `test/` instead of the original project's directories. `.lintstagedrc` no longer calls two scripts that do not exist here. `.github/workflows/test.yml` and `release.yml` now run the same three gates. `release.yml` refuses to publish when `## Unreleased` still has entries or when no entry carries the tagged version, and release-note extraction is version-bounded instead of trailing into older releases. Added repo tests asserting both release guards, that every `skills/` directory is declared in `plugin.json`, and that the README links every declared skill; `plugin.json` now ships `changelog` as well as `yt-transcript`. The pre-commit hook no longer bumps the version, so a release can stamp and tag the same number.

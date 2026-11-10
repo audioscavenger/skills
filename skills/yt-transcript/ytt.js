@@ -276,6 +276,33 @@ function videoIdFromUrl(u) {
   return null;
 }
 
+// idFromFileName: the video id a stored subtitle file belongs to. Cache
+// detection recognizes both the legacy UID-only scheme (subs.<id>.vtt) and the
+// slug scheme (subs-<slug>-<id>.vtt), so a partially migrated dir still counts
+// as cached.
+function idFromFileName(f) {
+  let m = f.match(/subs-.*-([A-Za-z0-9_-]{11})\.vtt$/);
+  if (m) return m[1];
+  m = f.match(/^subs\.([^.]+)\.vtt$/);
+  if (m) return m[1];
+  return null;
+}
+
+// selectVttFiles: of the files in the storage dir, the subtitles belonging to
+// the videos THIS run was asked for. A run must only rewrite the requested
+// videos' transcripts and index entries, never any other entry in the dir.
+// (Fixes: adding a new video re-wrote every other entry's .md and index.json
+// and, for any whose metadata had once failed to fetch, left them blank.)
+function selectVttFiles(fileNames, requestedIds) {
+  const requested = new Set(requestedIds || []);
+  return fileNames.filter(
+    (f) =>
+      /\.vtt$/.test(f) &&
+      /^subs[-.]/.test(f) &&
+      requested.has(idFromFileName(f))
+  );
+}
+
 // yt-dlp spawns its own Node process with --permission for challenge solving.
 // Any --import/--require carried in NODE_OPTIONS (e.g. OpenChamber's
 // path-normalization patch) then makes that child fail to read its module and
@@ -611,16 +638,6 @@ function main() {
 
   const requestedIds = allUrls.map(videoIdFromUrl).filter(Boolean);
 
-  // cache detection recognizes both the legacy UID-only scheme and the new
-  // slug scheme (subs-<slug>-<id>.vtt), so a partially migrated dir still
-  // counts as cached.
-  const idFromFileName = (f) => {
-    let m = f.match(/subs-.*-([A-Za-z0-9_-]{11})\.vtt$/);
-    if (m) return m[1];
-    m = f.match(/^subs\.([^.]+)\.vtt$/);
-    if (m) return m[1];
-    return null;
-  };
   const hasVtt = (id) =>
     fs.readdirSync(outputDir).some((f) => {
       if (!f.endsWith(".vtt")) return false;
@@ -725,9 +742,10 @@ function main() {
     }
 
     // convert each vtt
-    const vtts = fs
-      .readdirSync(outputDir)
-      .filter((f) => /\.vtt$/.test(f) && /^subs[-.]/.test(f));
+    // Only the videos this run was asked for: a run must never rewrite or
+    // re-index another entry in the directory. (Fixes: adding a new video
+    // blanked the frontmatter and index.json entries of videos already stored.)
+    const vtts = selectVttFiles(fs.readdirSync(outputDir), requestedIds);
     if (vtts.length === 0) {
       console.error("No subtitles downloaded (video may have no captions).");
       process.exit(0);
@@ -872,4 +890,6 @@ module.exports = {
   vttToTranscript,
   fetchMetadata,
   ytDlpEnv,
+  idFromFileName,
+  selectVttFiles,
 };

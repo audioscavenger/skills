@@ -14,7 +14,13 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 
 const ytt = require("../skills/yt-transcript/ytt.js");
-const { normalizeConfig, resolveSettings, buildYtdlpArgs } = ytt;
+const {
+  normalizeConfig,
+  resolveSettings,
+  buildYtdlpArgs,
+  idFromFileName,
+  selectVttFiles,
+} = ytt;
 
 // Stand-in for the filesystem probe. Names are recognisable in assertions, and
 // passing it in keeps these tests off the real machine's browser profiles.
@@ -306,4 +312,51 @@ test("skill:yt-transcript: config: the batch file is the last argument, whatever
 test("skill:yt-transcript: config: quiet by default, chatty under --verbose", () => {
   assert.ok(argsFor().includes("--quiet"));
   assert.ok(!argsFor({ verbose: true }).includes("--quiet"));
+});
+
+// ---------------------------------------------------------------------------
+// selectVttFiles: a run only touches the requested videos
+// ---------------------------------------------------------------------------
+
+test("skill:yt-transcript: config: a run selects only the vtt of the requested video", () => {
+  // Regression: the conversion loop used to iterate over EVERY subtitle file in
+  // the storage dir, so adding one new video re-wrote every other entry's .md
+  // and index.json, and for any whose metadata had once failed to fetch, left
+  // them blank. The selection must be scoped to the ids this run was asked for.
+  const files = [
+    "subs-mattpocock-skills-M6mYodf0dJM.vtt",
+    "subs-wayfinder-F3lL98Pj90o.vtt",
+    "subs.OLDID123456.vtt",
+    "subs-mattpocock-skills-M6mYodf0dJM.md",
+    "index.json",
+  ];
+  assert.deepEqual(selectVttFiles(files, ["M6mYodf0dJM"]), [
+    "subs-mattpocock-skills-M6mYodf0dJM.vtt",
+  ]);
+});
+
+test("skill:yt-transcript: config: selecting for several requested ids keeps exactly those", () => {
+  const files = [
+    "subs-mattpocock-skills-M6mYodf0dJM.vtt",
+    "subs-wayfinder-F3lL98Pj90o.vtt",
+    "subs-other-AAAAAAAAAAA.vtt",
+  ];
+  assert.deepEqual(selectVttFiles(files, ["F3lL98Pj90o", "M6mYodf0dJM"]), [
+    "subs-mattpocock-skills-M6mYodf0dJM.vtt",
+    "subs-wayfinder-F3lL98Pj90o.vtt",
+  ]);
+});
+
+test("skill:yt-transcript: config: nothing is selected when no requested id is present", () => {
+  const files = ["subs-mattpocock-skills-M6mYodf0dJM.vtt"];
+  assert.deepEqual(selectVttFiles(files, ["ZZZZZZZZZZZ"]), []);
+});
+
+test("skill:yt-transcript: config: idFromFileName reads both the slug and the legacy scheme", () => {
+  assert.equal(
+    idFromFileName("subs-mattpocock-skills-M6mYodf0dJM.vtt"),
+    "M6mYodf0dJM"
+  );
+  assert.equal(idFromFileName("subs.OLDID123456.vtt"), "OLDID123456");
+  assert.equal(idFromFileName("subs-mattpocock-skills-M6mYodf0dJM.md"), null);
 });
