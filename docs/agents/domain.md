@@ -5,7 +5,7 @@ How the skills in this repo consume this repo's domain documentation when explor
 ## Before exploring, read these
 
 - **`GLOSSARY.md`** at the repo root, or
-- **`.agents/tasks/adr/`**: read ADRs that touch the area you're about to work in. ADRs capture architectural and agent-rule decisions; decisions unrelated to this repo's skills are documented in the task records, not here.
+- **`docs/adr/`**: read ADRs that touch the area you're about to work in. ADRs capture architectural and agent-rule decisions; decisions unrelated to this repo's skills are documented in the task records, not here.
 
 ## Use the glossary's vocabulary
 
@@ -15,6 +15,6 @@ If the concept you need isn't in the glossary yet, that's a signal: either you'r
 
 ## Flag ADR conflicts
 
-If your output contradicts an existing ADR in `.agents/tasks/adr/`, surface it explicitly rather than silently overriding:
+If your output contradicts an existing ADR in `docs/adr/`, surface it explicitly rather than silently overriding:
 
 > _Contradicts ADR-0006 (config-json-only-no-environment-variables), but worth reopening because…_

@@ -3,7 +3,7 @@ One skill per directory under `skills/`, each with a `SKILL.md` and an
 removing a skill: it links everything into `~/.claude/skills` and
 `~/.agents/skills`, so installed skills follow a `git pull`.
 
-Repo engineering rules are in [.agents/repo-rules.md](.agents/repo-rules.md).
+Repo engineering rules are in [docs/repo-rules.md](docs/repo-rules.md).
 Read it before adding, promoting, or removing a skill.
 
 Pointers below are trigger-first: each states the condition under which to open
@@ -12,11 +12,11 @@ the target, so an agent loads only what the task needs.
 - Adding or promoting a skill is two edits: `plugin.json`'s `skills` array, and
   one linked line in `README.md`. See repo-rules for the rest.
 - When choosing a skill's invocation mode or editing `openai.yaml`:
-  [.agents/invocation.md](.agents/invocation.md).
+  [docs/invocation.md](docs/invocation.md).
 - When writing a shipped skill's long-form docs (template and section order):
-  [.agents/writing-docs.md](.agents/writing-docs.md).
+  [docs/writing-docs.md](docs/writing-docs.md).
 - When editing install commands for other agents:
-  [.agents/install-block.md](.agents/install-block.md).
+  [docs/install-block.md](docs/install-block.md).
 
 Skill flow guardrail: after a grilling session that reaches shared
 understanding, always offer to run `to-spec` next: turn the thread into a
@@ -36,16 +36,16 @@ write it in the format already in the file: Call the Skill tool with
 
 Domain vocabulary is [GLOSSARY.md](GLOSSARY.md) with decisions in
 [docs/adr/](docs/adr/); when discussing terminology or recording an ADR, see
-[.agents/domain.md](.agents/domain.md).
+[docs/agents/domain.md](docs/agents/domain.md).
 When publishing to or fetching from the issue tracker, or working triage
-labels: [.agents/issue-tracker.md](.agents/issue-tracker.md).
-[.agents/triage-labels.md](.agents/triage-labels.md). 
+labels: [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
+[docs/agents/triage-labels.md](docs/agents/triage-labels.md). 
 When closing an implemented ticket, include the close reason (`Reason: completed` / `not planned` / `wontfix`).
-When working with tasks or decision records: `.agents/jira/` holds local,
+When working with tasks or decision records: `docs/jira/` holds local,
 gitignored open work; ADRs (`docs/adr/`) are committed, strictly sequential
-(`0001-...`), and never reference task numbers. See `.agents/tasks.md` for the
-mechanism and `.agents/repo-rules.md` for the rule.
+(`0001-...`), and never reference task numbers. See [docs/tasks.md](docs/tasks.md) for the
+mechanism and [docs/repo-rules.md](docs/repo-rules.md) for the rule.
 
 ### Ticket update rule
 
-After implementing any ticket (checking all checkbox items, committing code, passing tests), the agent MUST post the close reason first via `gt issue comment <number>`: `Reason: completed` when the work is done, or `Reason: not planned` for rejections. Then close the ticket with `gt issue close <number>`. The agent must also update `CHANGELOG.md`. A sub-agent reviewing the work must check the ticket was closed with the right reason; if not, treat the ticket as incomplete even if the code is present. See `docs/agents/commit-work.md` for the universal commit rule that applies to all work, not just ticket closures.
+After implementing any ticket (checking all checkbox items, committing code, passing tests), the agent MUST post the close reason first via `gt issue comment <number>`: `Reason: completed` when the work is done, or `Reason: not planned` for rejections. Then close the ticket with `gt issue close <number>`. The agent must also update `CHANGELOG.md`. A sub-agent reviewing the work must check the ticket was closed with the right reason; if not, treat the ticket as incomplete even if the code is present.

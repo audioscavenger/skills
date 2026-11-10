@@ -57,16 +57,16 @@ human), and the two files that record it must agree. See
 
 ## Tasks
 
-Tasks are local, gitignored (see `.gitignore`: `.agents/jira/`), and never
-committed. They live at `.agents/jira/NNNN-<slug>.md`, flat (no `todo/` or
+Tasks are local, gitignored (see `.gitignore`: `docs/jira/`), and never
+committed. They live at `docs/jira/NNNN-<slug>.md`, flat (no `todo/` or
 `done/` subfolders). A completed task is logged to `CHANGELOG.md` (use the
 `changelog` skill) and then deleted.
 
 - Numbers are assigned sequentially as `max(existing) + 1` (no counter file); a number is never reused, so gaps are normal after a task is deleted.
-- ADRs (`docs/adr/`) and tasks (`.agents/jira/`) have separate sequences.
+- ADRs (`docs/adr/`) and tasks (`docs/jira/`) have separate sequences.
 - An ADR may describe the reason for a task (via `ADR: 0001` in the task
   file) but an ADR **must never reference a task number**, because tasks
-  are local and may be lost. See `.agents/tasks.md`.
+  are local and may be lost. See `docs/tasks.md`.
 
 ## Versions
 

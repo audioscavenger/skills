@@ -56,7 +56,7 @@ That symlinks every skill in `skills/` into `~/.claude/skills` and
 
 Routes that depend on another host (skills.sh, the owner/repo install forms,
 the Copilot owner/repo route) are deferred until there is a GitHub mirror.
-Their exact commands live in [.agents/install-block.md](.agents/install-block.md),
+Their exact commands live in [docs/install-block.md](docs/install-block.md),
 each marked deferred with the GitHub-mirror decision as the prerequisite.
 
 ## Skills

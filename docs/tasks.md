@@ -3,13 +3,13 @@
 **Created:** 2026-10-19
 
 This repo uses a local, gitignored folder as its private task tracker. It
-lives at `.agents/jira/` and is **never committed**. Think of it as a
+lives at `docs/jira/` and is **never committed**. Think of it as a
 local Jira that vanishes when the clone is discarded.
 
 ## Layout
 
 ```
-.agents/jira/
+docs/jira/
 └── NNNN-<slug>.md     open tasks, flat, one file per task
 ```
 
@@ -43,19 +43,23 @@ Tasks are local and can be lost; ADRs are permanent and must stand alone.
 **Date:** YYYY-MM-DD
 
 ## Context
+
 What triggered this work.
 
 ## Goal
+
 What done looks like.
 
 ## Notes
+
 Anything else.
 ```
 
 ## Cleanup
 
 When the work is complete:
+
 1. Add the outcome to `CHANGELOG.md` (use the `changelog` skill).
-2. Delete the task file from `.agents/jira/`.
+2. Delete the task file from `docs/jira/`.
 
 That is the only record of the task that survives.

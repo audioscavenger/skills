@@ -2,7 +2,7 @@
 
 This file tells an agent which skills to call to write better documentation.
 It does not describe this repo's internal docs tree; that lives in
-`.agents/repo-rules.md` under the "Docs pages" section.
+`docs/repo-rules.md` under the "Docs pages" section.
 
 ## Skills to call
 

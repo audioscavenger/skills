@@ -1,6 +1,7 @@
 # Research: Matt Pocock's skills methodology (primary sources)
 
 Source files read (primary, not secondary summaries):
+
 - `https://github.com/mattpocock/skills` README (raw, fetched directly): the repo's own documentation of all skills and pipeline.
 - `https://www.aihero.dev/ai-coding-dictionary`: returned 404 in this session; not available from primary source. Supplemental context drawn solely from the README's inline links (e.g. glossary link `CONTEXT.md`, `skills.sh` docs).
 - `.agents/repo-rules.md`, `.agents/tasks.md`, `CHANGELOG.md` (this repo's own state): used only to confirm what the repo's practices actually are, not to infer Matt's intent.
@@ -33,9 +34,11 @@ Also explicitly listed: `domain-modeling` (updates `GLOSSARY.md` / ADRs inline, 
 ## Where tasks / issues / notes live: Matt's explicit stance
 
 From `README.md` under `setup-matt-pocock-skills`:
+
 > "Ask you which issue tracker you want to use (GitHub, GitLab, local files, or anything else you describe)."
 
 From `to-tickets` description:
+
 > "written as text in a local file, or as native blocking links on a real tracker."
 
 Matt explicitly permits BOTH. The user's repo started with `.agents/jira/` local files (accepted by Matt) but never completed the `setup-matt-pocock-skills` step that asks which tracker to use. This is not an error in form; it's an error in process: the skills pipeline was never started (no grilling, no spec, no ticket creation via the skills), so the tracker choice was never made. The flat-file approach is defensible; what's missing is the ordered call to `setup-matt-pocock-skills` and then `to-tickets` that would express blocking relationships (e.g. 0008 blocking 0012) natively.
@@ -43,6 +46,7 @@ Matt explicitly permits BOTH. The user's repo started with `.agents/jira/` local
 ## The user's method: what's wrong with it
 
 Evidence from the session (not from Matt's docs, just from the work log):
+
 - The session created ADR 0004 (spec/decision record) and then immediately wrote 5 loose task files with no dependency links.
 - Several of those files (0008, 0009, 0010, 0012) were already done at creation time (checklists all `[x]` or status `done`), yet persisted for months because no `setup` / `to-tickets` / `retro` loop enforced cleanup.
 - The user then called `retro` at the end (correct stage!) but the retro's finding: "tasks should have been cleaned up": was a process failure that the earlier skills (`grill`, `to-spec`, `to-tickets`) are specifically designed to prevent.

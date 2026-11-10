@@ -48,7 +48,10 @@ Then, once, add to `~/.copilot/settings.json`:
 ```json
 {
   "extraKnownMarketplaces": {
-    "audioscavenger": { "source": { "source": "github", "repo": "audioscavenger/skills" }, "autoUpdate": true }
+    "audioscavenger": {
+      "source": { "source": "github", "repo": "audioscavenger/skills" },
+      "autoUpdate": true
+    }
   }
 }
 ```
