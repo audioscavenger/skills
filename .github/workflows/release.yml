@@ -91,14 +91,15 @@ jobs:
       # Guardrail added after v1.5.28 and v1.5.30 shipped with empty release
       # bodies: nothing moves entries out of ## Unreleased, so a release cut
       # before the move publishes with no notes and fails silently.
-      - name: Verify changelog is ready to ship
+      - name: Verify changelog outputs are up to date
+        run: npm run changelog:check
+
+      - name: Verify release notes are non-empty
         run: |
-          # awk exits 0 even when it prints nothing; `grep -v` would exit 1 on
-          # an empty section and, under bash -e, fail the step for no reason.
-          UNRELEASED=$(awk '/^## Unreleased/{f=1;next} /^## /{f=0} f && !/^[[:space:]]*$/' CHANGELOG.md)
-          if [ -n "$UNRELEASED" ]; then
-            echo "::error::## Unreleased still has entries. Move them under ## Released with the version stamp before tagging."
-            echo "$UNRELEASED"
+          TAG="${GITHUB_REF_NAME#v}"
+          node scripts/changelog/release-notes.mjs "$TAG" /tmp/release-notes.md
+          if [ ! -s /tmp/release-notes.md ]; then
+            echo "::error::No release notes for ${TAG}."
             exit 1
           fi
 

@@ -92,6 +92,7 @@ function resolveSettings(opts, cfg, detect = detectBrowserProfile) {
     lang: opts.lang || cfg.defaultLang || null,
     nodeRuntime: "node:" + (opts.nodePath || process.execPath),
     cookieArg: profile ? `${browser}:${profile}` : browser,
+    transcribe: opts.transcribe || false,
   };
 }
 
@@ -511,6 +512,9 @@ function usage() {
     "          --force           reprocess even when cached and index is complete"
   );
   console.log(
+    "          --transcribe      force audio transcription with SenseVoice-Small (bypasses caption capture)"
+  );
+  console.log(
     "          --browser <name>  use browser cookies; firefox (default)"
   );
   console.log(
@@ -542,6 +546,7 @@ function parseArgs(argv) {
     nodePath: null,
     outputDir: null,
     scanBrowsers: false,
+    transcribe: false,
     urls: [],
     usage: false,
   };
@@ -563,6 +568,7 @@ function parseArgs(argv) {
       a === "--list-browsers"
     )
       opts.scanBrowsers = true;
+    else if (a === "--transcribe") opts.transcribe = true;
     else if (a === "--subs") {
       /* default, ignored */
     } else opts.urls.push(a);

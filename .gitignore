@@ -1,5 +1,9 @@
 # -------------------------------- custom
 OpenChamber.cmd
+
+# Faster-Whisper-XXL skill artifacts (yt-transcript)
+skills/yt-transcript/models/
+skills/yt-transcript/bin/
 # dynamic subfolders example:
 # **/folder*/
 # -------------------------------- custom

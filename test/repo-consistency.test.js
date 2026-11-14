@@ -129,45 +129,24 @@ test("repo: links AGENTS.md relative links resolve to existing files", () => {
 // Release guards
 // ---------------------------------------------------------------------------
 
-test("repo: release a tag cannot ship while ## Unreleased still has entries", () => {
-  // v1.5.28 and v1.5.30 shipped with empty release bodies because nothing
-  // moved the entries out of ## Unreleased. The guard lives in the workflow;
-  // this test fails if someone deletes it again.
+test("repo: release workflow runs changelog check", () => {
   const workflow = fs.readFileSync(
     path.join(REPO, ".github", "workflows", "release.yml"),
     "utf8"
   );
-  assert.match(workflow, /name: Verify changelog is ready to ship/);
-  assert.match(
-    workflow,
-    /\^## Unreleased/,
-    "the guard must read the Unreleased section"
-  );
-  assert.match(
-    workflow,
-    /refusing to publish an empty release/,
-    "an empty NOTES value must fail the job"
-  );
+  assert.match(workflow, /npm run changelog:check/);
+  assert.match(workflow, /release-notes\.mjs/);
 });
 
-test("repo: the committed CHANGELOG never parks entries in ## Unreleased", () => {
-  // This repo stamps each entry under ## Released on the commit that makes
-  // the change (docs/repo-rules.md: Versioning and releases). The release
-  // guard above only runs at tag-push, so a normal commit can ship with an
-  // entry still under ## Unreleased and nothing fails. Pin the invariant here.
-  const changelog = fs.readFileSync(path.join(REPO, "CHANGELOG.md"), "utf8");
-  const parts = changelog.split(/^##\s+Unreleased\s*$/m);
-  assert.equal(
-    parts.length,
-    2,
-    "CHANGELOG.md must contain a ## Unreleased heading"
+test("repo: committed changelog outputs are up to date", () => {
+  const r = spawnSync(
+    process.execPath,
+    [path.join(REPO, "scripts", "changelog", "build.mjs"), "--check"],
+    {
+      encoding: "utf8",
+    }
   );
-  const body = parts[1].split(/^##\s+/m)[0];
-  assert.equal(
-    body.trim(),
-    "",
-    "entries are parked under ## Unreleased; stamp them under ## Released with the bumped version (docs/repo-rules.md: Versioning and releases)"
-  );
+  assert.equal(r.status, 0, r.stderr || r.stdout);
 });
 
 // ---------------------------------------------------------------------------
@@ -186,6 +165,10 @@ test("repo: every skill directory is listed in plugin.json and ships a SKILL.md"
     assert.ok(
       fs.existsSync(path.join(skillsDir, dir, "SKILL.md")),
       `skills/${dir} has no SKILL.md`
+    );
+    assert.ok(
+      fs.existsSync(path.join(skillsDir, dir, "agents", "openai.yaml")),
+      `skills/${dir} has no agents/openai.yaml`
     );
     assert.ok(
       declared.some((s) => path.basename(s.replace(/^\.\//, "")) === dir),

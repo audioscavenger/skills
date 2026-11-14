@@ -12,10 +12,11 @@ Do not add a rule "for completeness".
 Skills live under `skills/`, one directory per skill, each holding a `SKILL.md`
 and an `agents/openai.yaml`.
 
-| Bucket           | Ships in the plugin | Notes                               |
-| ---------------- | ------------------- | ----------------------------------- |
-| `changelog/`     | Yes                 | Changelog writing and release notes |
-| `yt-transcript/` | Yes                 | YouTube transcript fetching         |
+| Bucket                 | Ships in the plugin | Notes                               |
+| ---------------------- | ------------------- | ----------------------------------- |
+| `communication-style/` | Yes                 | Writing style rules for all text    |
+| `update-changelog/`    | Yes                 | Changelog writing and release notes |
+| `yt-transcript/`       | Yes                 | YouTube transcript fetching         |
 
 `engineering/`, `productivity/`, `operations/`, `tools/`, `in-progress/`, `misc/` and `deprecated/` are retired. Do not create or reference them.
 
@@ -57,8 +58,8 @@ human), and the two files that record it must agree. See
 
 Tasks are local, gitignored (see `.gitignore`: `docs/jira/`), and never
 committed. They live at `docs/jira/NNNN-<slug>.md`, flat (no `todo/` or
-`done/` subfolders). A completed task is logged to `CHANGELOG.md` (use the
-`changelog` skill) and then deleted.
+`done/` subfolders). A completed task is logged via the `update-changelog` skill when the maintainer
+asks, and then deleted.
 
 - Numbers are assigned sequentially as `max(existing) + 1` (no counter file); a number is never reused, so gaps are normal after a task is deleted.
 - ADRs (`docs/adr/`) and tasks (`docs/jira/`) have separate sequences.
@@ -106,23 +107,20 @@ Two different things, do not mix them:
 
 - **Every ordinary commit** bumps the patch digit in `package.json` in the
   plain `1.5.9` format, then runs `npm run sync-version`. It publishes
-  nothing. The bump is a deliberate edit: the pre-commit hook does not do it,
-  because a hook that bumps after the changelog is staged makes the number a
-  release stamps unknowable when it is written.
-- **A release** is the word for: bump the version to the one being shipped,
-  move the `## Unreleased` entries under `## Released` stamped with that
-  version (the `changelog` skill's Releasing section), commit, tag the commit
-  `v1.6.0` (same numbers as `package.json`, plus the `v` prefix), and push the
-  tag. Releasing is what triggers publication; no ordinary commit does.
+  nothing. The bump is a deliberate edit: the pre-commit hook does not do it.
+- **A release** is the word for: run `npm run release` (which promotes
+  `changelog/unreleased.md` into a versioned file, runs the check suite, bumps
+  `package.json`, syncs the plugin manifest, and prints the commit/tag
+  commands), then commit, tag the commit `v1.6.0` (same numbers as
+  `package.json`, plus the `v` prefix), and push the tag. Releasing is what
+  triggers publication; no ordinary commit does. Changelog entries are written
+  only when the maintainer asks, through the `update-changelog` skill.
 
 The Gitea Actions workflow `.github/workflows/release.yml` runs on `v*` tag
-pushes: it verifies the tag matches `package.json`, syncs the manifests, and
-presents a download for that version at Gitea's releases page. It fails, and
-publishes nothing, in two cases: `## Unreleased` still has entries, or no entry
-carries the tagged version. Both checks exist because v1.5.28 and v1.5.30
-shipped with empty release bodies after the move was skipped. Publishing to
-public surfaces (skills.sh, the plugin marketplace) is a later, separate step
-that reuses the same tag trigger.
+pushes: it verifies the tag matches `package.json`, syncs the manifests, runs
+`npm run changelog:check`, and presents a download for that version at Gitea's
+releases page. Publishing to public surfaces is a later, separate step that
+reuses the same tag trigger.
 
 ## Workflows
 

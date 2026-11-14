@@ -1,5 +1,0 @@
-interface:
-  display_name: "changelog"
-  short_description: "Write CHANGELOG.md entries in a project's own format"
-policy:
-  allow_implicit_invocation: true

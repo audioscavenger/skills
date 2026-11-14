@@ -1,0 +1,137 @@
+[
+  {
+    "version": "1.6.0",
+    "date": "2026-11-14",
+    "title": "Streamlined changelog management",
+    "intro": null,
+    "app": {
+      "new": [
+        "Per-release changelog files under `changelog/` with a generated `changelog/index.json`.",
+        "`update-changelog` and `communication-style` skills."
+      ],
+      "improvements": [
+        "`CHANGELOG.md` is now generated from `changelog/*.md`.",
+        "`dev.mjs` provides a single release flow: promote, check, bump, sync.",
+        "`update-changelog` guides release-note drafting from git history.",
+        "`communication-style` filters AI patterns in all written text.",
+        "AGENTS.md reorganized into trigger-first sections.",
+        "Added an install guide for adopting the mechanism in other repos."
+      ],
+      "fixes": [
+        "Removed obsolete OpenChamber scripts and broken imports.",
+        "Dropped VS Code and SDK surfaces from changelog generation.",
+        "`## App` is now required in every release file."
+      ],
+      "misc": [
+        "Removed the old `changelog` skill.",
+        "Removed canary notes, changelog card, and changed-file ratchet scripts.",
+        "Pre-commit hook now runs `changelog:check`.",
+        "Release workflow uses `changelog:check` and non-empty release notes."
+      ]
+    }
+  },
+  {
+    "version": "1.5.34",
+    "date": "2026-11-10",
+    "title": "Removed redundant comments and duplicate filename checks from `yt-transcript`",
+    "intro": null,
+    "app": {
+      "new": [],
+      "improvements": [
+        "`selectVttFiles` no longer repeats the `.vtt` and `subs` prefix tests that `idFromFileName` already performs, and `idFromFileName` now anchors its slug pattern like the legacy pattern beside it."
+      ],
+      "fixes": [
+        "The fix narrative that appeared twice, once in the doc comment and again at the call site, is down to one line each."
+      ],
+      "misc": []
+    }
+  },
+  {
+    "version": "1.5.33",
+    "date": "2026-11-09",
+    "title": "Added a repo-consistency test and sharpened AGENTS.md changelog pointer",
+    "intro": null,
+    "app": {
+      "new": [
+        "Added a repo-consistency test that fails when a `CHANGELOG.md` entry is left in `## Unreleased`."
+      ],
+      "improvements": [
+        "Sharpened the `AGENTS.md` changelog pointer to name `docs/repo-rules.md` \"Versioning and releases\" as the authority for where a stamp goes."
+      ],
+      "fixes": [],
+      "misc": []
+    }
+  },
+  {
+    "version": "1.5.32",
+    "date": "2026-11-08",
+    "title": "Fixed yt-transcript touching other videos when you added a new one",
+    "intro": null,
+    "app": {
+      "new": [],
+      "improvements": [],
+      "fixes": [
+        "A run now only rewrites the video(s) it was asked for, leaving every other entry's `.md` frontmatter and `index.json` entry in the storage dir untouched."
+      ],
+      "misc": []
+    }
+  },
+  {
+    "version": "1.5.31",
+    "date": "2026-11-07",
+    "title": "Consolidated update: lint/format/slop gates, skills layout, yt-transcript history, workflow migration, and OpenCode tooling",
+    "intro": null,
+    "app": {
+      "new": [
+        "Added lint, format and slop gates: `eslint.config.js` retargeted from its original project to this repo's layout (`skills/`, `test/`, `scripts/`, root files), with `npm run lint`, `format`, `format:check`, `slop`, `slop:check` and an aggregate `npm run check`; devDependencies `eslint`, `@eslint/js`, `eslint-config-prettier`, `globals` and `espree` added, `.prettierignore` created. `scripts/fix-slop.mjs` is wired into the pre-commit hook for code files, its Windows entrypoint guard now compares file URLs (the old string form silently did nothing under Git Bash), and its default scan covers `skills/` and `test/` instead of the original project's directories. `.lintstagedrc` no longer calls two scripts that do not exist here. `.github/workflows/test.yml` and `release.yml` now run the same three gates. `release.yml` refuses to publish when `## Unreleased` still has entries or when no entry carries the tagged version, and release-note extraction is version-bounded instead of trailing into older releases. Added repo tests asserting both release guards, that every `skills/` directory is declared in `plugin.json`, and that the README links every declared skill; `plugin.json` now ships `changelog` as well as `yt-transcript`. The pre-commit hook no longer bumps the version, so a release can stamp and tag the same number.",
+        "Added global OpenCode tool overrides for `edit` and `write` (`tools/edit.ts`, `tools/write.ts`) with robust matching, atomic writes, near-miss diagnostics, and an escape-proof `oldFile`/`newFile` channel; installer `scripts/install-opencode-tools.sh`; unambiguous global rule (rewrite under ~100 lines). Findings note for ticket #32 in scratch dir.",
+        "Added pre-commit hooks (husky + lint-staged + prettier) with an automatic patch version bump and plugin version sync in `.husky/pre-commit`; verified end-to-end on the setup commit. (ticket #31)",
+        "Built a custom tea-enabled runner image (`docker/runner-tea`, based on `gitea/runner-images:ubuntu-latest`) with `tea` baked in; added `docker/README.md` with build/push/switch instructions. Switched both workflows to the new image and dropped the per-run `apt-get` and tea download steps."
+      ],
+      "improvements": [
+        "Consolidated the skills layout: moved changelog and yt-transcript skills to `skills/<name>/` at the repo root, deleted the `skills/productivity` and `skills/tools` buckets, consolidated their READMEs into the top-level README.md, updated the `plugin.json` skill array, `scripts/link-skills.sh` targets, `docs/repo-rules.md` bucket table, `docs/install-block.md` Gemini `--path`, and test require paths to reflect the flattened structure.",
+        "Reworked `yt-transcript` history handling: caption files are now named `subs-<slug>-<video_id>.{vtt,md}` using a sanitized, 64-char-capped ASCII slug derived from the video title; each `.md` carries YAML frontmatter (slug/url/author/lang/description) followed by the transcript; a per-directory `index.json` catalogs all processed videos. A run is skipped entirely (no network, no rewrite) when the video is cached and its index entry is complete; `--force` reprocesses; `--dump` prints only the transcript. Legacy UID-only filenames are still recognized as cache.",
+        "Migrated documentation structure from `.agents/` to `docs/`: moved repo-rules, invocation, writing-docs, install-block, domain, issue-tracker, triage-labels, tasks, research, and ADRs under `docs/` with updated cross-references. Task files moved to `docs/jira/` (gitignored). AGENTS.md links updated to reflect new paths.",
+        "Phase 4: migrated runner daemon from deprecated `gitea/act_runner` to `gitea/runner` (Gitea Runner 1.0.0, renamed from `act_runner`; binary `gitea-runner`; download from `dl.gitea.com/gitea-runner/`). Added compose-yaml migration section to `docker/README.md` with admin-registration delete-first rule, `rm -f /docker/gitea/act_runner/.runner`, `docker compose stop/rm/pull/up`, and updated `GITEA_RUNNER_LABELS`. Replaced all `0.2.0` pins with `latest` (CLI and runner tags); `GT_VERSION=latest` in Dockerfile.",
+        "Migrated all workflows from the deprecated `tea` CLI to `gt` (v0.2.0): `release.yml` and `triage-label.yml` now use `gt auth login`, `gt release create`, and `gt issue edit`; the runner image downloads `gt` from `dl.gitea.com/gitea-cli` instead of `tea` from `gitea.com/gitea/tea/releases`, with `ARG TEA_VERSION` renamed to `ARG GT_VERSION` and the download URL updated accordingly. All `tea` references in docs, GLOSSARY, and workflow comments have been replaced with `gt`.",
+        "Researched parallel sub-agent dispatch: concurrent dispatch cancels one agent; sequential dispatch works. Findings note in scratch dir; recommendation to document \"dispatch one at a time\" in global AGENTS.md. (ticket #29)",
+        "stale references in ADR 0003.",
+        "renamed `issue-tracker-tea.md` to `issue-tracker.md`: one technology per repo (this one uses gt GLI for gittea).",
+        "Tightened `AGENTS.md` pointers to state each one's trigger condition (so an agent reaches a `.agents/` file only for the task at hand), and added a `repo-consistency` test asserting every relative link in `AGENTS.md` resolves to an existing file.",
+        "Guardrails for the release and triage workflows: `test/workflows.test.js` asserts no workflow names the runner-internal instance address (http://server:3000), uses a banned release action (`softprops/action-gh-release`), passes `tea` a flag it does not have, or contains invalid YAML; both workflows start with a preflight that curls the public instance so an unreachable host fails before checkout retries. Added `docker/README.md` reference in `.agents/repo-rules.md` and `.github/AGENTS.md`.",
+        "Trimmed the global CHANGELOG rule in `~/.config/opencode/AGENTS.md` to a single line since the `changelog` skill already carries the format; the full rule lives in `.agents/repo-rules.md`."
+      ],
+      "fixes": [
+        "Fixed `yt-transcript/ytt.js` failing silently when `NODE_OPTIONS` is set (e.g. OpenChamber's path-normalization patch): yt-dlp runs its challenge-solving Node process with `--permission`, so an inherited `--import` makes it abort. The child environment passed to yt-dlp now strips `NODE_OPTIONS`. Also fixed the installed copy.",
+        "Fixed the new link check to report the file and line number of each broken link (the first version split on a literal backslash-n and always reported line 1), and documented the trigger-first pointer convention in `AGENTS.md`.",
+        "Fixed `test.yml` to include the required preflight step and git address rewrite per the repo's workflow rules, and bumped the patch version to 1.5.4 per the per-commit versioning rule.",
+        "Fixed `release.yml` syntax: added `--login actions` to `tea releases create` (the `actions` login is the one created in the Login step), made the release-notes extraction use the tag's version instead of a hardcoded `1.5.0`, and corrected the job permission to `contents: write`.",
+        "Corrected `.agents/issue-tracker.md` to the real `gt`/Gitea syntax: reading issue comments now goes through `gt issue comment list` (an issue's `comments` field is a count, not an array), the sub-issue/`--parent` commands `gt` has no equivalent for are gone with the wayfinder part-of edge moved to the map body, the invented `issue_dependencies` API endpoint is replaced by the genuine `gt issue edit --add-blocked-by` (a ticket stays blocked while any listed blocker is still open, since the dependency edge persists after the blocker closes), and the external-PR triage selector now uses Gitea's fork signal (`head` vs `base` owner) instead of GitHub's `author_association`."
+      ],
+      "misc": []
+    }
+  },
+  {
+    "version": "1.5.0",
+    "date": "2026-11-01",
+    "title": "Initial public release structure: release workflows, ADR structure, docs cleanup, yt-transcript polish, and testing",
+    "intro": null,
+    "app": {
+      "new": [
+        "Verified release-and-publish mechanism; v1.5.0 release live on Gitea.",
+        "Cut the first clean release with meta-structure block and ADR 0005.",
+        "Added skill-flow guardrail to `AGENTS.md`.",
+        "Resurrected `docs/adr/` as the permanent home for committed, sequential ADRs.",
+        "Moved tasks to gitignored `docs/jira/` folder with flat task structure.",
+        "Formalized yt-transcript caption policy (captions only, never transcribe audio) and removed environment variable support per ADR-0001/0002.",
+        "Added comprehensive test suite (`test/`, `npm test`) covering config normalization, precedence, and caption policies."
+      ],
+      "improvements": [],
+      "fixes": [
+        "Fixed release workflow container address resolution and pinned checkout/release steps to public instance URL.",
+        "Fixed triage-label workflow to use `tea` CLI instead of `gh` CLI."
+      ],
+      "misc": []
+    }
+  }
+]

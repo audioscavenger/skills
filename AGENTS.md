@@ -1,54 +1,67 @@
-One skill per directory under `skills/`, each with a `SKILL.md` and an
-`agents/openai.yaml`. Run `scripts/link-skills.sh` after adding, renaming, or
-removing a skill: it links everything into `~/.claude/skills` and
-`~/.agents/skills`, so installed skills follow a `git pull`.
+# Skills For Wannabe Engineers
 
-Repo engineering rules are in [docs/repo-rules.md](docs/repo-rules.md).
-Read it before adding, promoting, or removing a skill.
+Agent skills for everyday engineering work.
 
-Pointers below are trigger-first: each states the condition under which to open
-the target, so an agent loads only what the task needs.
+## Purpose
+
+This repository ships reusable agent skills. Repo engineering rules live in
+[docs/repo-rules.md](docs/repo-rules.md); read it before adding, promoting, or
+removing a skill.
+
+## Instruction order
+
+1. Follow this root guide.
+2. Run `scripts/link-skills.sh` after adding, renaming, or removing a skill.
+3. Load the `communication-style` skill once, at session start, before your
+   first reply.
+
+## Always-on constraints
+
+- One skill per directory under `skills/`, each with a `SKILL.md` and an
+  `agents/openai.yaml`.
+- No em dashes in any prose. Machine-wide file, encoding, and line-ending rules
+  live in the global `~/.config/opencode/AGENTS.md`.
+- `changelog/` is read-only: a fix, feature, or merged PR lands without a
+  changelog line. Release notes are written only when the maintainer asks,
+  through the `update-changelog` skill.
+
+## Pointers (trigger-first)
 
 - Adding or promoting a skill is two edits: `plugin.json`'s `skills` array, and
   one linked line in `README.md`. See repo-rules for the rest.
-- When choosing a skill's invocation mode or editing `openai.yaml`:
-  [docs/invocation.md](docs/invocation.md).
-- When writing a shipped skill's long-form docs (template and section order):
-  [docs/writing-docs.md](docs/writing-docs.md).
-- When editing install commands for other agents:
-  [docs/install-block.md](docs/install-block.md).
+- Invocation mode or `openai.yaml`: [docs/invocation.md](docs/invocation.md).
+- Shipped skill long-form docs: [docs/writing-docs.md](docs/writing-docs.md).
+- Install commands for other agents: [docs/install-block.md](docs/install-block.md).
+- Installing the changelog package into another repository:
+  [docs/install-changelog-package.md](docs/install-changelog-package.md).
+- Domain vocabulary: [GLOSSARY.md](GLOSSARY.md) and [docs/adr/](docs/adr/).
+- Issue tracker and triage labels:
+  [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) and
+  [docs/agents/triage-labels.md](docs/agents/triage-labels.md).
 
-Skill flow guardrail: after a grilling session that reaches shared
-understanding, always offer to run `to-spec` next: turn the thread into a
-spec and publish it to the issue tracker, and for work spanning more than
-one session, continue with `to-tickets`. Never jump from interview
-straight into implementation.
+## Skill flow
+
+After a grilling session that reaches shared understanding, always offer to run
+`to-spec` next, then `to-tickets` for work spanning more than one session.
+Never jump from interview straight into implementation.
+
+## Validation
 
 `package.json` holds the version; run `npm run sync-version` after changing it.
-`npm run check` runs lint, format check and tests; it is the gate CI and the
-pre-commit hook enforce.
+`npm run check` runs lint, format check, slop check, and tests; CI and the
+pre-commit hook enforce it. The pre-commit hook also runs `npm run
+changelog:check`.
 
-No em dashes in any prose in this repo. Machine-wide file, encoding, and
-line-ending rules live in the global `~/.config/opencode/AGENTS.md`.
+## Ticket update rule
 
-Add a `CHANGELOG.md` entry for any change here, agent-made ones included.
-Format: the `changelog` skill. Where the stamp goes is this repo's own rule,
-not the skill's: an entry sits under `## Released` stamped with the bumped
-version, never left in `## Unreleased` ([docs/repo-rules.md](docs/repo-rules.md),
-"Versioning and releases").
+After implementing a ticket (all checkboxes checked, code committed, tests
+passing), post the close reason first via `gt issue comment <number>`:
+`Reason: completed` when done, or `Reason: not planned` for rejections. Then
+close with `gt issue close <number>`. A reviewer must check the ticket was
+closed with the right reason; otherwise treat it as incomplete.
 
-Domain vocabulary is [GLOSSARY.md](GLOSSARY.md) with decisions in
-[docs/adr/](docs/adr/); when discussing terminology or recording an ADR, see
-[docs/agents/domain.md](docs/agents/domain.md).
-When publishing to or fetching from the issue tracker, or working triage
-labels: [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
-[docs/agents/triage-labels.md](docs/agents/triage-labels.md).
-When closing an implemented ticket, include the close reason (`Reason: completed` / `not planned` / `wontfix`).
-When working with tasks or decision records: `docs/jira/` holds local,
-gitignored open work; ADRs (`docs/adr/`) are committed, strictly sequential
-(`0001-...`), and never reference task numbers. See [docs/tasks.md](docs/tasks.md) for the
-mechanism and [docs/repo-rules.md](docs/repo-rules.md) for the rule.
+## Tasks and ADRs
 
-### Ticket update rule
-
-After implementing any ticket (checking all checkbox items, committing code, passing tests), the agent MUST post the close reason first via `gt issue comment <number>`: `Reason: completed` when the work is done, or `Reason: not planned` for rejections. Then close the ticket with `gt issue close <number>`. The agent must also update `CHANGELOG.md`. A sub-agent reviewing the work must check the ticket was closed with the right reason; if not, treat the ticket as incomplete even if the code is present.
+`docs/jira/` holds local, gitignored open work; ADRs in `docs/adr/` are
+committed, strictly sequential (`0001-...`), and never reference task numbers.
+See [docs/tasks.md](docs/tasks.md).

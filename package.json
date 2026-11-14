@@ -1,6 +1,6 @@
 {
   "name": "audioscavenger-skills",
-  "version": "1.5.34",
+  "version": "1.6.0",
   "description": "Eric Derewonko's agent skills for wannabe engineering. Plug-and-play, not vibe coding.",
   "author": {
     "name": "Eric Derewonko",
@@ -10,6 +10,10 @@
   "repository": "https://gitea.derewonko.com/audioscavenger/skills",
   "license": "MIT",
   "scripts": {
+    "changelog:build": "node scripts/changelog/build.mjs",
+    "changelog:check": "node scripts/changelog/build.mjs --check",
+    "dev": "node scripts/dev.mjs",
+    "release": "node scripts/dev.mjs create-release",
     "test": "node --test",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
