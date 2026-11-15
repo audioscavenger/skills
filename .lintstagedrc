@@ -1,9 +1,10 @@
 {
   "*.{js,mjs,cjs,jsx,tsx,ts}": [
     "node scripts/fix-slop.mjs",
-    "eslint --fix",
+    "node scripts/fix-comments.mjs",
+    "oxlint --fix",
     "prettier --write"
   ],
-  "*.md": ["prettier --write"],
+  "*.md": ["node scripts/fix-slop.mjs", "prettier --write"],
   "*.{json,yml,yaml}": ["prettier --write"]
 }

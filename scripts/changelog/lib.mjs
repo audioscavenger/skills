@@ -26,12 +26,16 @@ const fail = (file, line, message) => {
 const parseFrontMatter = (lines, file) => {
   if (lines[0] !== "---") return { meta: {}, bodyStart: 0 };
   const end = lines.indexOf("---", 1);
+
   if (end < 0) fail(file, 1, "front matter is not closed");
   const meta = {};
+
   for (let index = 1; index < end; index += 1) {
     const raw = lines[index];
+
     if (!raw.trim()) continue;
     const separator = raw.indexOf(":");
+
     if (separator < 0)
       fail(
         file,
@@ -40,6 +44,7 @@ const parseFrontMatter = (lines, file) => {
       );
     meta[raw.slice(0, separator).trim()] = raw.slice(separator + 1).trim();
   }
+
   return { meta, bodyStart: end + 1 };
 };
 
@@ -59,6 +64,7 @@ const parseFrontMatter = (lines, file) => {
 export const parseRelease = (text, file) => {
   const lines = text.replace(/\r\n/g, "\n").split("\n");
   const { meta, bodyStart } = parseFrontMatter(lines, file);
+
   const release = {
     version: meta.version ?? null,
     date: meta.date ?? null,
@@ -67,18 +73,23 @@ export const parseRelease = (text, file) => {
     app: null,
     file,
   };
+
   if (release.version !== null && !VERSION_PATTERN.test(release.version))
     fail(file, 1, `version ${JSON.stringify(release.version)} is not x.y.z`);
+
   if (release.date !== null && !DATE_PATTERN.test(release.date))
     fail(file, 1, `date ${JSON.stringify(release.date)} is not YYYY-MM-DD`);
 
   let surface = null; // 'app' | null
   let group = null;
+
   for (let index = bodyStart; index < lines.length; index += 1) {
     const line = lines[index];
     const number = index + 1;
+
     if (line.startsWith("## ")) {
       const name = line.slice(3).trim();
+
       if (name === "App") {
         if (release.app) fail(file, number, "section App appears twice");
         release.app = {};
@@ -88,35 +99,45 @@ export const parseRelease = (text, file) => {
         surface = null;
         group = null;
       }
+
       continue;
     }
+
     if (line.startsWith("### ")) {
       const name = line.slice(4).trim();
+
       if (surface !== "app") continue;
+
       if (!GROUPS.includes(name))
         fail(
           file,
           number,
           `unknown group ${JSON.stringify(name)}; expected one of ${GROUPS.join(", ")}`
         );
+
       if (release.app[name])
         fail(file, number, `group ${name} appears twice in App`);
       release.app[name] = [];
       group = name;
       continue;
     }
+
     if (line.startsWith("- ") || line.startsWith("* ")) {
       if (surface !== "app" || !group) continue;
       const bullet = line.slice(2).trim();
+
       if (!bullet) fail(file, number, "empty bullet");
       release.app[group].push(bullet);
       continue;
     }
+
     if (!line.trim()) continue;
+
     if (surface === null) {
       release.intro.push(line.trimEnd());
       continue;
     }
+
     if (surface === "app" && group === null) {
       // text between ## App and first ### group is unexpected
       fail(
@@ -127,16 +148,20 @@ export const parseRelease = (text, file) => {
     }
     // inside an unknown or groupless region: ignore
   }
+
   if (!release.app) fail(file, 1, 'a release file needs a "## App" section');
+
   return release;
 };
 
 const compareVersionsDesc = (a, b) => {
   const pa = a.split(".").map(Number);
   const pb = b.split(".").map(Number);
+
   for (let index = 0; index < 3; index += 1) {
     if (pa[index] !== pb[index]) return pb[index] - pa[index];
   }
+
   return 0;
 };
 
@@ -144,32 +169,39 @@ const compareVersionsDesc = (a, b) => {
 export const loadReleases = (directory) => {
   const releases = [];
   let unreleased = null;
+
   for (const name of fs.readdirSync(directory)) {
     if (!name.endsWith(".md") || name === "README.md") continue;
     const file = path.join(directory, name);
+
     const release = parseRelease(
       fs.readFileSync(file, "utf8"),
       path.relative(process.cwd(), file)
     );
+
     if (name === "unreleased.md") {
       if (release.version || release.date)
         fail(release.file, 1, "unreleased.md carries no version or date");
       unreleased = release;
       continue;
     }
+
     const stem = name.slice(0, -3);
+
     if (!release.version || !release.date)
       fail(
         release.file,
         1,
         "a release file needs version and date in its front matter"
       );
+
     if (!release.title)
       fail(
         release.file,
         1,
         "a release file needs a title in its front matter (two to six words naming its headline change)"
       );
+
     if (release.version !== stem)
       fail(
         release.file,
@@ -178,25 +210,31 @@ export const loadReleases = (directory) => {
       );
     releases.push(release);
   }
+
   releases.sort((a, b) => compareVersionsDesc(a.version, b.version));
   const seen = new Set();
+
   for (const release of releases) {
     if (seen.has(release.version))
       fail(release.file, 1, `version ${release.version} appears twice`);
     seen.add(release.version);
   }
+
   return { unreleased, releases };
 };
 
 const renderGroups = (groups) => {
   const blocks = [];
+
   for (const name of GROUPS) {
     const bullets = groups?.[name];
+
     if (!bullets || bullets.length === 0) continue;
     blocks.push(
       `### ${name}\n\n${bullets.map((bullet) => `- ${bullet}`).join("\n")}\n`
     );
   }
+
   return blocks.join("\n");
 };
 
@@ -207,9 +245,12 @@ const renderHeader = (release) =>
 
 const renderSection = (release, groups, intro) => {
   const parts = [renderHeader(release), ""];
+
   if (intro.length > 0) parts.push(intro.join("\n"), "");
   const body = renderGroups(groups);
+
   if (body) parts.push(body);
+
   return parts.join("\n").replace(/\n+$/, "\n");
 };
 
@@ -220,17 +261,21 @@ export const renderAppChangelog = ({ releases }) =>
 /** GitHub Release body for one release: intro and groups, no version header. */
 export const renderReleaseNotes = (release) => {
   const parts = [];
+
   if (release.intro.length > 0) parts.push(release.intro.join("\n"), "");
   parts.push(renderGroups(release.app));
+
   return `${parts.join("\n").trim()}\n`;
 };
 
 const groupsToJson = (groups) => {
   if (!groups) return null;
   const out = {};
+
   for (const name of GROUPS) {
     out[name.toLowerCase()] = groups[name] ?? [];
   }
+
   return out;
 };
 
@@ -255,6 +300,7 @@ export const renderOutputs = (loaded) => {
   const outputs = {};
   outputs["CHANGELOG.md"] = renderAppChangelog(loaded);
   outputs["changelog/index.json"] = renderIndex(loaded);
+
   return outputs;
 };
 
@@ -272,19 +318,23 @@ title:
 export const promoteUnreleased = (directory, version, date) => {
   if (!VERSION_PATTERN.test(version))
     throw new Error(`version ${JSON.stringify(version)} is not x.y.z`);
+
   if (!DATE_PATTERN.test(date))
     throw new Error(`date ${JSON.stringify(date)} is not YYYY-MM-DD`);
   const source = path.join(directory, "unreleased.md");
   const target = path.join(directory, `${version}.md`);
+
   if (fs.existsSync(target))
     throw new Error(`${path.relative(process.cwd(), target)} already exists`);
   const text = fs.readFileSync(source, "utf8");
   const release = parseRelease(text, path.relative(process.cwd(), source));
   const bullets = [...Object.values(release.app ?? {})].flat();
+
   if (bullets.length === 0)
     throw new Error(
       "changelog/unreleased.md has no bullets; write the release notes before releasing"
     );
+
   if (!release.title)
     throw new Error(
       "changelog/unreleased.md has no title; add a `title:` line to its front matter before releasing"
@@ -295,5 +345,6 @@ export const promoteUnreleased = (directory, version, date) => {
     `---\nversion: ${version}\ndate: ${date}\ntitle: ${release.title}\n---\n\n${body.replace(/^\n+/, "")}`
   );
   fs.writeFileSync(source, UNRELEASED_TEMPLATE);
+
   return target;
 };

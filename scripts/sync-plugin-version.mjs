@@ -22,6 +22,7 @@ const pluginPath = join(repo, ".claude-plugin", "plugin.json");
 const { version } = JSON.parse(
   readFileSync(join(repo, "package.json"), "utf8")
 );
+
 const source = readFileSync(pluginPath, "utf8");
 const plugin = JSON.parse(source);
 
@@ -46,4 +47,5 @@ if (JSON.parse(updated).version !== version) {
 }
 
 writeFileSync(pluginPath, updated);
+
 console.log(`plugin.json version ${plugin.version} -> ${version}`);

@@ -24,7 +24,8 @@ README.cmd
 # ---> AI slop
 #AGENTS.md
 #CLAUDE.md
-#.agents
+.agents
+.skills-lock.json
 #.claude
 docs/jira/
 

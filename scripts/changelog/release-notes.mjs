@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { loadReleases, renderReleaseNotes } from "./lib.mjs";
 
 const [version, outFile] = process.argv.slice(2);
+
 if (!version || !outFile) {
   console.error("usage: release-notes.mjs <version> <out-file>");
   process.exit(2);
@@ -21,9 +22,11 @@ const repoRoot = path.resolve(
   "..",
   ".."
 );
+
 try {
   const { releases } = loadReleases(path.join(repoRoot, "changelog"));
   const release = releases.find((entry) => entry.version === version);
+
   if (!release)
     throw new Error(
       `changelog/${version}.md not found; run "npm run release" before tagging`

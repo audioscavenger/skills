@@ -16,13 +16,17 @@ const repoRoot = path.resolve(
   "..",
   ".."
 );
+
 const changelogDirectory = path.join(repoRoot, "changelog");
 
 const args = process.argv.slice(2);
+
 const readFlag = (name) => {
   const index = args.indexOf(name);
+
   return index >= 0 ? (args[index + 1] ?? null) : null;
 };
+
 const check = args.includes("--check");
 const releaseVersion = readFlag("--release");
 
@@ -37,26 +41,33 @@ try {
 
   const outputs = renderOutputs(loadReleases(changelogDirectory));
   const stale = [];
+
   for (const [relativePath, content] of Object.entries(outputs)) {
     const target = path.join(repoRoot, relativePath);
+
     const current = fs.existsSync(target)
       ? fs.readFileSync(target, "utf8")
       : null;
+
     if (current === content) continue;
+
     if (check) {
       stale.push(relativePath);
       continue;
     }
+
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, content);
     console.log(`Wrote ${relativePath}`);
   }
+
   if (check && stale.length > 0) {
     console.error(
       `Generated changelog files are out of date: ${stale.join(", ")}. Run "npm run changelog:build" and commit the result.`
     );
     process.exit(1);
   }
+
   if (check) console.log("Changelog outputs are up to date.");
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));

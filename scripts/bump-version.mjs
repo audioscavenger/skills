@@ -13,8 +13,10 @@ export const RELEASE_PACKAGE_FILES = ["package.json"];
 const isDirectRun =
   process.argv[1] &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
 if (isDirectRun) {
   const newVersion = process.argv[2];
+
   if (!newVersion || !/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(newVersion)) {
     console.error("Usage: node scripts/bump-version.mjs <version>");
     console.error("Example: node scripts/bump-version.mjs 1.5.35");

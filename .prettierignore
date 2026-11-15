@@ -5,3 +5,9 @@ package-lock.json
 # The user hand-maintains the changelog in its own established layout.
 # Reformatting it fights the changelog skill, which says to match the file.
 CHANGELOG.md
+
+# Vendored anti-slop Oxlint plugin (tabs, different formatter)
+tools/oxlint/
+
+# Claude agents skills install
+.agents/

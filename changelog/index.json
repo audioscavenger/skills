@@ -1,5 +1,33 @@
 [
   {
+    "version": "1.6.1",
+    "date": "2026-11-15",
+    "title": "Oxlint migration and anti-slop tooling",
+    "intro": null,
+    "app": {
+      "new": [
+        "Vendored anti-slop Oxlint plugin under `tools/oxlint/anti-slop/` with 19 rules, shared helpers and a vendored stylistic padding-line rule.",
+        "Local `dash/no-unicode-dash` Oxlint plugin in `tools/oxlint/dash/` for the house no-em-dash rule.",
+        "`scripts/fix-comments.mjs` merges three or more consecutive standalone `//` comments into block comments, using a real parser."
+      ],
+      "improvements": [
+        "Linting migrated from ESLint to Oxlint: `eslint.config.js` removed, `.oxlintrc.json` generated via `@oxlint/migrate`, `lint`/`lint:fix` scripts point at `oxlint`.",
+        "`@oxlint/plugins` pinned to match the installed Oxlint version so the vendored anti-slop plugin loads.",
+        "`.lintstagedrc` merged with the OllaSieve layout: `fix-slop.mjs`, `fix-comments.mjs`, `oxlint --fix` and `prettier --write` run on staged code files.",
+        "`espree` promoted to a direct devDependency so `scripts/fix-slop.mjs` and `scripts/fix-comments.mjs` resolve their parser.",
+        "`.prettierignore` and `.gitignore` updated to exclude the vendored tooling and installed skill assets."
+      ],
+      "fixes": [
+        "Removed the obsolete `tools/edit.ts` OpenCode override (deprecated, never worked).",
+        "`scripts/fix-comments.js` converted to ESM `scripts/fix-comments.mjs` so it runs under the repo's module system."
+      ],
+      "misc": [
+        "`tools/oxlint/` consolidates the vendored anti-slop plugin and the local dash plugin under one directory.",
+        "Several anti-slop rules downgraded to `warn` in `.oxlintrc.json` so they still report without failing the gate."
+      ]
+    }
+  },
+  {
     "version": "1.6.0",
     "date": "2026-11-14",
     "title": "Streamlined changelog management",

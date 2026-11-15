@@ -23,6 +23,7 @@ const { spawnSync } = require("node:child_process");
 
 const YTT = path.join(__dirname, "..", "skills", "yt-transcript", "ytt.js");
 const CONFIG_REL = path.join(".config", "yt-transcript", "config.json");
+
 // A plain watch URL: no "playlist" in it, so the playlist expansion stays out
 // of the way and the only spawn is the one we expect to fail.
 const URL = "https://www.youtube.com/watch?v=jNQXAC9IVRw";
@@ -30,12 +31,15 @@ const URL = "https://www.youtube.com/watch?v=jNQXAC9IVRw";
 function sandboxHome(t) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "ytt-home-"));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+
   return home;
 }
 
-// Redirects everything the script resolves relative to a home: the config dir,
-// the browser profile probes (which read APPDATA/LOCALAPPDATA on Windows and
-// os.homedir() elsewhere), and os.tmpdir() for the batch file.
+/*
+  Redirects everything the script resolves relative to a home: the config dir,
+  the browser profile probes (which read APPDATA/LOCALAPPDATA on Windows and
+  os.homedir() elsewhere), and os.tmpdir() for the batch file.
+*/
 function run(home, args, extraEnv = {}) {
   return spawnSync(process.execPath, [YTT, ...args], {
     encoding: "utf8",
@@ -55,8 +59,10 @@ function run(home, args, extraEnv = {}) {
 }
 
 const configPath = (home) => path.join(home, CONFIG_REL);
+
 const readConfig = (home) =>
   JSON.parse(fs.readFileSync(configPath(home), "utf8"));
+
 const writeConfig = (home, cfg) => {
   fs.mkdirSync(path.dirname(configPath(home)), { recursive: true });
   fs.writeFileSync(

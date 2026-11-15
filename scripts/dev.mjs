@@ -21,6 +21,7 @@ const repoRoot = path.resolve(
 
 function run(command, args) {
   const result = spawnSync(command, args, { cwd: repoRoot, stdio: "inherit" });
+
   if (result.status !== 0) {
     console.error(`Command failed: ${command} ${args.join(" ")}`);
     process.exit(result.status || 1);
@@ -31,14 +32,17 @@ function parseArgs(argv) {
   const options = {
     action: argv[0] && !argv[0].startsWith("-") ? argv[0] : null,
   };
+
   for (let index = options.action ? 1 : 0; index < argv.length; index += 1) {
     const arg = argv[index];
+
     if (arg === "--version") {
       options.version = argv[++index];
     } else if (arg === "-h" || arg === "--help") {
       options.help = true;
     }
   }
+
   return options;
 }
 
@@ -54,6 +58,7 @@ async function promptVersion() {
     input: process.stdin,
     output: process.stdout,
   });
+
   return new Promise((resolve) => {
     rl.question("Enter release version: ", (answer) => {
       rl.close();
@@ -66,6 +71,7 @@ async function createRelease(version) {
   if (!version) {
     version = await promptVersion();
   }
+
   if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version)) {
     console.error(
       "Invalid version format. Use semver, e.g. 1.5.35 or 1.5.35-beta.1"
@@ -95,15 +101,20 @@ async function createRelease(version) {
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
+
   if (options.help) {
     printHelp();
+
     return;
   }
+
   const action = options.action || "create-release";
+
   if (action !== "create-release") {
     console.error(`Unknown action: ${action}`);
     process.exit(1);
   }
+
   await createRelease(options.version);
 }
 

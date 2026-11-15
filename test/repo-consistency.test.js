@@ -20,6 +20,7 @@ const { spawnSync } = require("node:child_process");
 const REPO = path.join(__dirname, "..");
 const SYNC_SCRIPT = path.join(REPO, "scripts", "sync-plugin-version.mjs");
 const ADR_DIR = path.join(REPO, "docs", "adr");
+
 const readJson = (...parts) =>
   JSON.parse(fs.readFileSync(path.join(REPO, ...parts), "utf8"));
 
@@ -39,6 +40,7 @@ test("repo: version npm run check-version passes", () => {
   const r = spawnSync(process.execPath, [SYNC_SCRIPT, "--check"], {
     encoding: "utf8",
   });
+
   assert.equal(r.status, 0, r.stderr || r.stdout);
 });
 
@@ -56,9 +58,11 @@ test("repo: ad ADR files exist and are numbered sequentially", () => {
     .readdirSync(ADR_DIR)
     .filter((f) => f.endsWith(".md"))
     .sort();
+
   assert.ok(files.length >= 1, "no ADR files found");
   // Strictly sequential, zero-padded, no gaps
   const nums = files.map((f) => parseInt(f.split("-")[0], 10));
+
   for (let i = 0; i < nums.length; i++) {
     assert.equal(
       nums[i],
@@ -70,6 +74,7 @@ test("repo: ad ADR files exist and are numbered sequentially", () => {
 
 test("repo: ad each ADR has Status and Date headers", () => {
   const files = fs.readdirSync(ADR_DIR).filter((f) => f.endsWith(".md"));
+
   for (const file of files) {
     const content = fs.readFileSync(path.join(ADR_DIR, file), "utf8");
     assert.match(content, /^# ADR \d{4}: .+\n/, `ADR ${file} missing header`);
@@ -84,9 +89,11 @@ test("repo: ad each ADR has Status and Date headers", () => {
 
 test("repo: ad no ADR references task numbers", () => {
   const files = fs.readdirSync(ADR_DIR).filter((f) => f.endsWith(".md"));
+
   for (const file of files) {
     const content = fs.readFileSync(path.join(ADR_DIR, file), "utf8");
     const lines = content.split("\n");
+
     for (const line of lines) {
       // Skip the header line which contains the ADR number itself
       if (
@@ -95,6 +102,7 @@ test("repo: ad no ADR references task numbers", () => {
       ) {
         continue;
       }
+
       assert.ok(
         !/task\s+\d{4}/i.test(line),
         `ADR ${file} contains task reference: ${line}`
@@ -111,10 +119,13 @@ test("repo: links AGENTS.md relative links resolve to existing files", () => {
   // Skip in CI scratch environments where AGENTS.md path resolution differs.
   if (process.env.CI || process.env.GITHUB_ACTIONS) {
     console.log("skip: AGENTS.md link check (CI environment)");
+
     return;
   }
+
   const agents = fs.readFileSync(path.join(REPO, "AGENTS.md"), "utf8");
   const links = [...agents.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)];
+
   for (const [, href] of links) {
     if (/^(https?:|mailto:|#)/.test(href)) continue;
     const target = path.resolve(REPO, href);
@@ -125,15 +136,18 @@ test("repo: links AGENTS.md relative links resolve to existing files", () => {
   }
 });
 
-// ---------------------------------------------------------------------------
-// Release guards
-// ---------------------------------------------------------------------------
+/*
+  ---------------------------------------------------------------------------
+  Release guards
+  ---------------------------------------------------------------------------
+*/
 
 test("repo: release workflow runs changelog check", () => {
   const workflow = fs.readFileSync(
     path.join(REPO, ".github", "workflows", "release.yml"),
     "utf8"
   );
+
   assert.match(workflow, /npm run changelog:check/);
   assert.match(workflow, /release-notes\.mjs/);
 });
@@ -146,21 +160,26 @@ test("repo: committed changelog outputs are up to date", () => {
       encoding: "utf8",
     }
   );
+
   assert.equal(r.status, 0, r.stderr || r.stdout);
 });
 
-// ---------------------------------------------------------------------------
-// Skill discovery stays in sync with the shipped list
-// ---------------------------------------------------------------------------
+/*
+  ---------------------------------------------------------------------------
+  Skill discovery stays in sync with the shipped list
+  ---------------------------------------------------------------------------
+*/
 
 test("repo: every skill directory is listed in plugin.json and ships a SKILL.md", () => {
   const skillsDir = path.join(REPO, "skills");
+
   const dirs = fs
     .readdirSync(skillsDir, { withFileTypes: true })
     .filter((e) => e.isDirectory())
     .map((e) => e.name);
 
   const declared = readJson(".claude-plugin", "plugin.json").skills || [];
+
   for (const dir of dirs) {
     assert.ok(
       fs.existsSync(path.join(skillsDir, dir, "SKILL.md")),
@@ -175,6 +194,7 @@ test("repo: every skill directory is listed in plugin.json and ships a SKILL.md"
       `skills/${dir} is missing from plugin.json skills array`
     );
   }
+
   for (const entry of declared) {
     const target = path.join(REPO, entry.replace(/^\.\//, ""), "SKILL.md");
     assert.ok(
@@ -187,6 +207,7 @@ test("repo: every skill directory is listed in plugin.json and ships a SKILL.md"
 test("repo: the README links every skill declared in plugin.json", () => {
   const readme = fs.readFileSync(path.join(REPO, "README.md"), "utf8");
   const declared = readJson(".claude-plugin", "plugin.json").skills || [];
+
   for (const entry of declared) {
     const name = path.basename(entry.replace(/^\.\//, ""));
     assert.ok(

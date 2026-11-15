@@ -14,6 +14,7 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 
 const ytt = require("../skills/yt-transcript/ytt.js");
+
 const {
   normalizeConfig,
   resolveSettings,
@@ -30,11 +31,15 @@ const stubDetect = (name) => `DETECTED:${name}`;
 // detection did NOT run when an answer was already configured.
 function spyDetect() {
   const asked = [];
+
   const detect = (name) => {
     asked.push(name);
+
     return `DETECTED:${name}`;
   };
+
   detect.asked = asked;
+
   return detect;
 }
 
@@ -51,9 +56,11 @@ const cli = (over = {}) => ({
   ...over,
 });
 
-// ---------------------------------------------------------------------------
-// normalizeConfig: defaults are created, not left blank
-// ---------------------------------------------------------------------------
+/*
+  ---------------------------------------------------------------------------
+  normalizeConfig: defaults are created, not left blank
+  ---------------------------------------------------------------------------
+*/
 
 test("skill:yt-transcript: config: an absent config is created with every default spelled out", () => {
   const cfg = normalizeConfig(undefined, stubDetect);
@@ -80,6 +87,7 @@ test("skill:yt-transcript: config: defaults are materialized rather than stored 
     },
     stubDetect
   );
+
   assert.ok(endsWithHistory(cfg.storageDir));
 });
 
@@ -88,6 +96,7 @@ test("skill:yt-transcript: config: a user-edited value is never overwritten by a
     { storageDir: "D:/mine", defaultLang: "de" },
     stubDetect
   );
+
   assert.equal(cfg.storageDir, "D:/mine");
   assert.equal(cfg.defaultLang, "de");
 });
@@ -100,6 +109,7 @@ test("skill:yt-transcript: config: the default browser always has an entry, with
     },
     stubDetect
   );
+
   assert.deepEqual(cfg.browsers, [
     { name: "firefox", profile: "F:/y" },
     { name: "edge", profile: "DETECTED:edge" },
@@ -119,13 +129,14 @@ test("skill:yt-transcript: config: keys the tool does not own survive the write-
     { myOwnSetting: "keep me", timeoutSeconds: 30 },
     stubDetect
   );
+
   assert.equal(cfg.myOwnSetting, "keep me");
   assert.equal(cfg.timeoutSeconds, 30);
 });
 
 test("skill:yt-transcript: config: normalizing an already-normalized config changes nothing", () => {
   // The property that keeps the write-back from oscillating between runs.
-  const shapes = [
+  const samples = [
     {},
     { defaultBrowser: "chrome", defaultLang: "fr" },
     { storageDir: "D:/mine" },
@@ -133,19 +144,22 @@ test("skill:yt-transcript: config: normalizing an already-normalized config chan
     { browsers: [{ name: "firefox", profile: "F:/y" }] },
     { browsers: [{ name: "edge", profile: "E:/x" }] },
   ];
-  for (const shape of shapes) {
-    const once = normalizeConfig(shape, stubDetect);
+
+  for (const sample of samples) {
+    const once = normalizeConfig(sample, stubDetect);
     assert.deepEqual(
       normalizeConfig(once, stubDetect),
       once,
-      `not idempotent for ${JSON.stringify(shape)}`
+      `not idempotent for ${JSON.stringify(sample)}`
     );
   }
 });
 
-// ---------------------------------------------------------------------------
-// normalizeConfig: hostile input
-// ---------------------------------------------------------------------------
+/*
+  ---------------------------------------------------------------------------
+  normalizeConfig: hostile input
+  ---------------------------------------------------------------------------
+*/
 
 test("skill:yt-transcript: config: a malformed config object does not throw", () => {
   for (const bad of [null, undefined, "a string", 42, [1, 2, 3]]) {
@@ -164,15 +178,18 @@ test("skill:yt-transcript: config: nameless entries in the browsers array are dr
     },
     stubDetect
   );
+
   assert.deepEqual(cfg.browsers, [
     { name: "edge", profile: "E:/x" },
     { name: "firefox", profile: "DETECTED:firefox" },
   ]);
 });
 
-// ---------------------------------------------------------------------------
-// resolveSettings: command line > config file > default
-// ---------------------------------------------------------------------------
+/*
+  ---------------------------------------------------------------------------
+  resolveSettings: command line > config file > default
+  ---------------------------------------------------------------------------
+*/
 
 const cfg = () => ({
   defaultBrowser: "firefox",
@@ -245,9 +262,11 @@ test("skill:yt-transcript: config: node runtime is passed through as a yt-dlp ar
   );
 });
 
-// ---------------------------------------------------------------------------
-// buildYtdlpArgs: the caption policy
-// ---------------------------------------------------------------------------
+/*
+  ---------------------------------------------------------------------------
+  buildYtdlpArgs: the caption policy
+  ---------------------------------------------------------------------------
+*/
 
 const argsFor = (over = {}) =>
   buildYtdlpArgs({
@@ -265,6 +284,7 @@ test("skill:yt-transcript: config: captions are requested, media never", () => {
   // downloader": --skip-download must stay, and no audio flag may appear.
   const args = argsFor();
   assert.ok(args.includes("--skip-download"));
+
   for (const audioFlag of ["-x", "--extract-audio", "--write-info-json"]) {
     assert.ok(
       !args.includes(audioFlag),
@@ -314,15 +334,19 @@ test("skill:yt-transcript: config: quiet by default, chatty under --verbose", ()
   assert.ok(!argsFor({ verbose: true }).includes("--quiet"));
 });
 
-// ---------------------------------------------------------------------------
-// selectVttFiles: a run only touches the requested videos
-// ---------------------------------------------------------------------------
+/*
+  ---------------------------------------------------------------------------
+  selectVttFiles: a run only touches the requested videos
+  ---------------------------------------------------------------------------
+*/
 
 test("skill:yt-transcript: config: a run selects only the vtt of the requested video", () => {
-  // Regression: the conversion loop used to iterate over EVERY subtitle file in
-  // the storage dir, so adding one new video re-wrote every other entry's .md
-  // and index.json, and for any whose metadata had once failed to fetch, left
-  // them blank. The selection must be scoped to the ids this run was asked for.
+  /*
+    Regression: the conversion loop used to iterate over EVERY subtitle file in
+    the storage dir, so adding one new video re-wrote every other entry's .md
+    and index.json, and for any whose metadata had once failed to fetch, left
+    them blank. The selection must be scoped to the ids this run was asked for.
+  */
   const files = [
     "subs-mattpocock-skills-M6mYodf0dJM.vtt",
     "subs-wayfinder-F3lL98Pj90o.vtt",
@@ -330,6 +354,7 @@ test("skill:yt-transcript: config: a run selects only the vtt of the requested v
     "subs-mattpocock-skills-M6mYodf0dJM.md",
     "index.json",
   ];
+
   assert.deepEqual(selectVttFiles(files, ["M6mYodf0dJM"]), [
     "subs-mattpocock-skills-M6mYodf0dJM.vtt",
   ]);
@@ -341,6 +366,7 @@ test("skill:yt-transcript: config: selecting for several requested ids keeps exa
     "subs-wayfinder-F3lL98Pj90o.vtt",
     "subs-other-AAAAAAAAAAA.vtt",
   ];
+
   assert.deepEqual(selectVttFiles(files, ["F3lL98Pj90o", "M6mYodf0dJM"]), [
     "subs-mattpocock-skills-M6mYodf0dJM.vtt",
     "subs-wayfinder-F3lL98Pj90o.vtt",

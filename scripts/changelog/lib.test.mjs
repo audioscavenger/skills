@@ -76,6 +76,7 @@ test("ignores unknown sections", () => {
     "---\nversion: 1.0.0\ndate: 2026-02-01\ntitle: T\n---\n\n## App\n\n### New\n- x.\n\n## VS Code\n\n### New\n- y.\n",
     "f.md"
   );
+
   assert.deepEqual(parsed.app, { New: ["x."] });
 });
 
