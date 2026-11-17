@@ -28,10 +28,10 @@ Run through every step below in order. A later step assumes every earlier step s
 ### 1. Create the skill directory in the target
 
 Use `.agents/skills/` by default. If the target already keeps skills elsewhere
-(`.claude/skills/`, `.opencode/skills/`, `~/.agents/skills/`, `~/.claude/skills/`),
-use that location instead.
+(`.claude/skills/`, `.codex/skills/`, `.opencode/skills/`, `~/.agents/skills/`,
+`~/.claude/skills/`), use that location instead.
 
-Copy `skills/setup-update-changelog/` and `skills/communication-style/` into the target's skill directory (for example `.agents/skills/`). Register them in the target's plugin or skill manifest and add links in its README.
+Copy `skills/update-changelog/` and `skills/communication-style/` into the target's skill directory (for example `.agents/skills/`). Register them in the target's plugin or skill manifest and add links in its README.
 
 ### 2. Copy the scripts
 
@@ -45,7 +45,7 @@ Copy these files into the target's `scripts/` directory:
 - `assets/scripts/dev.mjs`
 - `assets/scripts/sync-plugin-version.mjs`
 
-Adapt `RELEASE_PACKAGE_FILES` in `bump-version.mjs` to the target's manifests. Detect the target's package manager from its lockfile:
+Adapt `RELEASE_PACKAGE_FILES` in `bump-version.mjs` to the target's manifests. The shipped `bump-version.mjs` contains `RELEASE_PACKAGE_FILES = ["package.json"]` and the agent must edit that constant to the target's manifests. Detect the target's package manager from its lockfile:
 
 - `package-lock.json` → npm
 - `pnpm-lock.yaml` → pnpm
@@ -91,7 +91,10 @@ title:
 
 - One `<version>.md` per existing release, discovered from git tags matching
   `v*.*.*` or `*.*.*`, then from an existing `CHANGELOG.md`, then from an
-  existing `changelog/` directory.
+  existing `changelog/` directory. Each file must carry front-matter with
+  `version`, `date`, and `title`, and a `## App` section. When the source
+  content is sufficient, populate the bullets (New, Improvements, Fixes,
+  Misc); otherwise leave a minimal valid entry and report it for manual review.
 
 Run `npm run changelog:build` to generate `changelog/index.json` (and refresh
 `CHANGELOG.md` if retained).
@@ -100,8 +103,8 @@ Run `npm run changelog:build` to generate `changelog/index.json` (and refresh
 
 **Pre-commit:** detect the target's framework:
 
-- `.husky/` directory → add `npm run changelog:check` to `.husky/pre-commit`
-- `lint-staged` config → add `changelog:check` to the staged scripts
+- `husky` in `package.json` or a `.husky/` directory → add `npm run changelog:check` to `.husky/pre-commit`
+- `lint-staged` config (`.lintstagedrc`, `.lintstagedrc.json`, `.lintstagedrc.yml`, `.lintstagedrc.mjs`, `.lintstagedrc.cjs`, or the `lint-staged` key in `package.json`) → add `changelog:check` to the staged scripts
 - `simple-git-hooks` → add to its pre-commit entry
 - `lefthook.yml` or `.lefthook.yml` → add `changelog:check` as a pre-commit step
 - Nothing detected → document the manual hook requirement; do not invent one
@@ -110,7 +113,7 @@ Run `npm run changelog:build` to generate `changelog/index.json` (and refresh
 
 - `.github/workflows/` → GitHub Actions
 - `.gitea/workflows/` → Gitea Actions
-- `.gitlab-ci.yml` → GitLab CI
+- `.gitlab-ci.yml` or a `.gitlab/` directory → GitLab CI
 
 If a workflow file exists, add a step that runs `npm run changelog:check` and
 verifies the release notes file for the tagged version is non-empty.
