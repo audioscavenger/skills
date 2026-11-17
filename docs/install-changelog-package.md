@@ -5,6 +5,19 @@ repository. It is a one-time migration guide, not part of normal development.
 
 This guide installs the changelog mechanism from this repository into another repository.
 
+## Recommended path: use the `setup-update-changelog` skill
+
+Run `/setup-update-changelog` in the target repository. The skill carries all
+template files (scripts, changelog templates, agent guide lines), detects the
+target's package manager, pre-commit framework, and CI system, wires hooks and
+CI, updates the agent guide, and verifies the installation with `npm run changelog:check`.
+
+Read `skills/setup-update-changelog/SKILL.md` for the full procedure.
+
+## Manual fallback
+
+Use this document only if the skill is unavailable.
+
 ## 1. Copy skills
 
 Copy `skills/update-changelog/` and `skills/communication-style/` into the target's skill directory (for example `.agents/skills/`). Register them in the target's plugin or skill manifest and add links in its README.

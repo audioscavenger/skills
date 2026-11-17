@@ -12,11 +12,12 @@ Do not add a rule "for completeness".
 Skills live under `skills/`, one directory per skill, each holding a `SKILL.md`
 and an `agents/openai.yaml`.
 
-| Bucket                 | Ships in the plugin | Notes                               |
-| ---------------------- | ------------------- | ----------------------------------- |
-| `communication-style/` | Yes                 | Writing style rules for all text    |
-| `update-changelog/`    | Yes                 | Changelog writing and release notes |
-| `yt-transcript/`       | Yes                 | YouTube transcript fetching         |
+| Bucket                    | Ships in the plugin | Notes                                                 |
+| ------------------------- | ------------------- | ----------------------------------------------------- |
+| `communication-style/`    | Yes                 | Writing style rules for all text                      |
+| `setup-update-changelog/` | Yes                 | Install the changelog package into another repository |
+| `update-changelog/`       | Yes                 | Changelog writing and release notes                   |
+| `yt-transcript/`          | Yes                 | YouTube transcript fetching                           |
 
 `engineering/`, `productivity/`, `operations/`, `tools/`, `in-progress/`, `misc/` and `deprecated/` are retired. Do not create or reference them.
 

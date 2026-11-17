@@ -33,7 +33,8 @@ removing a skill.
 - Shipped skill long-form docs: [docs/writing-docs.md](docs/writing-docs.md).
 - Install commands for other agents: [docs/install-block.md](docs/install-block.md).
 - Installing the changelog package into another repository:
-  [docs/install-changelog-package.md](docs/install-changelog-package.md).
+  [docs/install-changelog-package.md](docs/install-changelog-package.md), via
+  the [setup-update-changelog](skills/setup-update-changelog/SKILL.md) skill.
 - Domain vocabulary: [GLOSSARY.md](GLOSSARY.md) and [docs/adr/](docs/adr/).
 - Issue tracker and triage labels:
   [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) and
