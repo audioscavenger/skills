@@ -1,0 +1,36 @@
+#!/bin/sh
+# Pre-push guard: v* tag push must carry release notes. Asserts tagged
+# version has changelog/<version>.md title and least one bullet, and
+# package.json agrees tag. Ignores unreleased.md, empty
+# after release by design. Non-tag pushes pass through.
+#
+# Bypass `git push --no-verify` you really mean it.
+version=""
+while read -r local_ref local_sha remote_ref remote_sha; do
+case "$local_ref" in
+refs/tags/v*)
+version="${local_ref#refs/tags/v}"
+;;
+esac
+done
+
+[ -n "$version" ] || exit 0
+
+
+notes="changelog/$version.md"
+fail() { echo "pre-push: $1" >&2; exit 1; }
+
+
+[ -f "$notes" ] || fail "$notes missing; write release notes before tagging (npm run changelog:write, then the update-changelog skill)."
+
+
+grep -Eq '^title:[[:space:]]*[^[:space:]]' "$notes" || fail "$notes has no title: line."
+
+grep -Eq '^[[:space:]]*- ' "$notes" || fail "$notes has no bullets."
+
+pkg_version="$(node -p "require('./package.json').version" 2>/dev/null)"
+
+[ "$pkg_version" = "$version" ] || fail "package.json version $pkg_version does not match tag v$version."
+
+
+exit 0

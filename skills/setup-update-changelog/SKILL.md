@@ -61,6 +61,7 @@ Add these scripts to the target's `package.json`:
 ```json
 "changelog:build": "node scripts/changelog/build.mjs",
 "changelog:check": "node scripts/changelog/build.mjs --check",
+"changelog:write": "node scripts/dev.mjs write-changelog",
 "dev": "node scripts/dev.mjs",
 "release": "node scripts/dev.mjs create-release"
 ```
@@ -108,6 +109,8 @@ Run `npm run changelog:build` to generate `changelog/index.json` (and refresh
 - `simple-git-hooks` → add to its pre-commit entry
 - `lefthook.yml` or `.lefthook.yml` → add `changelog:check` as a pre-commit step
 - Nothing detected → document the manual hook requirement; do not invent one
+
+**Pre-push (release gate):** if `husky` is detected, copy `assets/husky/pre-push` to the target's `.husky/pre-push` and `chmod +x` it. This aborts a `v*` tag push unless `changelog/<version>.md` exists with a title and at least one bullet and `package.json` matches the tag. If no hook framework is detected, document the manual pre-push requirement; do not invent one.
 
 **Release workflow:** detect CI from existing files:
 
