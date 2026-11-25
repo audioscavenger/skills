@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.4] - 2026-11-25
+
+### New
+
+- Setup skill: install the changelog package into another repository.
+
+### Fixes
+
+- Setup skill: corrected gaps in the setup-update-changelog procedure.
+
 ## [1.6.1] - 2026-11-15
 
 ### New

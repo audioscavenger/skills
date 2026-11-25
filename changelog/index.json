@@ -1,5 +1,21 @@
 [
   {
+    "version": "1.6.4",
+    "date": "2026-11-25",
+    "title": "Setup changelog in any repo",
+    "intro": null,
+    "app": {
+      "new": [
+        "Setup skill: install the changelog package into another repository."
+      ],
+      "improvements": [],
+      "fixes": [
+        "Setup skill: corrected gaps in the setup-update-changelog procedure."
+      ],
+      "misc": []
+    }
+  },
+  {
     "version": "1.6.1",
     "date": "2026-11-15",
     "title": "Oxlint migration and anti-slop tooling",
