@@ -1,9 +1,9 @@
 ---
 name: setup-update-changelog
 description: Install the changelog package into another repository: copies scripts, templates, and agent guide lines, detects package manager / pre-commit / CI, and verifies with changelog:check.
-disable-model-invocation: true
 license: MIT
 compatibility: opencode
+disable-model-invocation: true
 ---
 
 # setup-update-changelog

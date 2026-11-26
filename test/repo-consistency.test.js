@@ -216,3 +216,56 @@ test("repo: the README links every skill declared in plugin.json", () => {
     );
   }
 });
+
+test("repo: every SKILL.md lists the four core frontmatter fields first in order", () => {
+  const skillsDir = path.join(REPO, "skills");
+
+  const dirs = fs
+    .readdirSync(skillsDir, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name);
+
+  const core = ["name", "description", "license", "compatibility"];
+
+  for (const dir of dirs) {
+    const content = fs.readFileSync(
+      path.join(skillsDir, dir, "SKILL.md"),
+      "utf8"
+    );
+
+    const match = content.match(/^---\n([\s\S]*?)\n---/);
+    assert.ok(match, `skills/${dir}/SKILL.md has no frontmatter`);
+
+    const keys = match[1]
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("#"))
+      .map((line) => line.split(":")[0].trim());
+
+    assert.ok(
+      keys.length >= core.length,
+      `skills/${dir}/SKILL.md has fewer than ${core.length} frontmatter fields`
+    );
+
+    for (let i = 0; i < core.length; i++) {
+      assert.equal(
+        keys[i],
+        core[i],
+        `skills/${dir}/SKILL.md frontmatter field ${i + 1} is ${keys[i]}, expected ${core[i]}`
+      );
+    }
+
+    // Values for the two fixed fields
+    const fm = match[1];
+    assert.match(
+      fm,
+      /^license:\s*MIT\s*$/m,
+      `skills/${dir}/SKILL.md license must be MIT`
+    );
+    assert.match(
+      fm,
+      /^compatibility:\s*opencode\s*$/m,
+      `skills/${dir}/SKILL.md compatibility must be opencode`
+    );
+  }
+});
