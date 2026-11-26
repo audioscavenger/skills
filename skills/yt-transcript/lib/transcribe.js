@@ -26,6 +26,7 @@ function findFasterWhisperBinary(config) {
   // 2. Search PATH for faster-whisper-xxl
 
   const pathDirs = (process.env.PATH || "").split(path.delimiter);
+
   const binaryName =
     process.platform === "win32"
       ? "faster-whisper-xxl.exe"
