@@ -91,9 +91,26 @@ the two never disagree.
 
 ## Versions
 
-`package.json` is the source of truth for the version.
-`.claude-plugin/plugin.json` carries the same number and is what a user
-installs, so after editing the version in `package.json` run:
+Git history is the version ledger. The last `v*` tag and the non-merge commits
+after it determine the next release version. Ordinary commits never change
+`package.json` or `.claude-plugin/plugin.json`; no separate counter file
+exists.
+
+At release, the default version is the patch number of the last `v*` tag plus
+the count of non-merge commits since that tag. Last tag `v1.6.4` plus 5
+non-merge commits gives `1.6.9`. An explicit `--version` overrides the
+computed default for a minor, major, or corrective release. A named version
+must be at least the computed default and greater than the current
+`package.json` version. A named version lower than the computed default,
+equal to or backward from the current version, or malformed is rejected, with
+both the named and computed versions reported. Two named versions must agree;
+otherwise both are reported and the release is rejected. With no named
+version, if the computed default is not greater than the current
+`package.json` version, stop and ask for an explicit `--version`.
+
+`package.json` records the released version and `.claude-plugin/plugin.json`
+carries the same number, which is what a user installs. `npm run release` bumps
+both, exactly once per release. If the pair drifts, repair it with:
 
 ```bash
 npm run sync-version
@@ -106,9 +123,9 @@ the two cannot drift unnoticed.
 
 Two different things, do not mix them:
 
-- **Every ordinary commit** bumps the patch digit in `package.json` in the
-  plain `1.5.9` format, then runs `npm run sync-version`. It publishes
-  nothing. The bump is a deliberate edit: the pre-commit hook does not do it.
+- **An ordinary commit** changes code or docs and never changes the version.
+  It publishes nothing. The ledger is the commit history since the last `v*`
+  tag.
 - **A release** is the word for: run `npm run release` (which promotes
   `changelog/unreleased.md` into a versioned file, runs the check suite, bumps
   `package.json`, syncs the plugin manifest, and prints the commit/tag

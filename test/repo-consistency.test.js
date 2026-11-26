@@ -364,7 +364,7 @@ test("repo: update-changelog trigger table names the release phrases", () => {
   }
 });
 
-test("repo: update-changelog resolves versions by strict forward step", () => {
+test("repo: update-changelog resolves versions from git history", () => {
   const skill = fs.readFileSync(
     path.join(REPO, "skills", "update-changelog", "SKILL.md"),
     "utf8"
@@ -377,39 +377,110 @@ test("repo: update-changelog resolves versions by strict forward step", () => {
   );
   assert.match(
     skill,
-    /the omitted version defaults to a patch bump/,
-    "an omitted release version must default to a patch bump"
+    /the omitted version defaults to the count of non-merge commits since the last `v\*` tag added to that tag's patch number/,
+    "an omitted release version must default to the commit count since the last v* tag"
   );
   assert.match(
     skill,
-    /A named version is valid only when it is one strict forward semantic version step from the package version/,
-    "a named version must be one strict forward step"
+    /Last tag `v1\.6\.4` plus 5 non-merge commits gives computed default `1\.6\.9`/,
+    "the computed default must show patch plus commit count"
   );
   assert.match(
     skill,
-    /A version that differs from the package version is accepted when it is a valid step\./,
-    "a valid step may differ from the package version"
+    /An explicit `--version` overrides that default for a minor, major, or corrective release/,
+    "an explicit version must override the computed default"
   );
   assert.match(
     skill,
-    /A jump of more than one component, an equal or backward version, or a malformed version is invalid\./,
-    "invalid forward steps must be defined"
+    /A named version must be at least the computed default and greater than the current `package\.json` version/,
+    "a named version must clear the computed default and the current version"
   );
   assert.match(
     skill,
-    /When a request names two versions, reject it unless they match\./,
-    "named versions must agree"
+    /A named version lower than the computed default, equal to or backward from the current version, or malformed is rejected/,
+    "lower, backward, and malformed named versions must be rejected"
   );
   assert.match(
     skill,
-    /Reject an invalid forward step or disagreement among the named versions in the request\./,
-    "invalid steps and disagreeing named versions must be rejected"
+    /Report both the named version and the computed default, then stop/,
+    "a rejected named version must report both versions"
   );
   assert.match(
     skill,
-    /Report both versions/,
-    "a rejection must report both versions"
+    /When a request names two versions, reject it unless they match; report both named versions and stop/,
+    "named versions must agree and disagreement must report both"
   );
+  assert.match(
+    skill,
+    /if the computed default is not greater than the current `package\.json` version, stop and ask for an explicit `--version`/,
+    "a stale computed default must ask for an explicit version"
+  );
+  assert.match(
+    skill,
+    /Git history is the version ledger; no separate counter file exists/,
+    "git history must be named as the ledger"
+  );
+  assert.ok(
+    !skill.includes("defaults to a patch bump from `package.json`"),
+    "no stale patch-from-package default"
+  );
+  assert.ok(
+    !skill.includes("one strict forward semantic version step"),
+    "no stale strict one-step rule"
+  );
+});
+
+test("repo: git history is the version ledger with no per-commit bumps", () => {
+  const rules = fs.readFileSync(
+    path.join(REPO, "docs", "repo-rules.md"),
+    "utf8"
+  );
+
+  assert.match(rules, /Git history is the version ledger/);
+  assert.match(rules, /no separate counter file\s+exists/);
+  assert.match(rules, /Ordinary commits never change\s+`package\.json`/);
+  assert.match(
+    rules,
+    /Last tag `v1\.6\.4` plus 5\s+non-merge commits gives `1\.6\.9`/
+  );
+  assert.match(
+    rules,
+    /An ordinary commit\*\* changes code or docs and never changes the version/
+  );
+  assert.ok(
+    !/every ordinary commit\*\* bumps the patch digit/i.test(rules),
+    "no per-commit patch bump may remain"
+  );
+  assert.ok(!rules.includes("bumps the patch digit"));
+
+  for (const file of [
+    "scripts/dev.mjs",
+    "skills/setup-update-changelog/assets/scripts/dev.mjs",
+  ]) {
+    const source = fs.readFileSync(path.join(REPO, file), "utf8");
+
+    assert.match(
+      source,
+      /function computedVersion\(\)/,
+      `${file} needs a helper`
+    );
+    assert.match(
+      source,
+      /"describe", "--tags", "--match", "v\*"/,
+      `${file} must read the last v* tag`
+    );
+    assert.match(
+      source,
+      /"rev-list", "--count", "--no-merges", `\$\{tag\}\.\.HEAD`/,
+      `${file} must count non-merge commits since the tag`
+    );
+    assert.match(
+      source,
+      /const version = named\[0\] \|\| computed/,
+      `${file} must default to the computed version`
+    );
+    assert.ok(!source.includes("promptVersion"), `${file} must not prompt`);
+  }
 });
 
 test("repo: update-changelog confirms tag push and keeps both branches", () => {

@@ -10,12 +10,11 @@
 //
 // Usage:
 //   node scripts/dev.mjs create-release --version 1.5.35
-//   node scripts/dev.mjs create-release   (prompts for the version)
+//   node scripts/dev.mjs create-release   (defaults to patch count since last v* tag)
 //   node scripts/dev.mjs write-changelog  (draft unreleased.md only)
 
 import { spawnSync, execFileSync } from "node:child_process";
 import fs from "node:fs";
-import readline from "node:readline";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -66,6 +65,53 @@ function commitsSince(tag) {
   const out = gitStdout(["log", "--oneline", `${tag}..HEAD`]);
 
   return out ? out.split("\n").filter(Boolean) : [];
+}
+
+// Git history is the version ledger: last `v*` tag patch plus non-merge
+// commits since that tag. `--no-merges` keeps merge commits out of the count.
+function computedVersion() {
+  const tag = gitStdout(["describe", "--tags", "--match", "v*", "--abbrev=0"]);
+  const match = tag.match(/^v(\d+)\.(\d+)\.(\d+)/);
+
+  if (!match) {
+    console.error(`Cannot compute a version from ${tag}; pass --version.`);
+    process.exit(1);
+  }
+
+  const count = Number(
+    gitStdout(["rev-list", "--count", "--no-merges", `${tag}..HEAD`])
+  );
+
+  return `${match[1]}.${match[2]}.${Number(match[3]) + count}`;
+}
+
+function parseVersion(value) {
+  const match = String(value).match(/^(\d+)\.(\d+)\.(\d+)(?:-([\w.]+))?$/);
+
+  return match && { core: match.slice(1, 4).map(Number), pre: match[4] || "" };
+}
+
+function compareVersions(left, right) {
+  const a = parseVersion(left);
+  const b = parseVersion(right);
+
+  for (let index = 0; index < 3; index += 1) {
+    if (a.core[index] !== b.core[index]) return a.core[index] - b.core[index];
+  }
+
+  if (a.pre === b.pre) return 0;
+
+  if (!a.pre) return 1;
+
+  if (!b.pre) return -1;
+
+  return a.pre.localeCompare(b.pre, undefined, { numeric: true });
+}
+
+function currentVersion() {
+  return JSON.parse(
+    fs.readFileSync(path.join(repoRoot, "package.json"), "utf8")
+  ).version;
 }
 
 // Map a conventional-commit type to a changelog group. Anything unrecognised
@@ -159,7 +205,7 @@ function parseArgs(argv) {
     const arg = argv[index];
 
     if (arg === "--version") {
-      options.version = argv[++index];
+      (options.versions ||= []).push(argv[++index]);
     } else if (arg === "-h" || arg === "--help") {
       options.help = true;
     }
@@ -171,33 +217,42 @@ function parseArgs(argv) {
 function printHelp() {
   console.log(`Usage:
   node scripts/dev.mjs create-release --version <semver>
-  node scripts/dev.mjs create-release
+  node scripts/dev.mjs create-release   (defaults to patch count since last v* tag)
   node scripts/dev.mjs write-changelog
 `);
 }
 
-async function promptVersion() {
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
+async function createRelease(versions) {
+  const named = versions || [];
+  const computed = computedVersion();
+  const installed = currentVersion();
 
-  return new Promise((resolve) => {
-    rl.question("Enter release version: ", (answer) => {
-      rl.close();
-      resolve(answer.trim());
-    });
-  });
-}
-
-async function createRelease(version) {
-  if (!version) {
-    version = await promptVersion();
+  if (named.length > 1 && !named.every((value) => value === named[0])) {
+    console.error(
+      `Conflicting versions named: ${named.join(" and ")}. Both versions are reported; pass one --version.`
+    );
+    process.exit(1);
   }
+
+  const version = named[0] || computed;
 
   if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version)) {
     console.error(
-      "Invalid version format. Use semver, e.g. 1.5.35 or 1.5.35-beta.1"
+      `Invalid version ${version} against computed version ${computed}. Use semver, e.g. 1.5.35 or 1.5.35-beta.1`
+    );
+    process.exit(1);
+  }
+
+  if (compareVersions(version, computed) < 0) {
+    console.error(
+      `Version ${version} is below computed version ${computed}. Pass a version at least ${computed}.`
+    );
+    process.exit(1);
+  }
+
+  if (compareVersions(version, installed) <= 0) {
+    console.error(
+      `Version ${version} is not greater than package.json version ${installed}; computed version is ${computed}. Pass an explicit --version.`
     );
     process.exit(1);
   }
@@ -258,7 +313,7 @@ async function main() {
     process.exit(1);
   }
 
-  await createRelease(options.version);
+  await createRelease(options.versions);
 }
 
 main().catch((error) => {
