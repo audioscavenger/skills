@@ -269,3 +269,76 @@ test("repo: every SKILL.md lists the four core frontmatter fields first in order
     );
   }
 });
+
+test("repo: setup verification checks every installed helper script exists", () => {
+  const skill = fs.readFileSync(
+    path.join(REPO, "skills", "setup-update-changelog", "SKILL.md"),
+    "utf8"
+  );
+
+  assert.match(
+    skill,
+    /confirm every installed helper script exists at its target path/,
+    "SKILL.md verification must require an existence check for every installed helper"
+  );
+
+  for (const helper of [
+    "scripts/changelog/build.mjs",
+    "scripts/changelog/lib.mjs",
+    "scripts/changelog/release-notes.mjs",
+    "scripts/changelog/lib.test.mjs",
+    "scripts/bump-version.mjs",
+    "scripts/dev.mjs",
+    "scripts/sync-plugin-version.mjs",
+  ]) {
+    assert.ok(
+      skill.includes(`- \`${helper}\``),
+      `SKILL.md verification must list ${helper} as an installed helper`
+    );
+  }
+
+  assert.match(
+    skill,
+    /A missing installed helper script is a failed setup/,
+    "SKILL.md verification must fail when an installed helper is missing"
+  );
+  assert.match(
+    skill,
+    /Report the missing path and stop/,
+    "SKILL.md verification must report the missing helper and stop"
+  );
+});
+
+test("repo: sync-version is guarded when the target has no plugin manifest", () => {
+  const skill = fs.readFileSync(
+    path.join(REPO, "skills", "setup-update-changelog", "SKILL.md"),
+    "utf8"
+  );
+
+  assert.match(
+    skill,
+    /Copy `assets\/scripts\/sync-plugin-version\.mjs` only when the target has a plugin manifest/,
+    "SKILL.md must gate copying sync-plugin-version.mjs on the plugin manifest"
+  );
+  assert.match(
+    skill,
+    /do not add `sync-version` or `check-version` in step 3/,
+    "SKILL.md must omit npm sync scripts when the target has no plugin manifest"
+  );
+  assert.match(
+    skill,
+    /present only when the target has a plugin manifest/,
+    "SKILL.md Done when must reflect the sync-version guard"
+  );
+
+  const manual = fs.readFileSync(
+    path.join(REPO, "docs", "install-changelog-package.md"),
+    "utf8"
+  );
+
+  assert.match(
+    manual,
+    /Keep `sync-version` and `check-version` if the target uses a plugin manifest/,
+    "manual install guide must guard the npm sync scripts"
+  );
+});

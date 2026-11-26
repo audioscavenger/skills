@@ -43,7 +43,8 @@ Copy these files into the target's `scripts/` directory:
 - `assets/scripts/changelog/lib.test.mjs`
 - `assets/scripts/bump-version.mjs`
 - `assets/scripts/dev.mjs`
-- `assets/scripts/sync-plugin-version.mjs`
+
+Copy `assets/scripts/sync-plugin-version.mjs` only when the target has a plugin manifest (`.claude-plugin/plugin.json`). Without a plugin manifest, do not copy that script and do not add `sync-version` or `check-version` in step 3; a sync script cannot work without the manifest it writes.
 
 Adapt `RELEASE_PACKAGE_FILES` in `bump-version.mjs` to the target's manifests. The shipped `bump-version.mjs` contains `RELEASE_PACKAGE_FILES = ["package.json"]` and the agent must edit that constant to the target's manifests. Detect the target's package manager from its lockfile:
 
@@ -138,9 +139,24 @@ Detect the guide file in this order:
 
 ### 7. Verify
 
-Run `npm run changelog:check`. If the target has a `check` script, also offer to run it. Report:
+Before running any check, confirm every installed helper script exists at its target path. The installed helpers are:
+
+- `scripts/changelog/build.mjs`
+- `scripts/changelog/lib.mjs`
+- `scripts/changelog/release-notes.mjs`
+- `scripts/changelog/lib.test.mjs`
+- `scripts/bump-version.mjs`
+- `scripts/dev.mjs`
+
+When the target uses a plugin manifest, `scripts/sync-plugin-version.mjs` is also an installed helper and must exist. When it does not, that script must be absent and the `sync-version` and `check-version` entries must be absent from `package.json`.
+
+A missing installed helper script is a failed setup. Report the missing path and stop; do not run `changelog:check` against an incomplete install.
+
+When every installed helper exists, run `npm run changelog:check`. If the target has a `check` script, also offer to run it. Report:
 
 - which files were copied, created, or adapted
+- the existence check for each installed helper script, passed or failed
+- whether `sync-version` was kept (plugin manifest present) or left out (no plugin manifest)
 - what remains manual (hook framework, CI wiring, release entries needing human content)
 - the verification result
 
@@ -148,7 +164,8 @@ Do not commit, tag, or push for the target; leave those to its maintainer.
 
 ## Done when
 
-- Every script exists at its target path
+- Every installed helper script exists at its target path, and setup fails if one is missing
+- `scripts/sync-plugin-version.mjs` and the `sync-version` and `check-version` scripts are present only when the target has a plugin manifest
 - `changelog:build` writes `changelog/index.json` without errors
 - `changelog:check` passes
 - Agent guide lines were added to the detected guide file

@@ -14,12 +14,17 @@
   and would fire at the wrong moment; bump package.json by hand, then sync.
 */
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pluginPath = join(repo, ".claude-plugin", "plugin.json");
+
+if (!existsSync(pluginPath)) {
+  console.log("No plugin manifest found; skipping sync-version.");
+  process.exit(0);
+}
 
 const { version } = JSON.parse(
   readFileSync(join(repo, "package.json"), "utf8")

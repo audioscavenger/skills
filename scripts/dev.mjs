@@ -214,7 +214,11 @@ async function createRelease(version) {
 
   console.log(`Bumping version to ${version}...`);
   run("node", ["scripts/bump-version.mjs", version]);
-  run("npm", ["run", "sync-version"]);
+
+  // Only a repo with a plugin manifest has anything for sync-version to write.
+  if (fs.existsSync(path.join(repoRoot, ".claude-plugin", "plugin.json"))) {
+    run("npm", ["run", "sync-version"]);
+  }
 
   console.log(`\nRelease v${version} prepared locally.`);
   console.log("Next steps:");
