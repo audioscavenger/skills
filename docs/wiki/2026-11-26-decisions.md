@@ -35,3 +35,21 @@ Working tree at commit `919ae8e92c04ab231a56e17b44b730fe6b5a74c7` (2026-11-26) c
 ## Superseded
 
 - None recorded as of 2026-11-26.
+
+## Implementation record (2026-11-26)
+
+On 2026-11-26, issues #69 through #72 were closed with `Reason: completed`. Issue URLs:
+
+- #69: https://gitea.derewonko.com/audioscavenger/skills/issues/69
+- #70: https://gitea.derewonko.com/audioscavenger/skills/issues/70
+- #71: https://gitea.derewonko.com/audioscavenger/skills/issues/71
+- #72: https://gitea.derewonko.com/audioscavenger/skills/issues/72
+
+Implementation commits recorded on 2026-11-26:
+
+- `1696ef776dd079aa55da751b6a3d309e32478f3c` (`1696ef7`) captured published Gitea Release evidence for issue #69.
+- `7660be965b8cd8d4101dfdf40f7b1a8c6f1f3659` (`7660be9`) aligned changelog test copies and setup verification for issue #70.
+- `1e0402c0d9217a1b5f29ba6438d6cf912d5666e0` (`1e0402c`) corrected the update-changelog version rule and tag-only Release branch for issue #71.
+- `18dd2f5e5256a631f88e579c35e1dfe83600363f` (`18dd2f5e`) pinned settled review scope and skill declarations for issue #72.
+
+At commit `18dd2f5e5256a631f88e579c35e1dfe83600363f` on 2026-11-26, the parent recorded a clean working tree and `npm run check` passing 91 tests.

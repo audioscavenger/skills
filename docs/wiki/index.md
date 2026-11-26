@@ -7,3 +7,5 @@ Interlinked record of decisions and recurring problems. Claims are dated. Claims
 - [Changelog release guard](changelog-release-guard.md) - on 2026-11-25 chose a tag-push invariant over a main-push `unreleased.md` gate, plus the Windows spawn fix and a separate draft command.
 
 - [2026-11-26 decisions: issues #61 through #67](2026-11-26-decisions.md) - on 2026-11-26 normalized Gitea release names to v-prefixed versions, moved release headline into release notes, added update-changelog trigger table and release branch, normalized SKILL.md frontmatter, hardened setup verification, added glossary entries, and corrected five published releases.
+
+- [2026-11-26 implementation record: issues #69 through #72](2026-11-26-decisions.md#implementation-record-2026-11-26) - on 2026-11-26 closed all four issues with `Reason: completed`, citing commits `1696ef7`, `7660be9`, `1e0402c`, and `18dd2f5e`, plus parent `npm run check` passing 91 tests at a clean tree.
