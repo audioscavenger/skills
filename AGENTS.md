@@ -36,6 +36,7 @@ removing a skill.
   [docs/install-changelog-package.md](docs/install-changelog-package.md), via
   the [setup-update-changelog](skills/setup-update-changelog/SKILL.md) skill.
 - Domain vocabulary: [GLOSSARY.md](GLOSSARY.md) and [docs/adr/](docs/adr/).
+- Past decisions and implementation records: [docs/wiki/index.md](docs/wiki/index.md).
 - Issue tracker and triage labels:
   [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) and
   [docs/agents/triage-labels.md](docs/agents/triage-labels.md).
