@@ -1,15 +1,36 @@
 ---
 name: update-changelog
-description: Use only when the maintainer explicitly asks to update the changelog - then write `changelog/unreleased.md`, summarizing changes since the latest git tag.
+description: Write changelog notes or cut a Gitea Release when the maintainer asks.
 license: MIT
 compatibility: opencode
 ---
 
 ## Gate
 
-Proceed only when the current message asks to update the changelog.
+Pick one branch from the current message. This table is the whole gate:
+
+| Message asks for                                  | Branch                |
+| ------------------------------------------------- | --------------------- |
+| Update the changelog, draft notes, or write notes | Write-only branch     |
+| `bump X and ship`                                 | Release branch at `X` |
+| `push and release`                                | Release branch        |
+| `push and ship`                                   | Release branch        |
+
+Anything outside the table gets no file changes and no release.
+
+## Write-only branch
 
 Write `changelog/unreleased.md` and nothing else. Never run `dev.mjs create-release` or edit what it generates; `changelog/README.md` has the format. `npm run changelog:check` validates and writes nothing.
+
+## Release branch
+
+One branch covers promote, check, bump, sync, commit, tag, and push tag. Run those steps in that order and stop on a failure.
+
+1. Resolve the version. `bump X and ship` takes `X`. The other release phrases omit a version, so the omitted version defaults to a patch bump from `package.json`. Reject an explicit version that conflicts with the package version or with another named version. Report both versions and stop.
+2. Promote, check, bump, and sync: `npm run release -- --version <version>` promotes `changelog/unreleased.md`, runs `npm run check`, bumps `package.json`, and syncs the plugin manifest.
+3. Commit: `git add package.json .claude-plugin/plugin.json CHANGELOG.md changelog/`, then `git commit -m "release v<version>"`.
+4. Tag: `git tag v<version>`.
+5. Push tag: ask for confirmation before pushing the tag. Name the exact tag `v<version>` and the public Release it creates. Do not push the tag before the maintainer confirms, then run `git push origin main v<version>`.
 
 `unreleased.md` opens with a `title:` front matter line (see The title) and holds two sections:
 
@@ -134,4 +155,4 @@ Read each finished section top to bottom and check every bullet:
 - It appears only in the section whose runtime receives it.
 - Its contributor is credited.
 - The `title:` line names the release's headline change in two to six plain words.
-- nothing else in the repo changed.
+- In the write-only branch, nothing else in the repo changed.

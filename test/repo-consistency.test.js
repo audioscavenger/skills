@@ -342,3 +342,85 @@ test("repo: sync-version is guarded when the target has no plugin manifest", () 
     "manual install guide must guard the npm sync scripts"
   );
 });
+
+test("repo: update-changelog trigger table names the release phrases", () => {
+  const skill = fs.readFileSync(
+    path.join(REPO, "skills", "update-changelog", "SKILL.md"),
+    "utf8"
+  );
+
+  assert.match(skill, /## Gate\n/, "SKILL.md needs a gate section");
+  assert.match(skill, /^\| Message asks for .+\| Branch\s+\|$/m);
+
+  for (const phrase of [
+    "bump X and ship",
+    "push and release",
+    "push and ship",
+  ]) {
+    assert.ok(
+      skill.includes(`\`${phrase}\``),
+      `SKILL.md trigger table misses ${phrase}`
+    );
+  }
+});
+
+test("repo: update-changelog rejects conflicting versions and defaults to patch", () => {
+  const skill = fs.readFileSync(
+    path.join(REPO, "skills", "update-changelog", "SKILL.md"),
+    "utf8"
+  );
+
+  assert.match(
+    skill,
+    /the omitted version defaults to a patch bump/,
+    "an omitted release version must default to a patch bump"
+  );
+  assert.match(
+    skill,
+    /Reject an explicit version that conflicts with the package version or with another named version\./,
+    "SKILL.md must reject an explicit conflicting version"
+  );
+});
+
+test("repo: update-changelog confirms tag push and keeps both branches", () => {
+  const skill = fs.readFileSync(
+    path.join(REPO, "skills", "update-changelog", "SKILL.md"),
+    "utf8"
+  );
+
+  assert.match(
+    skill,
+    /ask for confirmation before pushing the tag/,
+    "tag push needs explicit confirmation"
+  );
+  assert.match(
+    skill,
+    /Do not push the tag before the maintainer confirms/,
+    "no tag push before confirmation"
+  );
+  assert.match(skill, /## Write-only branch/);
+  assert.match(skill, /Write `changelog\/unreleased\.md` and nothing else\./);
+  assert.match(skill, /## Release branch/);
+  assert.match(
+    skill,
+    /One branch covers promote, check, bump, sync, commit, tag, and push tag\./,
+    "release branch must cover the full release path"
+  );
+});
+
+test("repo: release trigger phrases are recorded in the decision docs", () => {
+  const doc = fs.readFileSync(
+    path.join(REPO, "docs", "wiki", "2026-11-26-decisions.md"),
+    "utf8"
+  );
+
+  for (const phrase of [
+    "bump X and ship",
+    "push and release",
+    "push and ship",
+  ]) {
+    assert.ok(doc.includes(`\`${phrase}\``), `decision docs miss ${phrase}`);
+  }
+
+  assert.match(doc, /promote, check, bump, sync, commit, tag, and push tag/);
+});

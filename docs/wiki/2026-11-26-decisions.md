@@ -24,6 +24,10 @@ Issue URLs:
 - Glossary vocabulary (issues #61, #66): decided 2026-11-26 that the glossary gains entries for Release name, Release headline, and Release notes, with no YouTube references.
 - Published release corrections (issues #61, #67): decided 2026-11-26 that five published Gitea releases (`v1.5.33`, `v1.5.34`, `v1.6.0`, `v1.6.1`, `v1.6.4`) are corrected in place through the Gitea MCP, with bullets preserved and no changelog entry.
 
+## Release flow detail for issue #63
+
+The write-only branch stays available for drafting notes in `changelog/unreleased.md`. It never cuts a Release. The release branch follows one path: promote, check, bump, sync, commit, tag, and push tag. `bump X and ship` releases at `X`. `push and release` and `push and ship` default to a patch bump. An explicit version that conflicts with the package version or with another named version is rejected. Tag push waits for confirmation that names the exact tag and the public Release it creates.
+
 ## Working-tree note
 
 Working tree at commit `919ae8e92c04ab231a56e17b44b730fe6b5a74c7` (2026-11-26) contained partial edits related to frontmatter and glossary changes. Run `git diff` against that commit for the exact uncommitted state. This page does not state that any issue above is complete.
