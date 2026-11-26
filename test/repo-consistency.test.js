@@ -639,3 +639,304 @@ test("repo: release helper prints a tag-only push in both copies", () => {
     );
   }
 });
+
+/*
+  ---------------------------------------------------------------------------
+  Settled review scope
+  ---------------------------------------------------------------------------
+*/
+
+const skillDirs = () =>
+  fs
+    .readdirSync(path.join(REPO, "skills"), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+
+const frontmatterOf = (file) => {
+  const content = fs.readFileSync(file, "utf8");
+  const match = content.match(/^---\n([\s\S]*?)\n---/);
+  assert.ok(match, `${file} has no frontmatter`);
+
+  return match[1];
+};
+
+const frontmatterKeys = (frontmatter) =>
+  frontmatter
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#"))
+    .map((line) => line.split(":")[0].trim());
+
+test("repo: every SKILL.md keeps invocation fields after the core fields", () => {
+  const core = ["name", "description", "license", "compatibility"];
+  const invocation = ["disable-model-invocation"];
+
+  for (const dir of skillDirs()) {
+    const keys = frontmatterKeys(
+      frontmatterOf(path.join(REPO, "skills", dir, "SKILL.md"))
+    );
+
+    assert.deepEqual(
+      keys.slice(0, core.length),
+      core,
+      `skills/${dir}/SKILL.md core frontmatter order changed`
+    );
+
+    for (const key of keys.slice(core.length)) {
+      assert.ok(
+        invocation.includes(key),
+        `skills/${dir}/SKILL.md has non-invocation field ${key} after the core fields`
+      );
+    }
+  }
+});
+
+test("repo: invocation metadata agrees between SKILL.md and openai.yaml", () => {
+  const expected = {
+    "communication-style": false,
+    "setup-update-changelog": true,
+    "update-changelog": true,
+    "yt-transcript": false,
+  };
+
+  for (const dir of skillDirs()) {
+    const frontmatter = frontmatterOf(
+      path.join(REPO, "skills", dir, "SKILL.md")
+    );
+
+    const yaml = fs.readFileSync(
+      path.join(REPO, "skills", dir, "agents", "openai.yaml"),
+      "utf8"
+    );
+
+    const disabled = /^disable-model-invocation:\s*true\s*$/m.test(frontmatter);
+
+    const implicit = yaml.match(
+      /^\s*allow_implicit_invocation:\s*(true|false)\s*$/m
+    );
+
+    const allowImplicit = implicit ? implicit[1] : "true";
+
+    assert.equal(
+      disabled,
+      allowImplicit === "false",
+      `${dir} disagrees on invocation mode: SKILL.md disabled=${disabled}, openai.yaml allow=${allowImplicit}`
+    );
+  }
+
+  for (const [dir, userOnly] of Object.entries(expected)) {
+    const frontmatter = frontmatterOf(
+      path.join(REPO, "skills", dir, "SKILL.md")
+    );
+
+    assert.equal(
+      /^disable-model-invocation:\s*true\s*$/m.test(frontmatter),
+      userOnly,
+      `${dir} must keep its agreed invocation mode`
+    );
+
+    if (dir === "yt-transcript" || dir === "communication-style") {
+      assert.ok(
+        !/^author:/m.test(frontmatter),
+        `${dir} frontmatter must not restore author`
+      );
+      assert.match(
+        frontmatter,
+        /^compatibility:\s*opencode\s*$/m,
+        `${dir} frontmatter must keep compatibility: opencode`
+      );
+    }
+  }
+});
+
+test("repo: update-changelog keeps Release cutting in its declaration", () => {
+  const file = path.join(REPO, "skills", "update-changelog", "SKILL.md");
+  const frontmatter = frontmatterOf(file);
+
+  assert.deepEqual(
+    frontmatterKeys(frontmatter),
+    [
+      "name",
+      "description",
+      "license",
+      "compatibility",
+      "disable-model-invocation",
+    ],
+    "update-changelog frontmatter must keep four core fields then invocation"
+  );
+  assert.match(
+    frontmatter,
+    /^description: .*cut a Gitea Release.*$/m,
+    "update-changelog description must name Release cutting"
+  );
+  assert.match(
+    frontmatter,
+    /^disable-model-invocation:\s*true\s*$/m,
+    "update-changelog must stay user-invoked in SKILL.md"
+  );
+
+  const yaml = fs.readFileSync(
+    path.join(REPO, "skills", "update-changelog", "agents", "openai.yaml"),
+    "utf8"
+  );
+
+  assert.match(
+    yaml,
+    /^\s*allow_implicit_invocation:\s*false\s*$/m,
+    "update-changelog must stay user-invoked in openai.yaml"
+  );
+});
+
+test("repo: glossary keeps Release terms with no YouTube references", () => {
+  const glossary = fs.readFileSync(path.join(REPO, "GLOSSARY.md"), "utf8");
+
+  for (const term of ["Release name", "Release headline", "Release notes"]) {
+    const entry = glossary.match(
+      new RegExp(
+        `^\\*\\*${term}\\*\\*:\\n([\\s\\S]*?)(?=\\n\\*\\*|\\n## |$)`,
+        "m"
+      )
+    );
+
+    assert.ok(entry, `GLOSSARY.md has no ${term} entry`);
+    assert.ok(entry[1].trim(), `${term} entry must have a definition`);
+    assert.ok(
+      !/\byoutube\b/i.test(entry[1]),
+      `${term} entry must not mention YouTube`
+    );
+  }
+});
+
+test("repo: wiki decision record stays as history", () => {
+  const index = fs.readFileSync(
+    path.join(REPO, "docs", "wiki", "index.md"),
+    "utf8"
+  );
+
+  const record = fs.readFileSync(
+    path.join(REPO, "docs", "wiki", "2026-11-26-decisions.md"),
+    "utf8"
+  );
+
+  assert.match(
+    index,
+    /\[2026-11-26 decisions: issues #61 through #67\]\(2026-11-26-decisions\.md\)/,
+    "wiki index must keep the 2026-11-26 decision record"
+  );
+  assert.match(record, /SKILL\.md frontmatter/);
+  assert.match(record, /non-blocking hint/);
+  assert.match(record, /Glossary vocabulary/);
+  assert.match(record, /Published release corrections/);
+});
+
+test("repo: no ADR is added and ADR 0005 stays authoritative", () => {
+  const files = fs
+    .readdirSync(ADR_DIR)
+    .filter((file) => file.endsWith(".md"))
+    .sort();
+
+  assert.deepEqual(
+    files,
+    [
+      "0001-config-json-only-no-environment-variables.md",
+      "0002-captions-only-never-transcribe-audio.md",
+      "0003-restructure-repo-for-solo-engineering.md",
+      "0004-project-meta-structure.md",
+      "0005-release-anchor-and-publishing.md",
+      "0006-runner-image-migration.md",
+    ],
+    "no ADR may be added for the settled review scope"
+  );
+
+  const adr = fs.readFileSync(
+    path.join(ADR_DIR, "0005-release-anchor-and-publishing.md"),
+    "utf8"
+  );
+
+  assert.match(adr, /\*\*Status:\*\* Accepted/);
+
+  for (const phrase of [
+    "Gitea is the public anchor for now",
+    "The workflow is the only publisher",
+    "Publishing is deferred behind the GitHub decision",
+    "The vocabulary is pinned",
+  ]) {
+    assert.ok(
+      adr.includes(phrase),
+      `ADR 0005 must remain authoritative on: ${phrase}`
+    );
+  }
+});
+
+test("repo: no GitHub release path replaces the Gitea tag workflow", () => {
+  const workflowDir = path.join(REPO, ".github", "workflows");
+
+  const sources = [
+    ...fs
+      .readdirSync(workflowDir)
+      .filter((file) => file.endsWith(".yml"))
+      .map((file) => path.join(workflowDir, file)),
+    path.join(REPO, "scripts", "dev.mjs"),
+    path.join(REPO, "scripts", "changelog", "release-notes.mjs"),
+    path.join(REPO, "skills", "update-changelog", "SKILL.md"),
+    path.join(
+      REPO,
+      "skills",
+      "setup-update-changelog",
+      "assets",
+      "scripts",
+      "dev.mjs"
+    ),
+  ];
+
+  const stripComments = (text) =>
+    text
+      .split("\n")
+      .filter((line) => !/^\s*(#|\/\/)/.test(line))
+      .join("\n");
+
+  for (const file of sources) {
+    const code = stripComments(fs.readFileSync(file, "utf8"));
+
+    for (const pattern of [
+      /\bgh\s+release\b/i,
+      /softprops\/action-gh-release/i,
+      /api\.github\.com/i,
+      /github\.com\/[^/"'\s]+\/[^/"'\s]+\/releases/i,
+    ]) {
+      assert.ok(
+        !pattern.test(code),
+        `${path.relative(REPO, file)} contains a GitHub release path`
+      );
+    }
+  }
+
+  const workflow = fs.readFileSync(
+    path.join(workflowDir, "release.yml"),
+    "utf8"
+  );
+
+  assert.match(workflow, /gt release create/);
+  assert.match(workflow, /https:\/\/gitea\.derewonko\.com/);
+  assert.ok(
+    !/git push origin (main|master)\b/.test(workflow),
+    "release workflow must not push a branch"
+  );
+});
+
+test("repo: legacy cmd files stay deleted", () => {
+  for (const file of ["gitget.cmd", "gitpush.cmd"]) {
+    assert.ok(
+      !fs.existsSync(path.join(REPO, file)),
+      `${file} must stay deleted`
+    );
+
+    const tracked = spawnSync("git", ["ls-files", "--", file], {
+      cwd: REPO,
+      encoding: "utf8",
+    });
+
+    assert.equal(tracked.status, 0, tracked.stderr);
+    assert.equal(tracked.stdout.trim(), "", `${file} must stay untracked`);
+  }
+});

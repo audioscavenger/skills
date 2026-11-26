@@ -3,6 +3,7 @@ name: update-changelog
 description: Write changelog notes or cut a Gitea Release when the maintainer asks.
 license: MIT
 compatibility: opencode
+disable-model-invocation: true
 ---
 
 ## Gate
