@@ -258,12 +258,42 @@ const renderSection = (release, groups, intro) => {
 export const renderAppChangelog = ({ releases }) =>
   `# Changelog\n\n${releases.map((release) => renderSection(release, release.app, release.intro)).join("\n")}`;
 
-/** GitHub Release body for one release: intro and groups, no version header. */
+/** Release name on Gitea: v plus the version. */
+export const renderReleaseName = (releaseOrVersion) => {
+  const version = releaseOrVersion?.version ?? releaseOrVersion;
+
+  return `v${version}`;
+};
+
+export { renderReleaseName as renderReleaseTitle };
+
+export { renderReleaseName as releaseName };
+
+/** GitHub Release body for one release: headline, then intro, then groups. */
 export const renderReleaseNotes = (release) => {
   const parts = [];
+  const headline = release.title?.trim() ?? "";
 
-  if (release.intro.length > 0) parts.push(release.intro.join("\n"), "");
-  parts.push(renderGroups(release.app));
+  if (headline) parts.push(headline, "");
+
+  if (
+    release.intro.length > 0 &&
+    release.intro.join("\n").trim() !== headline
+  ) {
+    parts.push(release.intro.join("\n"), "");
+  }
+
+  const groups = {};
+
+  for (const name of GROUPS) {
+    const bullets = (release.app?.[name] ?? []).filter(
+      (bullet) => bullet.trim() !== headline
+    );
+
+    if (bullets.length > 0) groups[name] = bullets;
+  }
+
+  parts.push(renderGroups(groups));
 
   return `${parts.join("\n").trim()}\n`;
 };

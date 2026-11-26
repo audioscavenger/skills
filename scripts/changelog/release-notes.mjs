@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { loadReleases, renderReleaseNotes } from "./lib.mjs";
+import { loadReleases, renderReleaseName, renderReleaseNotes } from "./lib.mjs";
 
 const [version, outFile] = process.argv.slice(2);
 
@@ -33,7 +33,7 @@ try {
     );
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, renderReleaseNotes(release));
-  process.stdout.write(`${release.title}\n`);
+  process.stdout.write(`${renderReleaseName(release)}\n`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exit(1);

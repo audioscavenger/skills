@@ -100,7 +100,9 @@ test("renders released versions only and writes the two outputs", () => {
 
   assert.equal(
     renderReleaseNotes(loaded.releases[1]),
-    `A short intro.
+    `Comments everywhere
+
+A short intro.
 
 ### New
 

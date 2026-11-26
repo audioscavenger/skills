@@ -12,6 +12,7 @@ import {
   renderIndex,
   renderOutputs,
   renderReleaseNotes,
+  renderReleaseName,
 } from "./lib.mjs";
 
 const release = `---
@@ -100,7 +101,9 @@ test("renders released versions only and writes the two outputs", () => {
 
   assert.equal(
     renderReleaseNotes(loaded.releases[1]),
-    `A short intro.
+    `Comments everywhere
+
+A short intro.
 
 ### New
 
@@ -111,6 +114,7 @@ test("renders released versions only and writes the two outputs", () => {
 - Chat: huge patches open without freezing the page (thanks to @someone).
 `
   );
+  assert.equal(renderReleaseName(loaded.releases[1]), "v1.2.3");
 
   const index = JSON.parse(renderIndex(loaded));
   assert.equal(index.length, 2);
