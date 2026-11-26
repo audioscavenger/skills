@@ -1,7 +1,8 @@
 # ADR 0002: Captions only; this tool never transcribes audio
 
-**Status:** Accepted
+**Status:** Superseded
 **Date:** 2026-10-19
+**Superseded by:** ADR 0007 (yt-transcript --transcribe opt-in flag)
 
 ## Context
 
@@ -32,3 +33,9 @@ for a video that has no captions.
 - **Accepting machine-translated tracks.** Rejected because they are the
   speaker's words rendered into a language the speaker did not use, which
   quietly changes the meaning of anything quoted from them.
+
+## Supersession note
+
+This ADR is superseded by ADR 0007, which introduces an opt-in `--transcribe`
+flag for audio transcription. The default behavior (caption tracks only) remains
+unchanged. See ADR 0007 for the current decision.
