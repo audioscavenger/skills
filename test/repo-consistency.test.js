@@ -16,6 +16,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
+const YAML = require("yaml");
 
 const REPO = path.join(__dirname, "..");
 const SYNC_SCRIPT = path.join(REPO, "scripts", "sync-plugin-version.mjs");
@@ -737,6 +738,26 @@ const frontmatterKeys = (frontmatter) =>
     .map((line) => line.trim())
     .filter((line) => line && !line.startsWith("#"))
     .map((line) => line.split(":")[0].trim());
+
+test("repo: every SKILL.md frontmatter parses as YAML", () => {
+  const invalid = [];
+
+  for (const dir of skillDirs()) {
+    const relativePath = `skills/${dir}/SKILL.md`;
+
+    const frontmatter = frontmatterOf(
+      path.join(REPO, "skills", dir, "SKILL.md")
+    );
+
+    try {
+      YAML.parse(frontmatter);
+    } catch {
+      invalid.push(relativePath);
+    }
+  }
+
+  assert.deepEqual(invalid, [], "SKILL.md frontmatter must parse as YAML");
+});
 
 test("repo: every SKILL.md keeps invocation fields after the core fields", () => {
   const core = ["name", "description", "license", "compatibility"];
