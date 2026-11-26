@@ -22,6 +22,18 @@ A canonical state-machine label applied to an **Issue** during triage (e.g. `nee
 The versioned artifact the release workflow publishes from a v-tagged commit: the tag's number agrees with the version in `package.json`, the plugin manifest is synced, and the releases page presents that version. Cutting a release is an act on the repo's own releases page; it is not a version bump in an ordinary commit, and it is not listing a skill on an external channel.
 _Avoid_: publication, shipping a version, publishing (a release is cut, not published to a surface)
 
+**Release name**:
+`v` plus the version, used as the name of a **Release** on Gitea (for example `v1.6.4`). A descriptive sentence is never used as the name.
+_Avoid_: descriptive title, changelog title
+
+**Release headline**:
+The one-line title of a release, kept in the `title` front matter of a versioned changelog file (two to six words). It becomes the first plain paragraph of the **Release notes**; the generated index maps each version to its headline.
+_Avoid_: release title used as the **Release name**
+
+**Release notes**:
+The body published for a **Release**: the **Release headline** as the first plain paragraph, followed by the New, Improvements, Fixes, and Misc groups.
+_Avoid_: changelog body without the headline
+
 **Publishing surface**:
 An external channel where a skill can be installed or discovered without cloning the repo: a marketplace listing, a skills.sh entry, a blog page. Adding a skill to one is the act of publishing, and every such surface is deferred until the owner's GitHub decision lands; as of 1.5.0 the repo has no live publishing surface.
 _Avoid_: release (a release is an artifact inside the repo, not a channel), distribution
