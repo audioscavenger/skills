@@ -109,16 +109,13 @@ jobs:
       # `softprops/action-gh-release`: it reads the runner's internal address.
       - name: Create Gitea release
         run: |
-          # Extract this version's changelog entries for release notes.
           TAG="${GITHUB_REF_NAME#v}"
-          NOTES=$(awk -v ver="${TAG}" '
-            $0 ~ "^- " ver " - " {found=1; print; next}
-            found && /^- [0-9]/ {exit}
-            found && /^## / {exit}
-            found {print}
-          ' CHANGELOG.md)
+          # Render release notes from changelog/<version>.md (new format).
+          node scripts/changelog/release-notes.mjs "$TAG" /tmp/release-notes.md > /tmp/release-title.txt
+          TITLE=$(cat /tmp/release-title.txt)
+          NOTES=$(cat /tmp/release-notes.md)
           if [ -z "$(printf '%s' "$NOTES" | tr -d '[:space:]')" ]; then
-            echo "::error::No CHANGELOG entries stamped ${TAG}; refusing to publish an empty release."
+            echo "::error::No release notes for ${TAG}."
             exit 1
           fi
-          gt release create --no-input --repo audioscavenger/skills "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --notes "${NOTES}"
+          gt release create --no-input --repo audioscavenger/skills "${GITHUB_REF_NAME}" --title "${TITLE}" --notes "${NOTES}"
