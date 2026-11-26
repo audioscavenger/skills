@@ -32,6 +32,7 @@ node ytt.js --dump "https://www.youtube.com/watch?v=VIDEO_ID"
 - `--force` reprocesses the URL even when it is cached and its index entry is complete.
 - `--lang <code>` subtitle language code (e.g. `fr`, `de`). Default: null, meaning the video's own language. Can be set persistently as `defaultLang` in `~/.config/yt-transcript/config.json`.
 - `--output-dir <dir>` (alias `--out`/`--storage`) overrides where subs/transcripts are stored (default: `~/.config/yt-transcript/history`). Persist it as `storageDir` in `~/.config/yt-transcript/config.json`. See "Settings precedence" below for the order these are applied in.
+- `--transcribe` opt in to local audio transcription via Faster-Whisper-XXL (bypasses caption capture).
 
 The command prints the transcript to stdout when `--dump` is given, so capture
 that output for summarizing/quoting. It also writes, per video:
@@ -48,9 +49,9 @@ If stdout is empty, the video had no usable captions.
 
 ## What "transcript" means here
 
-This tool does not transcribe audio. It is not a speech-to-text engine and has
-no model behind it. It downloads captions that already exist on YouTube and
-converts them to plain text. Which track it takes, in order:
+By default this tool does not transcribe audio. It is not a speech-to-text engine
+and has no model behind it. It downloads captions that already exist on YouTube
+and converts them to plain text. Which track it takes, in order:
 
 1. **The author's captions**, when the uploader supplied them. Most faithful,
    and the only track guaranteed to be the speaker's own words.
@@ -66,11 +67,42 @@ Language defaults to whatever the video is in (the author's language). Pass
 `--lang <code>`, or save `defaultLang` in the config file, to ask for a
 specific one instead.
 
+### Local transcription (opt-in)
+
+Pass `--transcribe` to bypass caption capture entirely and run local speech-to-text
+via **Faster-Whisper-XXL** instead.
+
+- **Dependencies**: Faster-Whisper-XXL binary on PATH, or set `transcriber.whisperBin`
+  in `~/.config/yt-transcript/config.json`. Also requires `ffmpeg` on PATH (or
+  `transcriber.ffmpegBin` in config) for audio extraction.
+- **Model storage**: configured in `~/.config/yt-transcript/config.json` under the
+  `transcriber` object:
+  - `whisper` (default: `"Faster-Whisper-XXL"`) - binary name for display
+  - `ffmpegBin` (optional) - absolute path to ffmpeg
+  - `whisperBin` (optional) - absolute path to Faster-Whisper-XXL
+  - `model` (default: `"large-v3-turbo"`) - one of the 16 known models
+  - `keepMediaFiles` (default: `false`) - keep downloaded `.m4a` audio after transcription
+  - `knownModels` (array of 16) - the Faster-Whisper-XXL model catalogue
+- **Supported models** (16): `tiny`, `tiny.en`, `base`, `base.en`, `small`, `small.en`,
+  `medium`, `medium.en`, `large-v1`, `large-v2`, `large-v3`, `large-v3-turbo`,
+  `distil-large-v2`, `distil-large-v3`, `distil-medium.en`, `distil-small.en`
+- **Default model**: `large-v3-turbo`
+- **Output artifacts** (same directory layout as caption path):
+  - `subs-<slug>-<video_id>.md` - Markdown transcript with YAML frontmatter
+  - `subs-<slug>-<video_id>.vtt` - WebVTT with timestamps from ASR
+  - `index.json` - catalog entry with `source: "transcribed"`
+- **keepMediaFiles**: when `true`, the downloaded `.m4a` audio file is retained
+  alongside the transcript; when `false` (default) it is deleted after transcription.
+- **Note**: ASR output may differ from caption-derived transcripts. Whisper
+  hallucinates on silence, merges or splits speakers, and has no access to the
+  uploader's intended text. Use captions when available; transcribe only when
+  captions are missing or you need the raw audio interpretation.
+
 ## Settings precedence
 
 Every setting resolves the same way, highest tier first:
 
-1. Command line: `--browser`, `--profile`, `--lang`, `--output-dir`, `--node`
+1. Command line: `--browser`, `--profile`, `--lang`, `--output-dir`, `--node`, `--transcribe`
 2. Config file: `~/.config/yt-transcript/config.json`
 3. Built-in default: `firefox`, `~/.config/yt-transcript/history`
 
@@ -78,8 +110,8 @@ There are no environment variables. If a setting matters it lives in the config
 file, which is created with the defaults on first run and is meant to be read and
 edited by hand like any other skill's config.
 
-Its keys are `defaultBrowser`, `browsers`, `storageDir`, `defaultLang`. The file
-is rewritten after every run; keys the tool does not own are preserved rather
+Its keys are `defaultBrowser`, `browsers`, `storageDir`, `defaultLang`, `transcriber`.
+The file is rewritten after every run; keys the tool does not own are preserved rather
 than deleted, so hand edits and future options survive.
 
 ## Constraints and caveats
@@ -94,7 +126,10 @@ than deleted, so hand edits and future options survive.
   browsers and writes `~/.config/yt-transcript/config.json`.
 - Some videos have no captions (disabled or unavailable): no `.md` transcript
   is produced. Report that to the user instead of fabricating text.
+  **Tip**: run with `--transcribe` to use Faster-Whisper-XXL for local transcription.
 - Playlists are expanded to their individual videos, and each one is transcribed.
+- When using `--transcribe`, also requires Faster-Whisper-XXL and ffmpeg on PATH
+  (or configured via `transcriber.whisperBin` / `transcriber.ffmpegBin`).
 
 ## Testing
 
