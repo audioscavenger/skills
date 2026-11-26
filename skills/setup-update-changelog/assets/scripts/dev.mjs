@@ -235,7 +235,7 @@ async function createRelease(version) {
   );
   console.log(`  git commit -m "release v${version}"`);
   console.log(`  git tag v${version}`);
-  console.log("  git push origin main " + `v${version}`);
+  console.log(`  git push origin v${version}`);
 }
 
 async function main() {

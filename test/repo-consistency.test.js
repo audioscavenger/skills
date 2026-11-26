@@ -364,7 +364,7 @@ test("repo: update-changelog trigger table names the release phrases", () => {
   }
 });
 
-test("repo: update-changelog rejects conflicting versions and defaults to patch", () => {
+test("repo: update-changelog resolves versions by strict forward step", () => {
   const skill = fs.readFileSync(
     path.join(REPO, "skills", "update-changelog", "SKILL.md"),
     "utf8"
@@ -372,13 +372,43 @@ test("repo: update-changelog rejects conflicting versions and defaults to patch"
 
   assert.match(
     skill,
+    /`bump X and ship` names version X/,
+    "an explicit release phrase must name its version"
+  );
+  assert.match(
+    skill,
     /the omitted version defaults to a patch bump/,
     "an omitted release version must default to a patch bump"
   );
   assert.match(
     skill,
-    /Reject an explicit version that conflicts with the package version or with another named version\./,
-    "SKILL.md must reject an explicit conflicting version"
+    /A named version is valid only when it is one strict forward semantic version step from the package version/,
+    "a named version must be one strict forward step"
+  );
+  assert.match(
+    skill,
+    /A version that differs from the package version is accepted when it is a valid step\./,
+    "a valid step may differ from the package version"
+  );
+  assert.match(
+    skill,
+    /A jump of more than one component, an equal or backward version, or a malformed version is invalid\./,
+    "invalid forward steps must be defined"
+  );
+  assert.match(
+    skill,
+    /When a request names two versions, reject it unless they match\./,
+    "named versions must agree"
+  );
+  assert.match(
+    skill,
+    /Reject an invalid forward step or disagreement among the named versions in the request\./,
+    "invalid steps and disagreeing named versions must be rejected"
+  );
+  assert.match(
+    skill,
+    /Report both versions/,
+    "a rejection must report both versions"
   );
 });
 
@@ -403,7 +433,7 @@ test("repo: update-changelog confirms tag push and keeps both branches", () => {
   assert.match(skill, /## Release branch/);
   assert.match(
     skill,
-    /One branch covers promote, check, bump, sync, commit, tag, and push tag\./,
+    /One branch covers promote, check, bump, sync, commit, tag, and confirmed push tag\./,
     "release branch must cover the full release path"
   );
 });
@@ -490,4 +520,122 @@ test("repo: setup verification fails on a stale sync-version install", () => {
     /A copied sync script or sync npm script is a failed setup/,
     "manual install guide must fail on a stale sync install"
   );
+});
+
+test("repo: update-changelog gate maps every trigger to its branch", () => {
+  const skill = fs.readFileSync(
+    path.join(REPO, "skills", "update-changelog", "SKILL.md"),
+    "utf8"
+  );
+
+  const gate = skill.split("## Gate\n")[1].split("## Write-only branch")[0];
+
+  assert.match(
+    gate,
+    /\| Update the changelog, draft notes, or write notes \| Write-only branch \|/,
+    "write requests must map to the write-only branch"
+  );
+
+  for (const phrase of [
+    "bump X and ship",
+    "push and release",
+    "push and ship",
+  ]) {
+    const row = gate.split("\n").find((line) => line.includes(`\`${phrase}\``));
+
+    assert.ok(
+      row && /Release branch/.test(row),
+      `${phrase} must map to the Release branch`
+    );
+  }
+
+  assert.match(
+    skill,
+    /Anything outside the table gets no file changes, no commit, no tag, and no Release\./,
+    "a request outside the table must change nothing"
+  );
+});
+
+test("repo: update-changelog keeps commit and tag local until confirmation and pushes only the tag", () => {
+  const skill = fs.readFileSync(
+    path.join(REPO, "skills", "update-changelog", "SKILL.md"),
+    "utf8"
+  );
+
+  assert.match(
+    skill,
+    /The commit and tag stay local until the maintainer confirms/,
+    "commit and tag must stay local until confirmation"
+  );
+  assert.match(
+    skill,
+    /Name the exact tag `v<version>` and the public Gitea Release it creates/,
+    "confirmation must name the tag and the public Release"
+  );
+  assert.match(
+    skill,
+    /Do not push the tag before the maintainer confirms\./,
+    "no push may happen before confirmation"
+  );
+  assert.ok(
+    skill.includes("git push origin v<version>"),
+    "the push must send the tag only"
+  );
+  assert.ok(
+    !skill.includes("git push origin main"),
+    "the release branch must not push main"
+  );
+  assert.match(
+    skill,
+    /Push the tag only\. Leave `main` untouched by the release flow and push no branch\./,
+    "the release flow must leave main untouched"
+  );
+});
+
+test("repo: update-changelog points publication at the Gitea v-tag workflow", () => {
+  const skill = fs.readFileSync(
+    path.join(REPO, "skills", "update-changelog", "SKILL.md"),
+    "utf8"
+  );
+
+  const adr = fs.readFileSync(
+    path.join(REPO, "docs", "adr", "0005-release-anchor-and-publishing.md"),
+    "utf8"
+  );
+
+  assert.match(
+    skill,
+    /The v-tag push is the publication trigger\./,
+    "the v-tag push must remain the publication trigger"
+  );
+  assert.match(
+    skill,
+    /`\.github\/workflows\/release\.yml` is the only publisher/,
+    "the release workflow must be named as the only publisher"
+  );
+  assert.match(
+    adr,
+    /The workflow is the only publisher/,
+    "ADR 0005 must remain authoritative on publishing"
+  );
+});
+
+test("repo: release helper prints a tag-only push in both copies", () => {
+  const copies = [
+    "scripts/dev.mjs",
+    "skills/setup-update-changelog/assets/scripts/dev.mjs",
+  ];
+
+  for (const file of copies) {
+    const source = fs.readFileSync(path.join(REPO, file), "utf8");
+
+    assert.ok(
+      source.includes("git push origin v${version}"),
+      `${file} must print a tag-only push`
+    );
+    assert.ok(
+      !source.includes("git push origin main"),
+      `${file} must not print a main branch push`
+    );
+  }
 });

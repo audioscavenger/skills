@@ -243,3 +243,87 @@ test("workflows that checkout rewrite the git address and preflight first", () =
     );
   }
 });
+
+const activeLines = (content) =>
+  content
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("#"))
+    .join("\n");
+
+test("workflow: release: v-tag push is the publication trigger", () => {
+  const release = readWorkflow("release.yml");
+
+  assert.match(
+    release,
+    /on:\s*\n\s+push:\s*\n\s+tags:\s*\n\s+- "v\*"/,
+    "release.yml must run only on v* tag pushes"
+  );
+
+  for (const file of workflowFiles) {
+    if (file === "release.yml") continue;
+
+    assert.ok(
+      !activeLines(readWorkflow(file)).includes("tags:"),
+      `${file} must not publish on a tag`
+    );
+  }
+});
+
+test("workflow: release: release.yml is the only publisher under ADR 0005", () => {
+  const adr = fs.readFileSync(
+    path.join(REPO, "docs", "adr", "0005-release-anchor-and-publishing.md"),
+    "utf8"
+  );
+
+  assert.match(
+    adr,
+    /The workflow is the only publisher/,
+    "ADR 0005 must keep the workflow as the only publisher"
+  );
+
+  const publisher =
+    /gt\s+release\s+create|softprops\/action-gh-release|\bgh\s+release\b/g;
+
+  for (const file of workflowFiles) {
+    const calls = activeLines(readWorkflow(file)).match(publisher) || [];
+
+    if (file === "release.yml") {
+      assert.deepEqual(
+        calls,
+        ["gt release create"],
+        "release.yml must create the Gitea release with gt"
+      );
+    } else {
+      assert.deepEqual(calls, [], `${file} must not create a release`);
+    }
+  }
+});
+
+test("workflow: release: Gitea public instance anchors the release path", () => {
+  const content = readWorkflow("release.yml");
+
+  assert.match(
+    content,
+    /curl -sSf -o \/dev\/null https:\/\/gitea\.derewonko\.com\/api\/v1\/version/,
+    "preflight must reach the public Gitea instance"
+  );
+  assert.match(
+    content,
+    /GITEA_INSTANCE_URL: https:\/\/gitea\.derewonko\.com/,
+    "gt must target the public Gitea instance"
+  );
+  assert.match(
+    content,
+    /gt auth login[^\n]*--host https:\/\/gitea\.derewonko\.com/,
+    "gt login must target the public Gitea instance"
+  );
+  assert.match(
+    content,
+    /gt release create --no-input --repo audioscavenger\/skills/,
+    "the release must be created on the public Gitea repo"
+  );
+  assert.ok(
+    !content.includes("github.com"),
+    "no GitHub URL may publish a release"
+  );
+});
