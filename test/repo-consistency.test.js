@@ -921,7 +921,7 @@ test("repo: wiki decision record stays as history", () => {
   assert.match(record, /Published release corrections/);
 });
 
-test("repo: no ADR is added and ADR 0005 stays authoritative", () => {
+test("repo: no ADR is added beyond the settled review scope plus yt-transcribe opt-in", () => {
   const files = fs
     .readdirSync(ADR_DIR)
     .filter((file) => file.endsWith(".md"))
@@ -936,8 +936,9 @@ test("repo: no ADR is added and ADR 0005 stays authoritative", () => {
       "0004-project-meta-structure.md",
       "0005-release-anchor-and-publishing.md",
       "0006-runner-image-migration.md",
+      "0007-yt-transcribe-transcribe-opt-in.md",
     ],
-    "no ADR may be added for the settled review scope"
+    "only the yt-transcribe opt-in ADR (0007) may be added beyond the settled review scope"
   );
 
   const adr = fs.readFileSync(
