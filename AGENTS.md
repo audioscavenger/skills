@@ -54,6 +54,10 @@ Never jump from interview straight into implementation.
 pre-commit hook enforce it. The pre-commit hook also runs `npm run
 changelog:check`.
 
+## Parallel agents
+
+Never assign two parallel agents the same file. Sequence edits to shared files.
+
 ## Ticket update rule
 
 After implementing a ticket (all checkboxes checked, code committed, tests
