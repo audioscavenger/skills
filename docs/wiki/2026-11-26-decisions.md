@@ -1,90 +1,33 @@
-# 2026-11-26 Decisions
+# 2026-11-26 decisions: Gitea issues #61 to #67
 
-## Issue #61: Normalize Gitea release names to v-prefixed versions and move the headline into the release body
+## Context
 
-- **Issue URL**: https://gitea.derewonko.com/audioscavenger/skills/-/issues/61
-- **Date**: 2026-11-26
-- **Problem**: Gitea release tiles show descriptive sentences where v-prefixed versions belong. Release names come from descriptive changelog titles, causing tile reads such as "Comments on code in Frontend" instead of "v1.6.4".
-- **Solution**: Make release names exactly `v` plus version. Move release headline into release notes as the first plain paragraph before New, Improvements, Fixes, Misc. Versioned changelog files keep headline only in title front matter. Generated index maps version to headline.
-- **Implementation**:
-  - Release naming took the form `v` + version in every release location on Gitea as decided on 2026-11-26.
-  - Headline becomes first plain paragraph of release notes.
-  - update-changelog gains trigger table for `bump X and ship`, `push and release`, `push and ship`.
-  - Tag push requires confirmation.
-  - Helper scripts kept in both repo working and setup asset locations.
-  - sync-version guarded/removed when no plugin manifest exists.
-  - SKILL.md frontmatter normalizes to four fields: name, description, license: MIT, compatibility: opencode.
-  - Glossary adds Release name, headline, notes without YouTube references.
-  - Five published releases (v1.5.33, v1.5.34, v1.6.0, v1.6.1, v1.6.4) corrected manually; no changelog entry.
+On 2026-11-26, issues #61 through #67 opened in `audioscavenger/skills` on Gitea (`https://gitea.derewonko.com/audioscavenger/skills`). Issue #61 acts as the umbrella; issues #62 through #67 are its children. This page records the decisions captured in those issues in the repository's own words. It does not copy issue bodies and does not claim implementation status.
 
-## Issue #62: Normalize Release name and move Release headline into Release notes
+Issue URLs:
 
-- **Issue URL**: https://gitea.derewonko.com/audioscavenger/skills/-/issues/62
-- **Parent**: #61
-- **What to build**: Generate changelog artifacts present each release name as v plus version and open release notes with headline as first plain paragraph before groups.
-- **Acceptance criteria**:
-  - Changelog library tests assert v-prefixed release name.
-  - Changelog library tests assert release notes open with headline paragraph.
-  - Generated index maps each version to its release headline.
-  - Versioned changelog files keep headline only in title front matter.
-  - No duplicate headline inside groups.
+- #61: https://gitea.derewonko.com/audioscavenger/skills/issues/61
+- #62: https://gitea.derewonko.com/audioscavenger/skills/issues/62
+- #63: https://gitea.derewonko.com/audioscavenger/skills/issues/63
+- #64: https://gitea.derewonko.com/audioscavenger/skills/issues/64
+- #65: https://gitea.derewonko.com/audioscavenger/skills/issues/65
+- #66: https://gitea.derewonko.com/audioscavenger/skills/issues/66
+- #67: https://gitea.derewonko.com/audioscavenger/skills/issues/67
 
-## Issue #63: Add update-changelog release trigger table and release branch
+## Decisions recorded on 2026-11-26
 
-- **Issue URL**: https://gitea.derewonko.com/audioscavenger/skills/-/issues/63
-- **Parent**: #61
-- **What to build**: update-changelog cuts a release for agreed trigger phrases (`bump X and ship`, `push and release`, `push and ship`) and follows one release path while preserving write-only branch.
-- **Acceptance criteria**:
-  - Trigger table includes all three phrases.
-  - Explicitly conflicting version rejected.
-  - Omitted version defaults to patch bump.
-  - Tag push requires confirmation.
-  - Write-only branch remains available.
-  - Release branch covers promote, check, bump, sync, commit, tag, push tag.
+- Release name (issues #61, #62, #67): decided 2026-11-26 that a Gitea Release name equals `v` plus the version (for example `v1.6.4`). A descriptive sentence is never used as the name.
+- Release headline (issues #61, #62): decided 2026-11-26 that the Release headline becomes the first plain paragraph of the Release notes, before the New, Improvements, Fixes, and Misc groups. Versioned changelog files keep the headline only in `title` front matter; the generated index maps each version to its headline.
+- update-changelog triggers and release flow (issues #61, #63): decided 2026-11-26 that the trigger table contains `bump X and ship`, `push and release`, and `push and ship`; an explicitly conflicting version is rejected; an omitted version defaults to a patch bump; tag push requires confirmation; the write-only branch remains available; the release branch covers promote, check, bump, sync, commit, tag, and push tag.
+- SKILL.md frontmatter (issues #61, #64): decided 2026-11-26 that every SKILL.md begins with four core fields in order: `name`, `description`, `license: MIT`, `compatibility: opencode`. Optional invocation fields follow. `compatibility: opencode` remains a non-blocking hint.
+- Setup verification (issues #61, #65): decided 2026-11-26 that release helper scripts remain in both the repository working location and the setup asset templates; setup verification gains explicit existence checks for every installed helper; `sync-version` is guarded or removed when the target repository has no plugin manifest.
+- Glossary vocabulary (issues #61, #66): decided 2026-11-26 that the glossary gains entries for Release name, Release headline, and Release notes, with no YouTube references.
+- Published release corrections (issues #61, #67): decided 2026-11-26 that five published Gitea releases (`v1.5.33`, `v1.5.34`, `v1.6.0`, `v1.6.1`, `v1.6.4`) are corrected in place through the Gitea MCP, with bullets preserved and no changelog entry.
 
-## Issue #64: Normalize SKILL.md frontmatter order across skills
+## Working-tree note
 
-- **Issue URL**: https://gitea.derewonko.com/audioscavenger/skills/-/issues/64
-- **Parent**: #61
-- **What to build**: Every SKILL.md begins with same four core fields in order, optional invocation fields after.
-- **Acceptance criteria**:
-  - Repo consistency tests assert four core fields first in order.
-  - update-changelog remains compliant without new edits.
-  - setup-update-changelog keeps disable-model-invocation after core fields.
-  - yt-transcript gains license and compatibility.
-  - communication-style drops author and gains license and compatibility.
-  - compatibility: opencode stays non-blocking hint.
+Working tree at commit `919ae8e92c04ab231a56e17b44b730fe6b5a74c7` (2026-11-26) contained partial edits related to frontmatter and glossary changes. Run `git diff` against that commit for the exact uncommitted state. This page does not state that any issue above is complete.
 
-## Issue #65: Harden setup verification for release helper scripts
+## Superseded
 
-- **Issue URL**: https://gitea.derewonko.com/audioscavenger/skills/-/issues/65
-- **Parent**: #61
-- **What to build**: Setup verification fails loudly when installed release helper script missing and sync-version guarded/removed for repos without plugin manifest.
-- **Acceptance criteria**:
-  - Setup verification includes explicit existence checks for every installed helper script.
-  - Missing helper causes setup verification to fail.
-  - Helper scripts remain in both repo working and setup asset locations.
-  - sync-version guarded or removed when no plugin manifest exists.
-  - Repo consistency tests assert updated verification text.
-
-## Issue #66: Add GLOSSARY entries for release vocabulary
-
-- **Issue URL**: https://gitea.derewonko.com/audioscavenger/skills/-/issues/66
-- **Parent**: #61
-- **What to build**: GLOSSARY defines Release name, Release headline, and Release notes without YouTube references.
-- **Acceptance criteria**:
-  - GLOSSARY contains Release name, headline, notes.
-  - None of the three entries references YouTube.
-  - Only those three release terms added.
-
-## Issue #67: Correct five published Gitea releases in place
-
-- **Issue URL**: https://gitea.derewonko.com/audioscavenger/skills/-/issues/67
-- **Parent**: #61
-- **What to build**: Five listed Gitea releases show v-prefixed names and bodies opening with their release headline, bullets preserved, no changelog entry.
-- **Acceptance criteria**:
-  - Gitea MCP reads show v1.5.33, v1.5.34, v1.6.0, v1.6.1, v1.6.4 as release names.
-  - Each corrected body opens with its release headline.
-  - Existing bullets preserved.
-  - No changelog entry created for corrections.
-  - Gitea MCP reads verify all five releases.
+- None recorded as of 2026-11-26.
