@@ -424,3 +424,70 @@ test("repo: release trigger phrases are recorded in the decision docs", () => {
 
   assert.match(doc, /promote, check, bump, sync, commit, tag, and push tag/);
 });
+
+test("repo: changelog test copies enforce the same release contract", () => {
+  const working = fs.readFileSync(
+    path.join(REPO, "scripts", "changelog", "lib.test.mjs"),
+    "utf8"
+  );
+
+  const asset = fs.readFileSync(
+    path.join(
+      REPO,
+      "skills",
+      "setup-update-changelog",
+      "assets",
+      "scripts",
+      "changelog",
+      "lib.test.mjs"
+    ),
+    "utf8"
+  );
+
+  assert.equal(
+    asset,
+    working,
+    "setup asset changelog tests must match the working copy"
+  );
+
+  // The fixture carries a headline duplicate and a distinct bullet in both copies.
+  for (const source of [working, asset]) {
+    assert.match(source, /renderReleaseName\(/);
+    assert.match(source, /renderReleaseNotes\(/);
+    assert.match(source, /split\("\\n\\n"\)\[0\]/);
+    assert.match(source, /Object\.fromEntries\(/);
+    assert.ok(source.includes("- Comments everywhere\n- **Comments:**"));
+    assert.ok(
+      source.includes('notes.includes("- Comments everywhere\\n"), false')
+    );
+  }
+});
+
+test("repo: setup verification fails on a stale sync-version install", () => {
+  const skill = fs.readFileSync(
+    path.join(REPO, "skills", "setup-update-changelog", "SKILL.md"),
+    "utf8"
+  );
+
+  assert.match(
+    skill,
+    /a copied sync script or a `sync-version` or `check-version` entry is a failed setup/,
+    "SKILL.md must fail when sync helpers survive a manifest-free install"
+  );
+  assert.match(
+    skill,
+    /Report the offending path or script name and stop/,
+    "SKILL.md must report the stale sync install and stop"
+  );
+
+  const manual = fs.readFileSync(
+    path.join(REPO, "docs", "install-changelog-package.md"),
+    "utf8"
+  );
+
+  assert.match(
+    manual,
+    /A copied sync script or sync npm script is a failed setup/,
+    "manual install guide must fail on a stale sync install"
+  );
+});

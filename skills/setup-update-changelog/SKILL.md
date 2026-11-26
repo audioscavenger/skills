@@ -150,6 +150,8 @@ Before running any check, confirm every installed helper script exists at its ta
 
 When the target uses a plugin manifest, `scripts/sync-plugin-version.mjs` is also an installed helper and must exist. When it does not, that script must be absent and the `sync-version` and `check-version` entries must be absent from `package.json`.
 
+When the target has no plugin manifest, a copied sync script or a `sync-version` or `check-version` entry is a failed setup. Report the offending path or script name and stop.
+
 A missing installed helper script is a failed setup. Report the missing path and stop; do not run `changelog:check` against an incomplete install.
 
 When every installed helper exists, run `npm run changelog:check`. If the target has a `check` script, also offer to run it. Report:

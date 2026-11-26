@@ -15,6 +15,7 @@ import {
   renderReleaseName,
 } from "./lib.mjs";
 
+// The New group repeats the headline and carries a distinct bullet.
 const release = `---
 version: 1.2.3
 date: 2026-01-31
@@ -29,6 +30,7 @@ A short intro.
 - Chat: huge patches open without freezing the page (thanks to @someone).
 
 ### New
+- Comments everywhere
 - **Comments:** select text and comment on it.
 `;
 
@@ -42,7 +44,10 @@ test("parses front matter, intro, sections, and groups", () => {
     Fixes: [
       "Chat: huge patches open without freezing the page (thanks to @someone).",
     ],
-    New: ["**Comments:** select text and comment on it."],
+    New: [
+      "Comments everywhere",
+      "**Comments:** select text and comment on it.",
+    ],
   });
 });
 
@@ -99,8 +104,9 @@ test("renders released versions only and writes the two outputs", () => {
   assert.equal(app.includes("Legacy"), false);
   assert.equal(app.includes("Unreleased"), false);
 
+  const notes = renderReleaseNotes(loaded.releases[1]);
   assert.equal(
-    renderReleaseNotes(loaded.releases[1]),
+    notes,
     `Comments everywhere
 
 A short intro.
@@ -114,6 +120,10 @@ A short intro.
 - Chat: huge patches open without freezing the page (thanks to @someone).
 `
   );
+  assert.equal(notes.split("\n\n")[0], loaded.releases[1].title);
+  assert.equal(notes.startsWith("#"), false);
+  assert.equal(notes.includes("- Comments everywhere\n"), false);
+  assert.match(notes, /- \*\*Comments:\*\* select text and comment on it\./);
   assert.equal(renderReleaseName(loaded.releases[1]), "v1.2.3");
 
   const index = JSON.parse(renderIndex(loaded));
@@ -128,6 +138,15 @@ A short intro.
   ]);
   assert.equal(Object.hasOwn(index[1], "vscode"), false);
   assert.equal(Object.hasOwn(index[1].app, "sdk"), false);
+
+  const versionToHeadline = Object.fromEntries(
+    index.map(({ version, title }) => [version, title])
+  );
+
+  assert.deepEqual(versionToHeadline, {
+    "1.2.4": "Faster",
+    "1.2.3": "Comments everywhere",
+  });
 
   assert.deepEqual(Object.keys(renderOutputs(loaded)), [
     "CHANGELOG.md",

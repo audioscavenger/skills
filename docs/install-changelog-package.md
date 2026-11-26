@@ -45,7 +45,7 @@ Add these scripts to the target's `package.json`:
 "release": "node scripts/dev.mjs create-release"
 ```
 
-Keep `sync-version` and `check-version` if the target uses a plugin manifest.
+Keep `sync-version` and `check-version` if the target uses a plugin manifest. Without a plugin manifest, do not copy `assets/scripts/sync-plugin-version.mjs` and do not add those npm scripts. A copied sync script or sync npm script is a failed setup; report the offending path or script name and stop.
 
 ## 4. Create the changelog directory
 
