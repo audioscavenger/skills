@@ -1,7 +1,7 @@
 ---
 name: yt-transcript
 # prettier-ignore
-description: 'Fetch YouTube video transcript captions bundled ytt.js tool; no API key or credits.'
+description: 'Fetch YouTube transcripts with bundled ytt.js; no API key or credits needed.'
 license: MIT
 compatibility: opencode
 ---
