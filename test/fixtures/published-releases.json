@@ -1,0 +1,263 @@
+{
+  "source": {
+    "host": "https://gitea.derewonko.com",
+    "owner": "audioscavenger",
+    "repo": "skills",
+    "readMethod": "gitea release_read list",
+    "recordedOn": "2026-11-26"
+  },
+  "headlineSource": "changelog/index.json",
+  "note": "Published bodies and bullets are before state. Local changelog bullets at recording differ from published bullets.",
+  "releases": [
+    {
+      "version": "1.6.4",
+      "tag": "v1.6.4",
+      "name": "v1.6.4",
+      "headline": "Setup changelog in any repo",
+      "body": "Setup changelog in any repo\n\n### New\n- Setup skill: install changelog package into another repository.\n### Fixes\n- Setup skill: corrected gaps in setup-update-changelog procedure.",
+      "bullets": [
+        "Setup skill: install changelog package into another repository.",
+        "Setup skill: corrected gaps in setup-update-changelog procedure."
+      ],
+      "releaseId": 454,
+      "publishedAt": "2026-11-26T07:36:46-07:00",
+      "htmlUrl": "https://gitea.derewonko.com/audioscavenger/skills/releases/tag/v1.6.4",
+      "localIndexAtRecording": {
+        "title": "Setup changelog in any repo",
+        "bullets": [
+          {
+            "group": "new",
+            "text": "Setup skill: install the changelog package into another repository."
+          },
+          {
+            "group": "fixes",
+            "text": "Setup skill: corrected gaps in the setup-update-changelog procedure."
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.6.1",
+      "tag": "v1.6.1",
+      "name": "v1.6.1",
+      "headline": "Oxlint migration and anti-slop tooling",
+      "body": "Oxlint migration and anti-slop tooling\n\n### New\n- Vendored anti-slop Oxlint plugin under `tools/oxlint/anti-slop/` with 19 rules, shared helpers and vendored stylistic padding-line rule.\n- Local `dash/no-unicode-dash` Oxlint plugin in `tools/oxlint/dash/` for house no-em-dash rule.\n- `scripts/fix-comments.mjs` merges three or more consecutive standalone `//` comments into block comments, using real parser.\n### Improvements\n- Linting migrated ESLint Oxlint: `eslint.config.js` removed, `.oxlintrc.json` generated via `@oxlint/migrate`, `lint`/`lint:fix` scripts point at `oxlint`.\n- `@oxlint/plugins` pinned match installed Oxlint version so vendored anti-slop plugin loads.\n- `.lintstagedrc` merged OllaSieve layout: `fix-slop.mjs`, `fix-comments.mjs`, `oxlint --fix` and `prettier --write` run on staged code files.\n- `espree` promoted direct devDependency so `scripts/fix-slop.mjs` and `scripts/fix-comments.mjs` resolve parser.\n- `.prettierignore` and `.gitignore` updated exclude vendored tooling and installed skill assets.\n### Fixes\n- Removed obsolete `tools/edit.ts` OpenCode override (deprecated, never worked).\n- `scripts/fix-comments.js` converted ESM `scripts/fix-comments.mjs` so runs under repo's module system.\n### Misc\n- `tools/oxlint/` consolidates vendored anti-slop plugin and local dash plugin under one directory.\n- Several anti-slop rules downgraded `warn` in `.oxlintrc.json` still report without failing gate.",
+      "bullets": [
+        "Vendored anti-slop Oxlint plugin under `tools/oxlint/anti-slop/` with 19 rules, shared helpers and vendored stylistic padding-line rule.",
+        "Local `dash/no-unicode-dash` Oxlint plugin in `tools/oxlint/dash/` for house no-em-dash rule.",
+        "`scripts/fix-comments.mjs` merges three or more consecutive standalone `//` comments into block comments, using real parser.",
+        "Linting migrated ESLint Oxlint: `eslint.config.js` removed, `.oxlintrc.json` generated via `@oxlint/migrate`, `lint`/`lint:fix` scripts point at `oxlint`.",
+        "`@oxlint/plugins` pinned match installed Oxlint version so vendored anti-slop plugin loads.",
+        "`.lintstagedrc` merged OllaSieve layout: `fix-slop.mjs`, `fix-comments.mjs`, `oxlint --fix` and `prettier --write` run on staged code files.",
+        "`espree` promoted direct devDependency so `scripts/fix-slop.mjs` and `scripts/fix-comments.mjs` resolve parser.",
+        "`.prettierignore` and `.gitignore` updated exclude vendored tooling and installed skill assets.",
+        "Removed obsolete `tools/edit.ts` OpenCode override (deprecated, never worked).",
+        "`scripts/fix-comments.js` converted ESM `scripts/fix-comments.mjs` so runs under repo's module system.",
+        "`tools/oxlint/` consolidates vendored anti-slop plugin and local dash plugin under one directory.",
+        "Several anti-slop rules downgraded `warn` in `.oxlintrc.json` still report without failing gate."
+      ],
+      "releaseId": 446,
+      "publishedAt": "2026-11-26T07:36:46-07:00",
+      "htmlUrl": "https://gitea.derewonko.com/audioscavenger/skills/releases/tag/v1.6.1",
+      "localIndexAtRecording": {
+        "title": "Oxlint migration and anti-slop tooling",
+        "bullets": [
+          {
+            "group": "new",
+            "text": "Vendored anti-slop Oxlint plugin under `tools/oxlint/anti-slop/` with 19 rules, shared helpers and a vendored stylistic padding-line rule."
+          },
+          {
+            "group": "new",
+            "text": "Local `dash/no-unicode-dash` Oxlint plugin in `tools/oxlint/dash/` for the house no-em-dash rule."
+          },
+          {
+            "group": "new",
+            "text": "`scripts/fix-comments.mjs` merges three or more consecutive standalone `//` comments into block comments, using a real parser."
+          },
+          {
+            "group": "improvements",
+            "text": "Linting migrated from ESLint to Oxlint: `eslint.config.js` removed, `.oxlintrc.json` generated via `@oxlint/migrate`, `lint`/`lint:fix` scripts point at `oxlint`."
+          },
+          {
+            "group": "improvements",
+            "text": "`@oxlint/plugins` pinned to match the installed Oxlint version so the vendored anti-slop plugin loads."
+          },
+          {
+            "group": "improvements",
+            "text": "`.lintstagedrc` merged with the OllaSieve layout: `fix-slop.mjs`, `fix-comments.mjs`, `oxlint --fix` and `prettier --write` run on staged code files."
+          },
+          {
+            "group": "improvements",
+            "text": "`espree` promoted to a direct devDependency so `scripts/fix-slop.mjs` and `scripts/fix-comments.mjs` resolve their parser."
+          },
+          {
+            "group": "improvements",
+            "text": "`.prettierignore` and `.gitignore` updated to exclude the vendored tooling and installed skill assets."
+          },
+          {
+            "group": "fixes",
+            "text": "Removed the obsolete `tools/edit.ts` OpenCode override (deprecated, never worked)."
+          },
+          {
+            "group": "fixes",
+            "text": "`scripts/fix-comments.js` converted to ESM `scripts/fix-comments.mjs` so it runs under the repo's module system."
+          },
+          {
+            "group": "misc",
+            "text": "`tools/oxlint/` consolidates the vendored anti-slop plugin and the local dash plugin under one directory."
+          },
+          {
+            "group": "misc",
+            "text": "Several anti-slop rules downgraded to `warn` in `.oxlintrc.json` so they still report without failing the gate."
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.6.0",
+      "tag": "v1.6.0",
+      "name": "v1.6.0",
+      "headline": "Streamlined changelog management",
+      "body": "Streamlined changelog management\n\n### New\n- Per-release changelog files under `changelog/` with generated `changelog/index.json`.\n- `update-changelog` and `communication-style` skills.\n### Improvements\n- `CHANGELOG.md` now generated `changelog/*.md`.\n- `dev.mjs` provides single release flow: promote, check, bump, sync.\n- `update-changelog` guides release-note drafting git history.\n- `communication-style` filters AI patterns in all written text.\n- AGENTS.md reorganized into trigger-first sections.\n- Added install guide adopting mechanism in other repos.\n### Fixes\n- Removed obsolete OpenChamber scripts and broken imports.\n- Dropped VS Code and SDK surfaces changelog generation.\n- `## App` now required in release file.\n### Misc\n- Removed old `changelog` skill.\n- Removed canary notes, changelog card, and changed-file ratchet scripts.\n- Pre-commit hook now runs `changelog:check`.\n- Release workflow uses `changelog:check` and non-empty release notes.",
+      "bullets": [
+        "Per-release changelog files under `changelog/` with generated `changelog/index.json`.",
+        "`update-changelog` and `communication-style` skills.",
+        "`CHANGELOG.md` now generated `changelog/*.md`.",
+        "`dev.mjs` provides single release flow: promote, check, bump, sync.",
+        "`update-changelog` guides release-note drafting git history.",
+        "`communication-style` filters AI patterns in all written text.",
+        "AGENTS.md reorganized into trigger-first sections.",
+        "Added install guide adopting mechanism in other repos.",
+        "Removed obsolete OpenChamber scripts and broken imports.",
+        "Dropped VS Code and SDK surfaces changelog generation.",
+        "`## App` now required in release file.",
+        "Removed old `changelog` skill.",
+        "Removed canary notes, changelog card, and changed-file ratchet scripts.",
+        "Pre-commit hook now runs `changelog:check`.",
+        "Release workflow uses `changelog:check` and non-empty release notes."
+      ],
+      "releaseId": 444,
+      "publishedAt": "2026-11-26T07:36:45-07:00",
+      "htmlUrl": "https://gitea.derewonko.com/audioscavenger/skills/releases/tag/v1.6.0",
+      "localIndexAtRecording": {
+        "title": "Streamlined changelog management",
+        "bullets": [
+          {
+            "group": "new",
+            "text": "Per-release changelog files under `changelog/` with a generated `changelog/index.json`."
+          },
+          {
+            "group": "new",
+            "text": "`update-changelog` and `communication-style` skills."
+          },
+          {
+            "group": "improvements",
+            "text": "`CHANGELOG.md` is now generated from `changelog/*.md`."
+          },
+          {
+            "group": "improvements",
+            "text": "`dev.mjs` provides a single release flow: promote, check, bump, sync."
+          },
+          {
+            "group": "improvements",
+            "text": "`update-changelog` guides release-note drafting from git history."
+          },
+          {
+            "group": "improvements",
+            "text": "`communication-style` filters AI patterns in all written text."
+          },
+          {
+            "group": "improvements",
+            "text": "AGENTS.md reorganized into trigger-first sections."
+          },
+          {
+            "group": "improvements",
+            "text": "Added an install guide for adopting the mechanism in other repos."
+          },
+          {
+            "group": "fixes",
+            "text": "Removed obsolete OpenChamber scripts and broken imports."
+          },
+          {
+            "group": "fixes",
+            "text": "Dropped VS Code and SDK surfaces from changelog generation."
+          },
+          {
+            "group": "fixes",
+            "text": "`## App` is now required in every release file."
+          },
+          {
+            "group": "misc",
+            "text": "Removed the old `changelog` skill."
+          },
+          {
+            "group": "misc",
+            "text": "Removed canary notes, changelog card, and changed-file ratchet scripts."
+          },
+          {
+            "group": "misc",
+            "text": "Pre-commit hook now runs `changelog:check`."
+          },
+          {
+            "group": "misc",
+            "text": "Release workflow uses `changelog:check` and non-empty release notes."
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.5.34",
+      "tag": "v1.5.34",
+      "name": "v1.5.34",
+      "headline": "Removed redundant comments and duplicate filename checks from `yt-transcript`",
+      "body": "Removed redundant comments and duplicate filename checks from `yt-transcript`\n\n### Improvements\n- `selectVttFiles` no longer repeats `.vtt` and `subs` prefix tests `idFromFileName` already performs, and `idFromFileName` now anchors its slug pattern like legacy pattern beside it.\n### Fixes\n- fix narrative appeared twice, once in doc comment and call site, down one line each.",
+      "bullets": [
+        "`selectVttFiles` no longer repeats `.vtt` and `subs` prefix tests `idFromFileName` already performs, and `idFromFileName` now anchors its slug pattern like legacy pattern beside it.",
+        "fix narrative appeared twice, once in doc comment and call site, down one line each."
+      ],
+      "releaseId": 443,
+      "publishedAt": "2026-11-26T07:36:45-07:00",
+      "htmlUrl": "https://gitea.derewonko.com/audioscavenger/skills/releases/tag/v1.5.34",
+      "localIndexAtRecording": {
+        "title": "Removed redundant comments and duplicate filename checks from `yt-transcript`",
+        "bullets": [
+          {
+            "group": "improvements",
+            "text": "`selectVttFiles` no longer repeats the `.vtt` and `subs` prefix tests that `idFromFileName` already performs, and `idFromFileName` now anchors its slug pattern like the legacy pattern beside it."
+          },
+          {
+            "group": "fixes",
+            "text": "The fix narrative that appeared twice, once in the doc comment and again at the call site, is down to one line each."
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.5.33",
+      "tag": "v1.5.33",
+      "name": "v1.5.33",
+      "headline": "Added a repo-consistency test and sharpened AGENTS.md changelog pointer",
+      "body": "Added a repo-consistency test and sharpened AGENTS.md changelog pointer\n\n### New\n- Added repo-consistency test fails when `CHANGELOG.md` entry is left in `## Unreleased`.\n### Improvements\n- Sharpened `AGENTS.md` changelog pointer name `docs/repo-rules.md` \"Versioning and releases\" authority where stamp goes.",
+      "bullets": [
+        "Added repo-consistency test fails when `CHANGELOG.md` entry is left in `## Unreleased`.",
+        "Sharpened `AGENTS.md` changelog pointer name `docs/repo-rules.md` \"Versioning and releases\" authority where stamp goes."
+      ],
+      "releaseId": 442,
+      "publishedAt": "2026-11-26T07:36:45-07:00",
+      "htmlUrl": "https://gitea.derewonko.com/audioscavenger/skills/releases/tag/v1.5.33",
+      "localIndexAtRecording": {
+        "title": "Added a repo-consistency test and sharpened AGENTS.md changelog pointer",
+        "bullets": [
+          {
+            "group": "new",
+            "text": "Added a repo-consistency test that fails when a `CHANGELOG.md` entry is left in `## Unreleased`."
+          },
+          {
+            "group": "improvements",
+            "text": "Sharpened the `AGENTS.md` changelog pointer to name `docs/repo-rules.md` \"Versioning and releases\" as the authority for where a stamp goes."
+          }
+        ]
+      }
+    }
+  ]
+}
