@@ -940,3 +940,24 @@ test("repo: legacy cmd files stay deleted", () => {
     assert.equal(tracked.stdout.trim(), "", `${file} must stay untracked`);
   }
 });
+
+test("repo: changelog lib.test.mjs copies stay byte-identical", () => {
+  const workingPath = path.join(REPO, "scripts", "changelog", "lib.test.mjs");
+
+  const assetPath = path.join(
+    REPO,
+    "skills",
+    "setup-update-changelog",
+    "assets",
+    "scripts",
+    "changelog",
+    "lib.test.mjs"
+  );
+
+  // Compare encoded bytes so invalid UTF-8 cannot mask a difference.
+  assert.equal(
+    fs.readFileSync(assetPath).toString("base64"),
+    fs.readFileSync(workingPath).toString("base64"),
+    "skills/setup-update-changelog/assets/scripts/changelog/lib.test.mjs must be byte-identical to scripts/changelog/lib.test.mjs"
+  );
+});
