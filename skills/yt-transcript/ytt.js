@@ -60,7 +60,69 @@ function normalizeConfig(cfg, detect = detectBrowserProfile) {
     browsers.push({ name: defaultBrowser, profile: detect(defaultBrowser) });
   }
 
-  return { ...raw, defaultBrowser, browsers, storageDir, defaultLang };
+  // transcriber object with 6 properties
+  const KNOWN_MODELS = [
+    "tiny",
+    "tiny.en",
+    "base",
+    "base.en",
+    "small",
+    "small.en",
+    "medium",
+    "medium.en",
+    "large-v1",
+    "large-v2",
+    "large-v3",
+    "large-v3-turbo",
+    "distil-large-v2",
+    "distil-large-v3",
+    "distil-medium.en",
+    "distil-small.en",
+  ];
+
+  const rawTranscriber =
+    raw.transcriber &&
+    typeof raw.transcriber === "object" &&
+    !Array.isArray(raw.transcriber)
+      ? raw.transcriber
+      : {};
+
+  const transcriber = {
+    whisper:
+      typeof rawTranscriber.whisper === "string" && rawTranscriber.whisper
+        ? rawTranscriber.whisper
+        : "Faster-Whisper-XXL",
+    ffmpegBin:
+      typeof rawTranscriber.ffmpegBin === "string"
+        ? rawTranscriber.ffmpegBin
+        : null,
+    whisperBin:
+      typeof rawTranscriber.whisperBin === "string"
+        ? rawTranscriber.whisperBin
+        : null,
+    model:
+      typeof rawTranscriber.model === "string" && rawTranscriber.model
+        ? rawTranscriber.model
+        : "large-v3-turbo",
+    keepMediaFiles:
+      typeof rawTranscriber.keepMediaFiles === "boolean"
+        ? rawTranscriber.keepMediaFiles
+        : false,
+    knownModels:
+      Array.isArray(rawTranscriber.knownModels) &&
+      rawTranscriber.knownModels.length === KNOWN_MODELS.length
+        ? rawTranscriber.knownModels
+        : KNOWN_MODELS,
+  };
+
+  return {
+    ...raw,
+    defaultBrowser,
+    browsers,
+    storageDir,
+    defaultLang,
+    transcriber,
+  };
 }
 
 function loadConfig() {
@@ -98,12 +160,40 @@ function resolveSettings(opts, cfg, detect = detectBrowserProfile) {
   const entry = (cfg.browsers || []).find((b) => b && b.name === browser);
   const profile = opts.profile || (entry && entry.profile) || detect(browser);
 
+  // pass through transcriber settings
+  const transcriber = cfg.transcriber || {
+    whisper: "Faster-Whisper-XXL",
+    ffmpegBin: null,
+    whisperBin: null,
+    model: "large-v3-turbo",
+    keepMediaFiles: false,
+    knownModels: [
+      "tiny",
+      "tiny.en",
+      "base",
+      "base.en",
+      "small",
+      "small.en",
+      "medium",
+      "medium.en",
+      "large-v1",
+      "large-v2",
+      "large-v3",
+      "large-v3-turbo",
+      "distil-large-v2",
+      "distil-large-v3",
+      "distil-medium.en",
+      "distil-small.en",
+    ],
+  };
+
   return {
     storageDir,
     lang: opts.lang || cfg.defaultLang || null,
     nodeRuntime: "node:" + (opts.nodePath || process.execPath),
     cookieArg: profile ? `${browser}:${profile}` : browser,
     transcribe: opts.transcribe || false,
+    transcriber,
   };
 }
 
