@@ -7,6 +7,18 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+
+const PRETTIER = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+  "node_modules",
+  "prettier",
+  "bin",
+  "prettier.cjs"
+);
 
 export const GROUPS = ["New", "Improvements", "Fixes", "Misc"];
 
@@ -310,8 +322,8 @@ const groupsToJson = (groups) => {
 };
 
 /** `changelog/index.json`: released versions only, newest first. */
-export const renderIndex = ({ releases }) =>
-  `${JSON.stringify(
+export const renderIndex = ({ releases }) => {
+  const json = JSON.stringify(
     releases.map((release) => ({
       version: release.version,
       date: release.date,
@@ -321,7 +333,30 @@ export const renderIndex = ({ releases }) =>
     })),
     null,
     2
-  )}\n`;
+  );
+
+  // `JSON.stringify` never folds short single-element arrays, but Prettier
+  // does. Run the JSON through Prettier so the generated file is
+  // Prettier-clean and `format:check` and `changelog:check` agree.
+  const result = spawnSync(
+    "node",
+    [PRETTIER, "--stdin-filepath", "changelog/index.json"],
+    {
+      input: json,
+      encoding: "utf8",
+    }
+  );
+
+  if (result.error || result.status !== 0) {
+    throw new Error(
+      `prettier failed to format changelog/index.json: ${
+        result.error?.message ?? result.stderr?.toString() ?? ""
+      }`
+    );
+  }
+
+  return result.stdout;
+};
 
 /**
  * Every generated file, keyed by path relative to the repo root.
