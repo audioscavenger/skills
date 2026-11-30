@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.6.32] - 2026-11-30
+
+### New
+
+- Implement findFasterWhisperBinary and precheck
+- Binary detection + precheck (#51)
+- Code split lib/transcribe.js + transcribe path (#50)
+- Add transcriber object to config schema
+
+### Fixes
+
+- Quote SKILL.md descriptions with unescaped colon
+
+### Misc
+
+- Update SKILL.md for --transcribe flag
+- Implement buildTranscribeArgs and runTranscriber per spike #48
+- Ticket #47: ADR supersession + glossary update yt-transcript --transcribe
+- Tighten yt-transcript description wording
+
 ## [1.6.23] - 2026-11-26
 
 ### New
