@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+"use strict";
+
 /*
  * ytt.js - fetch a YouTube video's transcript (captions -> plain text).
  *

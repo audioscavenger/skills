@@ -1,3 +1,5 @@
+"use strict";
+
 /*
  * Unit tests for ytt.js's settings and caption-policy layers.
  *

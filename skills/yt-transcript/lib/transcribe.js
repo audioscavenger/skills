@@ -1,3 +1,5 @@
+"use strict";
+
 /*
  * lib/transcribe.js - transcription helpers using Faster-Whisper-XXL.
  *
@@ -7,6 +9,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { spawn } = require("child_process");
 
 // WHISPER_BINARY_NAME: Faster-Whisper-XXL ships one executable name per
 // platform.
@@ -35,36 +38,6 @@ const WHISPER_BIN_HINT =
 // WHISPER_DOWNLOAD_URL: where to get Faster-Whisper-XXL when not bundled or configured.
 const WHISPER_DOWNLOAD_URL =
   "https://github.com/Purfview/whisper-standalone-win/releases";
-
-/**
- * Find an executable on PATH.
- * @param {string} binaryName - Name of the executable (e.g., "ffmpeg")
- * @returns {string|null} Absolute path to executable, or null if not found
- */
-function findOnPath(binaryName) {
-  const pathDirs = (process.env.PATH || "").split(path.delimiter);
-  const candidates = [binaryName];
-
-  if (process.platform === "win32") {
-    candidates.push(
-      `${binaryName}.exe`,
-      `${binaryName}.cmd`,
-      `${binaryName}.bat`
-    );
-  }
-
-  for (const dir of pathDirs) {
-    for (const candidate of candidates) {
-      const fullPath = path.join(dir, candidate);
-
-      if (fs.existsSync(fullPath)) {
-        return path.resolve(fullPath);
-      }
-    }
-  }
-
-  return null;
-}
 
 /**
  * Locate the Faster-Whisper-XXL binary.
@@ -151,30 +124,22 @@ function precheck(config) {
     );
   }
 
-  // Validate ffmpegBin exists or is on PATH (ADR 0001 only restricts whisper
-  // binary; ffmpeg stays PATH-searchable).
+  // Validate ffmpegBin exists (config-only, no PATH search per ADR 0001)
 
   const { ffmpegBin } = transcriber;
 
-  let ffmpegPath;
+  if (!ffmpegBin) {
+    return new Error(
+      `ffmpeg not configured. Set transcriber.ffmpegBin in config.json to the full path.`
+    );
+  }
 
-  if (ffmpegBin) {
-    if (!fs.existsSync(ffmpegBin)) {
-      return new Error(
-        `ffmpeg not found at transcriber.ffmpegBin: ${ffmpegPath}`
-      );
-    }
+  const ffmpegPath = ffmpegBin;
 
-    ffmpegPath = ffmpegBin;
-  } else {
-    ffmpegPath = findOnPath("ffmpeg");
-
-    if (!ffmpegPath) {
-      return new Error(
-        "ffmpeg not found on PATH. Install ffmpeg or set " +
-          "transcriber.ffmpegBin in config.json to the full path."
-      );
-    }
+  if (!fs.existsSync(ffmpegPath)) {
+    return new Error(
+      `ffmpeg not found at transcriber.ffmpegBin: ${ffmpegPath}`
+    );
   }
 
   try {
@@ -240,7 +205,7 @@ function buildTranscribeArgs(
  */
 async function runTranscriber(binaryPath, argObj) {
   return new Promise((resolve, reject) => {
-    const proc = require("child_process").spawn(binaryPath, argObj.args, {
+    const proc = spawn(binaryPath, argObj.args, {
       stdio: ["ignore", "pipe", "pipe"],
     });
 

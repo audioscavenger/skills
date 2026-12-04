@@ -1,3 +1,5 @@
+"use strict";
+
 /*
  * End-to-end tests for the ytt.js CLI: what it reads, and what it leaves in
  * ~/.config/yt-transcript/config.json.

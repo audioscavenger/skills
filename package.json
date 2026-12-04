@@ -18,11 +18,12 @@
     "test": "node --test",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
+    "arch:lint": "node scripts/arch-lint.js",
     "format": "prettier --ignore-unknown --write .",
     "format:check": "prettier --ignore-unknown --check .",
     "slop": "node scripts/fix-slop.mjs",
     "slop:check": "node scripts/fix-slop.mjs --check skills test scripts",
-    "check": "npm run lint && npm run format:check && npm run slop:check && npm test",
+    "check": "npm run lint && npm run arch:lint && npm run format:check && npm run slop:check && npm test",
     "sync-version": "node scripts/sync-plugin-version.mjs",
     "check-version": "node scripts/sync-plugin-version.mjs --check",
     "prepare": "husky"
