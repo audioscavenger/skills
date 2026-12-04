@@ -1,7 +1,7 @@
 ---
 name: yt-transcript
 # prettier-ignore
-description: 'Fetch YouTube transcripts with bundled ytt.js; no API key or credits needed.'
+description: 'Fetch YouTube transcripts with bundled ytt.js; no API key or credits needed. Opt-in local audio transcription via --transcribe (Faster-Whisper-XXL).'
 license: MIT
 compatibility: opencode
 ---
@@ -11,6 +11,7 @@ compatibility: opencode
 Fetches a YouTube video's transcript locally with `ytt.js` (a Node.js wrapper around yt-dlp
 that is already on PATH). No API key, no credits, no network service beyond
 YouTube itself. Relies on browser cookies from the local user's browser profile.
+Opt-in local audio transcription (Faster-Whisper-XXL) via `--transcribe`.
 
 ## When to use
 
@@ -49,9 +50,10 @@ If stdout is empty, the video had no usable captions.
 
 ## What "transcript" means here
 
-By default this tool does not transcribe audio. It is not a speech-to-text engine
-and has no model behind it. It downloads captions that already exist on YouTube
-and converts them to plain text. Which track it takes, in order:
+By default this tool downloads captions that already exist on YouTube and
+converts them to plain text; it does not transcribe audio unless you pass
+`--transcribe` (see "Local transcription (opt-in)" below). Which track it
+takes, in order:
 
 1. **The author's captions**, when the uploader supplied them. Most faithful,
    and the only track guaranteed to be the speaker's own words.
@@ -60,8 +62,9 @@ and converts them to plain text. Which track it takes, in order:
 3. **Never a machine-translated track.** Somebody's words rendered into a
    language the speaker did not use are excluded on purpose.
 
-A video whose creator disabled captions has no transcript. That is a fact to
-report, never a gap to paper over with invented text.
+A video whose creator disabled captions has no caption transcript. That is a
+fact to report, never a gap to paper over with invented text. Only the opt-in
+`--transcribe` path can recover it, from the audio.
 
 Language defaults to whatever the video is in (the author's language). Pass
 `--lang <code>`, or save `defaultLang` in the config file, to ask for a

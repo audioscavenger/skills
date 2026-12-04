@@ -20,19 +20,16 @@ Add a `--transcribe` flag to `yt-transcript` that enables audio transcription as
 explicit opt-in. The default behavior remains unchanged: download caption tracks only,
 fail when no captions exist.
 
-When `--transcribe` is provided:
-
-- If caption tracks exist, prefer them (same as default behavior)
-- If no caption tracks exist, fall back to speech-to-text transcription
-- Output is clearly labeled in frontmatter as `source: transcription` vs `source: captions`
-- The term "transcript" in output filenames and CLI help continues to mean
-  caption-derived output; transcription output uses distinct labeling
+When `--transcribe` is provided, it takes over the run completely: the tool transcribes
+audio via speech-to-text and never downloads caption tracks. The two modes are mutually
+exclusive - captions and transcription never mix, and there is no fallback from one to
+the other.
 
 ## Consequences
 
 - Default behavior unchanged - existing scripts and workflows see no difference
-- Opt-in transcription available for videos without captions
-- Output provenance is explicit in frontmatter (`source` field)
+- Opt-in transcription works for any video, with or without captions, and produces
+  speech-to-text output directly from audio
 - No heavy dependency added to default path; transcription dependencies loaded only
   when `--transcribe` is used
 - GLOSSARY.md updated: "Transcript" remains caption-derived; "Transcription" added
@@ -47,19 +44,19 @@ When no captions exist, automatically transcribe audio without user action.
 
 - Violates principle of least surprise: a tool named for transcripts would
   silently produce speech-to-text output
-- No provenance signal in default output - callers cannot distinguish caption
-  vs transcription without parsing frontmatter
+- Output provenance becomes ambiguous in the default path
 - Adds transcription dependencies to every invocation
 
 ### Option 2: Opt-in `--transcribe` flag (chosen)
 
-Transcription only when explicitly requested via `--transcribe`.
+Transcription only when explicitly requested via `--transcribe`, as a complete
+takeover of the run.
 **Chosen** because:
 
 - Preserves default behavior exactly - zero surprise for existing users
 - Explicit opt-in makes provenance intentional and visible
 - Transcription dependencies lazy-loaded only when flag present
-- Frontmatter `source` field makes output type programmatically inspectable
+- Mutually exclusive modes keep output provenance unambiguous by construction
 
 ## References
 

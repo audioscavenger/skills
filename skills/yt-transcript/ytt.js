@@ -44,6 +44,32 @@ const CONFIG_FILE = path.join(CONFIG_DIR, "config.json");
 const DEFAULT_STORAGE = path.join(CONFIG_DIR, "history");
 
 /*
+  KNOWN_MODELS: the Faster-Whisper-XXL models a config may name in
+  transcriber.model. The single source for the default written into config.json
+  (normalizeConfig) and for the fallback used when a config has no transcriber
+  (resolveSettings), so the two can never disagree. Read-only: consumers get
+  the same array.
+*/
+const KNOWN_MODELS = Object.freeze([
+  "tiny",
+  "tiny.en",
+  "base",
+  "base.en",
+  "small",
+  "small.en",
+  "medium",
+  "medium.en",
+  "large-v1",
+  "large-v2",
+  "large-v3",
+  "large-v3-turbo",
+  "distil-large-v2",
+  "distil-large-v3",
+  "distil-medium.en",
+  "distil-small.en",
+]);
+
+/*
   ---------------------------------------------------------------------------
   Config
   ---------------------------------------------------------------------------
@@ -67,25 +93,6 @@ function normalizeConfig(cfg, detect = detectBrowserProfile) {
   }
 
   // transcriber object with 6 properties
-  const KNOWN_MODELS = [
-    "tiny",
-    "tiny.en",
-    "base",
-    "base.en",
-    "small",
-    "small.en",
-    "medium",
-    "medium.en",
-    "large-v1",
-    "large-v2",
-    "large-v3",
-    "large-v3-turbo",
-    "distil-large-v2",
-    "distil-large-v3",
-    "distil-medium.en",
-    "distil-small.en",
-  ];
-
   const rawTranscriber = isPlainObject(raw.transcriber) ? raw.transcriber : {};
 
   const transcriber = {
@@ -158,31 +165,21 @@ function resolveSettings(opts, cfg, detect = detectBrowserProfile) {
   const entry = (cfg.browsers || []).find((b) => b && b.name === browser);
   const profile = opts.profile || (entry && entry.profile) || detect(browser);
 
-  // pass through transcriber settings
-  const transcriber = cfg.transcriber || {
+  // pass through transcriber settings; without a transcriber in the config,
+  // fall back to the same defaults normalizeConfig would have written
+  const baseTranscriber = cfg.transcriber || {
     whisper: "Faster-Whisper-XXL",
     ffmpegBin: null,
     whisperBin: null,
     model: "large-v3-turbo",
     keepMediaFiles: false,
-    knownModels: [
-      "tiny",
-      "tiny.en",
-      "base",
-      "base.en",
-      "small",
-      "small.en",
-      "medium",
-      "medium.en",
-      "large-v1",
-      "large-v2",
-      "large-v3",
-      "large-v3-turbo",
-      "distil-large-v2",
-      "distil-large-v3",
-      "distil-medium.en",
-      "distil-small.en",
-    ],
+    knownModels: KNOWN_MODELS,
+  };
+
+  // CLI --model overrides config transcriber.model
+  const transcriber = {
+    ...baseTranscriber,
+    model: opts.model || baseTranscriber.model,
   };
 
   return {
@@ -580,6 +577,8 @@ function buildTranscriptMd(opts) {
   lines.push("author: " + yamlString(opts.author || ""));
   lines.push("lang: " + (opts.lang ? yamlString(opts.lang) : "null"));
   lines.push("description: " + yamlString(opts.description || ""));
+
+  if (opts.source) lines.push("source: " + yamlString(opts.source));
   lines.push("---");
   lines.push("");
   lines.push(opts.transcript || "");
@@ -714,6 +713,10 @@ function usage() {
     "          --transcribe      force audio transcription with Faster-Whisper-XXL (bypasses caption capture)"
   );
   console.log(
+    "          --model <name>    whisper model; one of: " +
+      KNOWN_MODELS.join(", ")
+  );
+  console.log(
     "          --browser <name>  use browser cookies; firefox (default)"
   );
   console.log(
@@ -746,6 +749,7 @@ function parseArgs(argv) {
     outputDir: null,
     scanBrowsers: false,
     transcribe: false,
+    model: null,
     urls: [],
     usage: false,
   };
@@ -770,7 +774,18 @@ function parseArgs(argv) {
     )
       opts.scanBrowsers = true;
     else if (a === "--transcribe") opts.transcribe = true;
-    else if (a === "--subs") {
+    else if (a === "--model") {
+      const m = argv[++i];
+
+      if (!KNOWN_MODELS.includes(m)) {
+        console.error(
+          `Invalid model: "${m}". Allowed: ${KNOWN_MODELS.join(", ")}`
+        );
+        process.exit(1);
+      }
+
+      opts.model = m;
+    } else if (a === "--subs") {
       /* default, ignored */
     } else opts.urls.push(a);
   }
@@ -854,7 +869,15 @@ function runCaptionPath(opts, settings) {
     return true;
   };
 
-  const needProcess = (id) => opts.force || !hasVtt(id) || !indexComplete(id);
+  // guard: if index has transcribed entry, require --force to re-caption
+  const needProcess = (id) => {
+    const e = indexById.get(id);
+
+    if (e && e.source === "transcribed" && !opts.force) return false;
+
+    return opts.force || !hasVtt(id) || !indexComplete(id);
+  };
+
   const anyNeed = requestedIds.some(needProcess) || opts.force;
 
   // Collect metadata only when at least one video needs processing.
@@ -1019,6 +1042,7 @@ function runCaptionPath(opts, settings) {
         lang: langForFile,
         description,
         transcript,
+        source: "captions",
       });
 
       fs.writeFileSync(mdPath, mdContent);
@@ -1035,6 +1059,7 @@ function runCaptionPath(opts, settings) {
         lang: langForFile,
         file: mdName,
         vtt: targetVttName,
+        source: "captions",
       };
 
       indexById.set(id, entry);
@@ -1112,11 +1137,7 @@ async function runTranscribePath(opts, settings) {
     process.exit(1);
   }
 
-  try {
-    fs.mkdirSync(outputDir, { recursive: true });
-  } catch {
-    /* ignore */
-  }
+  fs.mkdirSync(outputDir, { recursive: true });
 
   // expand playlists
   let allUrls = [];
@@ -1140,19 +1161,19 @@ async function runTranscribePath(opts, settings) {
       return false;
     });
 
-  // load existing index
+  // load existing index. A damaged one is rebuilt from scratch, so the user
+  // is told why their earlier entries are about to disappear from it.
+  const indexPath = path.join(outputDir, "index.json");
   let indexEntries = [];
 
   try {
-    if (fs.existsSync(path.join(outputDir, "index.json"))) {
-      const parsed = JSON.parse(
-        fs.readFileSync(path.join(outputDir, "index.json"), "utf8")
-      );
+    if (fs.existsSync(indexPath)) {
+      const parsed = JSON.parse(fs.readFileSync(indexPath, "utf8"));
 
       if (Array.isArray(parsed)) indexEntries = parsed;
     }
-  } catch {
-    indexEntries = [];
+  } catch (err) {
+    console.error(`Warning: ignoring unreadable ${indexPath}: ${err.message}`);
   }
 
   const indexById = new Map(
@@ -1173,8 +1194,14 @@ async function runTranscribePath(opts, settings) {
     return true;
   };
 
-  const needProcess = (id) =>
-    opts.force || !hasTranscript(id) || !indexComplete(id);
+  // guard: if index has caption entry, require --force to re-transcribe
+  const needProcess = (id) => {
+    const e = indexById.get(id);
+
+    if (e && e.source === "captions" && !opts.force) return false;
+
+    return opts.force || !hasTranscript(id) || !indexComplete(id);
+  };
 
   const anyNeed = requestedIds.some(needProcess) || opts.force;
 
@@ -1188,9 +1215,6 @@ async function runTranscribePath(opts, settings) {
       settings.cookieArg
     );
   }
-
-  const playlistFile = path.join(TMP, "ytt.playlist.txt");
-  fs.writeFileSync(playlistFile, allUrls.join("\n") + "\n");
 
   const allCached =
     requestedIds.length > 0 && requestedIds.every(hasTranscript);
@@ -1222,8 +1246,13 @@ async function runTranscribePath(opts, settings) {
         continue;
       }
 
+      // Compute slug from metadata (fetched earlier) before downloading audio
+      const meta = metadataMap.get(id) || {};
+      const title = meta.title || "";
+      const slug = title ? slugify(title) : `video-${id}`;
+
       // Download audio
-      const audioFileName = `subs-${id}.m4a`;
+      const audioFileName = `subs-${slug}-${id}.m4a`;
       const audioPath = path.join(outputDir, audioFileName);
 
       const ytdlpArgs = [
@@ -1263,7 +1292,8 @@ async function runTranscribePath(opts, settings) {
         audioPath,
         outputDir,
         model,
-        settings
+        settings,
+        settings.lang || "auto"
       );
 
       let result;
@@ -1275,17 +1305,14 @@ async function runTranscribePath(opts, settings) {
         process.exit(1);
       }
 
-      // Read transcript
-      const transcript = fs.readFileSync(result.txtPath, "utf8");
+      // Use transcript text from runTranscriber (already read from .txt file)
+      const transcript = result.text;
 
-      // Get metadata
-      const meta = metadataMap.get(id) || {};
-      const title = meta.title || "";
+      // Get metadata (already fetched, slug already computed above)
       const description = firstParagraph(meta.description || "", 300);
       const author = meta.author || "";
       const url = u;
 
-      const slug = title ? slugify(title) : `video-${id}`;
       const langForFile = lang || result.lang || "auto";
 
       // Write MD
@@ -1299,6 +1326,7 @@ async function runTranscribePath(opts, settings) {
         lang: langForFile,
         description: firstParagraph(description, 300),
         transcript,
+        source: "transcribed",
       });
 
       fs.writeFileSync(mdPath, mdContent);
@@ -1315,8 +1343,12 @@ async function runTranscribePath(opts, settings) {
       if (fs.existsSync(srcVttPath) && srcVttPath !== targetVttPath) {
         try {
           fs.renameSync(srcVttPath, targetVttPath);
-        } catch {
-          /* ignore */
+        } catch (err) {
+          // Not fatal: the index points at the slug name either way, and the
+          // transcript .md was already written from the source file.
+          console.error(
+            `Warning: could not rename ${srcVttPath} to ${targetVttPath}: ${err.message}`
+          );
         }
       }
 
@@ -1343,10 +1375,15 @@ async function runTranscribePath(opts, settings) {
     if (!transcriber.keepMediaFiles) {
       for (const f of fs.readdirSync(outputDir)) {
         if (f.endsWith(".m4a")) {
+          const audioPath = path.join(outputDir, f);
+
           try {
-            fs.unlinkSync(path.join(outputDir, f));
-          } catch {
-            /* ignore */
+            fs.unlinkSync(audioPath);
+          } catch (err) {
+            // Not fatal: the transcript is done; only disk space is at stake.
+            console.error(
+              `Warning: could not delete ${audioPath}: ${err.message}`
+            );
           }
         }
       }
@@ -1362,37 +1399,31 @@ async function runTranscribePath(opts, settings) {
     }
 
     try {
-      fs.writeFileSync(
-        path.join(outputDir, "index.json"),
-        JSON.stringify(finalEntries, null, 2) + "\n",
-        "utf8"
-      );
-    } catch {
-      /* ignore */
+      fs.writeFileSync(indexPath, JSON.stringify(finalEntries, null, 2) + "\n");
+    } catch (err) {
+      // Without the index the next run sees every video as missing and
+      // transcribes it all again, so this must not pass silently.
+      throw new Error(`Could not write ${indexPath}: ${err.message}`, {
+        cause: err,
+      });
     }
   } else {
     // fully cached: --dump reads transcript
     if (opts.dump) {
       for (const id of requestedIds) {
-        let mdPath = null;
+        const f = fs
+          .readdirSync(outputDir)
+          .find((x) =>
+            new RegExp(
+              "subs-.*-" + id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\.md$"
+            ).test(x)
+          );
 
-        try {
-          const f = fs
-            .readdirSync(outputDir)
-            .find((x) =>
-              new RegExp(
-                "subs-.*-" +
-                  id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") +
-                  "\\.md$"
-              ).test(x)
-            );
+        if (!f) continue;
 
-          if (f) mdPath = path.join(outputDir, f);
-        } catch {
-          /* ignore */
-        }
+        const mdPath = path.join(outputDir, f);
 
-        if (mdPath && fs.existsSync(mdPath)) {
+        if (fs.existsSync(mdPath)) {
           const content = fs.readFileSync(mdPath, "utf8");
           const parts = content.split(/^---$/m);
 
@@ -1474,10 +1505,22 @@ async function main() {
   The CLI runs only when this file is the entry point; requiring it (tests)
   must not kick off a download. Exported: the settings and caption-policy
   layers are where the rules worth pinning down live.
+
+  A failure that reaches here is reported the way the rest of the CLI reports
+  one, as a line on stderr and a non-zero exit, not as a stack trace. The
+  cause is printed too: it carries the filesystem's own reason (EACCES, ...).
 */
-if (require.main === module) main();
+if (require.main === module) {
+  main().catch((err) => {
+    console.error(err.message);
+
+    if (err.cause) console.error("Caused by:", err.cause.message);
+    process.exit(1);
+  });
+}
 
 module.exports = {
+  KNOWN_MODELS,
   normalizeConfig,
   resolveSettings,
   buildYtdlpArgs,
@@ -1489,6 +1532,7 @@ module.exports = {
   ytDlpEnv,
   idFromFileName,
   selectVttFiles,
+  parseArgs,
   // transcribe module re-exports
   findFasterWhisperBinary: transcribe.findFasterWhisperBinary,
   precheck: transcribe.precheck,

@@ -176,3 +176,48 @@ test("skill:yt-transcript: cli: --scan-browsers reports no browsers in an empty 
   assert.match(r.stdout, /Detected browsers:/);
   assert.equal(readConfig(home).defaultBrowser, "firefox");
 });
+
+test("skill:yt-transcript: cli: --transcribe fails loudly when the storage dir cannot be created", (t) => {
+  /*
+    Regression: the transcribe path used to swallow this and carry on, so
+    every later write failed with no word about the real cause. A directory
+    under a regular file cannot be created on any platform.
+  */
+  const home = sandboxHome(t);
+  const blocker = path.join(home, "blocker");
+  const outputDir = path.join(blocker, "sub");
+  fs.writeFileSync(blocker, "", "utf8");
+
+  const r = run(home, ["--transcribe", "--output-dir", outputDir, URL]);
+
+  assert.notEqual(r.status, 0);
+  assert.ok(
+    r.stderr.includes(outputDir),
+    `the failing path should be named, got: ${r.stderr}`
+  );
+  assert.doesNotMatch(
+    r.stderr,
+    /Faster-Whisper-XXL/,
+    "the run must stop at the mkdir, not reach the transcriber precheck"
+  );
+  assert.doesNotMatch(r.stderr, /^\s+at /m, "report a message, not a stack");
+});
+
+test("skill:yt-transcript: cli: --transcribe flag is parsed correctly", (t) => {
+  const home = sandboxHome(t);
+  const r = run(home, ["--transcribe", URL]);
+
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /Faster-Whisper-XXL/);
+});
+
+test("skill:yt-transcript: cli: branch selection between captions and transcribe", (t) => {
+  const home = sandboxHome(t);
+  const r1 = run(home, [URL]);
+  const r2 = run(home, ["--transcribe", URL]);
+
+  assert.notEqual(r1.status, 0);
+  assert.notEqual(r2.status, 0);
+  assert.doesNotMatch(r1.stderr, /Faster-Whisper-XXL/);
+  assert.match(r2.stderr, /Faster-Whisper-XXL/);
+});

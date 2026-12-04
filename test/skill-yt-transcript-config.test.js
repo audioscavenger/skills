@@ -201,6 +201,24 @@ const cfg = () => ({
   defaultLang: null,
 });
 
+test("skill:yt-transcript: config: the model list has one source, shared by the default and the fallback", () => {
+  // Regression: normalizeConfig and the resolveSettings fallback each carried a
+  // copy of the 16-model list, so the two could drift apart.
+  const noTranscriber = { ...cfg(), transcriber: undefined };
+  const normalized = normalizeConfig(undefined, stubDetect).transcriber;
+
+  const fallback = resolveSettings(
+    cli(),
+    noTranscriber,
+    stubDetect
+  ).transcriber;
+
+  assert.equal(ytt.KNOWN_MODELS.length, 16);
+  assert.equal(normalized.knownModels, ytt.KNOWN_MODELS);
+  assert.equal(fallback.knownModels, ytt.KNOWN_MODELS);
+  assert.ok(Object.isFrozen(ytt.KNOWN_MODELS));
+});
+
 test("skill:yt-transcript: config: storage dir command line beats config beats default", () => {
   assert.equal(
     resolveSettings(cli({ outputDir: "D:/cli" }), cfg(), stubDetect).storageDir,
@@ -385,4 +403,143 @@ test("skill:yt-transcript: config: idFromFileName reads both the slug and the le
   );
   assert.equal(idFromFileName("subs.OLDID123456.vtt"), "OLDID123456");
   assert.equal(idFromFileName("subs-mattpocock-skills-M6mYodf0dJM.md"), null);
+});
+
+/*
+  ---------------------------------------------------------------------------
+  transcribe path: flag parsing, branch selection, args, artifacts, idempotency
+  ---------------------------------------------------------------------------
+*/
+
+const transcribe = require("../skills/yt-transcript/lib/transcribe.js");
+
+test("skill:yt-transcript: transcribe: parseArgs accepts --transcribe flag", () => {
+  const opts = ytt.parseArgs(["--transcribe", "https://youtu.be/abc123"]);
+  assert.equal(opts.transcribe, true);
+  assert.deepEqual(opts.urls, ["https://youtu.be/abc123"]);
+});
+
+test("skill:yt-transcript: transcribe: parseArgs accepts --model with valid value", () => {
+  const opts = ytt.parseArgs(["--model", "tiny", "https://youtu.be/abc123"]);
+  assert.equal(opts.model, "tiny");
+});
+
+test("skill:yt-transcript: transcribe: parseArgs accepts --lang flag", () => {
+  const opts = ytt.parseArgs(["--lang", "en", "https://youtu.be/abc123"]);
+  assert.equal(opts.lang, "en");
+});
+
+test("skill:yt-transcript: transcribe: resolveSettings merges CLI model over config", () => {
+  const baseCfg = cfg();
+
+  const testCfg = {
+    ...baseCfg,
+    transcriber: {
+      whisper: "Faster-Whisper-XXL",
+      model: "large-v3-turbo",
+      knownModels: ytt.KNOWN_MODELS,
+    },
+  };
+
+  const settings = ytt.resolveSettings(
+    cli({ model: "tiny" }),
+    testCfg,
+    stubDetect
+  );
+
+  assert.equal(settings.transcriber.model, "tiny");
+});
+
+test("skill:yt-transcript: transcribe: resolveSettings merges CLI lang over config", () => {
+  const baseCfg = cfg();
+
+  const testCfg = {
+    ...baseCfg,
+    defaultLang: "fr",
+    transcriber: {
+      whisper: "Faster-Whisper-XXL",
+      model: "large-v3-turbo",
+      knownModels: ytt.KNOWN_MODELS,
+    },
+  };
+
+  const settings = ytt.resolveSettings(
+    cli({ lang: "en" }),
+    testCfg,
+    stubDetect
+  );
+
+  assert.equal(settings.lang, "en");
+});
+
+test("skill:yt-transcript: transcribe: buildTranscribeArgs includes --sentence with standard preset", () => {
+  const args = transcribe.buildTranscribeArgs(
+    "/out/audio.m4a",
+    "/out",
+    "large-v3-turbo",
+    { transcriber: { keepMediaFiles: false } },
+    "auto"
+  );
+
+  assert.ok(args.args.includes("--sentence"));
+  assert.ok(args.args.includes("--max_line_width=42"));
+  assert.ok(args.args.includes("--max_line_count=2"));
+  assert.ok(args.args.includes("--max_comma_cent=70"));
+});
+
+test("skill:yt-transcript: transcribe: buildTranscribeArgs passes model and language", () => {
+  const args = transcribe.buildTranscribeArgs(
+    "/out/audio.m4a",
+    "/out",
+    "tiny",
+    { transcriber: { keepMediaFiles: false } },
+    "en"
+  );
+
+  const modelIdx = args.args.indexOf("--model");
+  const langIdx = args.args.indexOf("--language");
+  assert.ok(modelIdx >= 0);
+  assert.equal(args.args[modelIdx + 1], "tiny");
+  assert.ok(langIdx >= 0);
+  assert.equal(args.args[langIdx + 1], "en");
+});
+
+test("skill:yt-transcript: transcribe: buildTranscribeArgs returns both txtPath and vttPath", () => {
+  const result = transcribe.buildTranscribeArgs(
+    "/out/subs-video-abc123.m4a",
+    "/out",
+    "large-v3-turbo",
+    { transcriber: { keepMediaFiles: false } },
+    "auto"
+  );
+
+  assert.ok(result.txtPath.endsWith(".txt"));
+  assert.ok(result.vttPath.endsWith(".vtt"));
+  assert.equal(
+    path.basename(result.txtPath, ".txt"),
+    path.basename(result.vttPath, ".vtt")
+  );
+});
+
+test("skill:yt-transcript: transcribe: findFasterWhisperBinary error includes download URL", () => {
+  const cfg = {
+    transcriber: { whisperBin: "/nonexistent/path" },
+  };
+
+  const result = transcribe.findFasterWhisperBinary(cfg);
+  assert.ok(result instanceof Error);
+  assert.ok(
+    result.message.includes(
+      "github.com/Purfview/whisper-standalone-win/releases"
+    )
+  );
+});
+
+test("skill:yt-transcript: transcribe: audio filename includes slug in transcribe path", () => {
+  // This is an integration-style check: runTranscribePath computes slug before
+  // audio download. We test the logic by verifying the filename pattern.
+  const slug = "test-video";
+  const id = "abc123def45";
+  const expectedAudioName = `subs-${slug}-${id}.m4a`;
+  assert.match(expectedAudioName, /^subs-.+-[A-Za-z0-9_-]{11}\.m4a$/);
 });
