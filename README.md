@@ -3,7 +3,14 @@
 Agent skills that I use every day.
 
 - **[communication-style](skills/communication-style/SKILL.md)**: Rules for everything a person reads. Strips AI-generated patterns.
+- **[ecs-craft](skills/ecs-craft/SKILL.md)**: Entity-Component-System architecture, pure data components, and deterministic system ordering.
+- **[node-commonjs-craft](skills/node-commonjs-craft/SKILL.md)**: Strict Node.js CommonJS module structure, config, and testing standards.
+- **[php-craft](skills/php-craft/SKILL.md)**: PHP engineering craft, idiomatic data modeling, and error handling.
+- **[python-craft](skills/python-craft/SKILL.md)**: Python engineering craft, 2-space indentation, and async/IO discipline.
+- **[react-craft](skills/react-craft/SKILL.md)**: Clean component boundaries, minimal state, and typing for React applications.
 - **[setup-update-changelog](skills/setup-update-changelog/SKILL.md)**: Install the changelog package into another repository. User-invoked.
+- **[shell-craft](skills/shell-craft/SKILL.md)**: POSIX/Bash scripting standards, safe quoting, and idempotency.
+- **[sql-craft](skills/sql-craft/SKILL.md)**: SQL schema design, query optimization, and transaction safety.
 - **[update-changelog](skills/update-changelog/SKILL.md)**: Write `changelog/unreleased.md` when the maintainer asks.
 - **[yt-transcript](skills/yt-transcript/SKILL.md)**: Fetch a YouTube video's transcript (spoken text) using the bundled `ytt.js` (Node.js wrapper around yt-dlp). Model-invoked.
 

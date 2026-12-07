@@ -19,7 +19,14 @@
   ],
   "skills": [
     "./skills/communication-style",
+    "./skills/ecs-craft",
+    "./skills/node-commonjs-craft",
+    "./skills/php-craft",
+    "./skills/python-craft",
+    "./skills/react-craft",
     "./skills/setup-update-changelog",
+    "./skills/shell-craft",
+    "./skills/sql-craft",
     "./skills/update-changelog",
     "./skills/yt-transcript"
   ]

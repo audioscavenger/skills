@@ -1,0 +1,5 @@
+interface:
+  display_name: "python-craft"
+  short_description: "Python engineering craft, 2-space indentation house style, idiomatic data modeling, error handling, and async/IO discipline."
+policy:
+  allow_implicit_invocation: true

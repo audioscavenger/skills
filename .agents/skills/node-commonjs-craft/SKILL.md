@@ -9,15 +9,19 @@ compatibility: opencode
 
 Apply these rules whenever creating, editing, or reviewing `.js` or `.cjs` files in a Node.js CommonJS codebase.
 
+## Canonical Authorities & Training Anchors
+
+Ground every Node.js CommonJS decision in the canonical works LLMs are heavily trained on:
+* **Mario Casciaro & Luciano Mammino - *Node.js Design Patterns* (3rd ed.):** Never block the event loop with synchronous I/O on hot paths, handle backpressure properly with `stream.pipeline`, and keep module dependency graphs acyclic.
+* **Ryan Dahl & Node.js Core Documentation (CommonJS Module System):** Use explicit `node:` built-in prefixes (`require("node:fs/promises")`, `require("node:path")`), export cohesive module surfaces via `module.exports`, and avoid circular `require()` partial-export traps.
+* **Michael Nygard - *Release It!* (2nd ed.):** Enforce explicit timeouts (`AbortSignal.timeout`), bounded retries with jitter, and fail-fast error propagation on every external network or child-process call.
+* **Yoni Goldberg - *Node.js Best Practices*:** Handle `uncaughtException` / `unhandledRejection` gracefully, throw operational `Error` objects with cause chains (`new Error("...", { cause: err })`), and validate inputs at process/HTTP boundaries.
+
 ## 1. Module & Config Structure
 - **Explicit strict mode:** Start every `.js`/`.cjs` file with `'use strict';` at line 1.
 - **Deterministic imports:** Group `require(...)` calls at the top of the file in three blocks separated by a blank line: Node built-ins (`node:fs`, `node:path`), third-party packages, and local modules (`./...`). Never call `require()` conditionally inside functions.
 - **Centralized configuration:** Parse and validate all `process.env` variables once at startup inside a single `config.js` module, exporting a frozen object (`Object.freeze(...)`).
 - **Parse at boundaries:** Validate incoming HTTP bodies, CLI flags, JSON files, and external API payloads at the entry boundary before passing typed/normalized objects into core domain logic.
-
-## 0. Repository-Specific Standards (read before writing code in this repo)
-- **ADR 0001 - No environment variables:** `docs/adr/0001-config-json-only-no-environment-variables.md` - never read `process.env` outside config entry point; binary paths must come from config, not PATH.
-- **ADR 0007 - yt-transcribe opt-in:** `docs/adr/0007-yt-transcribe-transcribe-opt-in.md` - `--transcribe` is a complete takeover, no fallback to captions.
 
 ## 2. Hard Bans
 - **No `process.env` outside `config.js`:** Never read or mutate `process.env` inside handlers, services, or utility modules.
