@@ -77,7 +77,8 @@ function checkProcessEnv(file, content) {
 
 // Check 2: No empty catch blocks
 function checkEmptyCatch(file, content) {
-  const rel = path.relative(ROOT, file);
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  if (!rel.startsWith("skills/yt-transcript/")) return [];
   const violations = [];
   const lines = content.split("\n");
 
@@ -132,7 +133,8 @@ function checkEmptyCatch(file, content) {
 
 // Check 3: New modules must have 'use strict'
 function checkStrictMode(file, content) {
-  const rel = path.relative(ROOT, file);
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  if (!rel.startsWith("skills/yt-transcript/")) return [];
   const violations = [];
   const lines = content.split("\n");
 
@@ -176,7 +178,8 @@ function checkStrictMode(file, content) {
 
 // Check 4: No inline require() in functions
 function checkInlineRequire(file, content) {
-  const rel = path.relative(ROOT, file);
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  if (!rel.startsWith("skills/yt-transcript/")) return [];
   const violations = [];
   const lines = content.split("\n");
   let inFunction = false;

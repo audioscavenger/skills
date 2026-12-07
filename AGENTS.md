@@ -42,12 +42,14 @@ This repository ships reusable agent skills. Repo engineering rules live in [doc
 Before planning, writing, or reviewing code in this repository, read the applicable skills in `.agents/skills/`:
 
 ### Phase 1: Planning & Architecture (`to-spec`, `to-tickets`, `chief-of-staff`)
+
 - `.agents/skills/principle-subtract-before-you-add/SKILL.md` — delete or simplify existing layers before adding anything new.
 - `.agents/skills/principle-outcome-oriented-execution/SKILL.md` & `.agents/skills/principle-model-the-domain/SKILL.md` — define domain types, interfaces, and invariants first.
 - `.agents/skills/principle-type-system-discipline/SKILL.md` & `.agents/skills/principle-boundary-discipline/SKILL.md` — parse external data at boundaries and make illegal states unrepresentable.
 - `.agents/skills/principle-foundational-thinking/SKILL.md` — design around core data structures and change seams.
 
 ### Phase 2: Implementation (`implement-spec`, `chief-of-staff`, `coder`, `coder-fast`)
+
 - **Coder Subagent Dispatch:** Spawn parallel instances of `coder` (up to 6 concurrent tickets) for standard or multi-file implementation work. Use `coder-fast` only for small, mechanical, single-file edits (renames, config tweaks, boilerplate tests). Never pick a coder by language or stack—load the matching stack craft skill instead.
 - `.agents/skills/principle-minimize-reader-load/SKILL.md` & `.agents/skills/principle-fix-root-causes/SKILL.md` — keep functions shallow, state local, and fix root causes instead of adding silent guards.
 - For stateful scripts, retries, or shared state: `.agents/skills/principle-make-operations-idempotent/SKILL.md` & `.agents/skills/principle-separate-before-serializing-shared-state/SKILL.md`.
@@ -61,5 +63,5 @@ Before planning, writing, or reviewing code in this repository, read the applica
   - `.agents/skills/shell-craft/SKILL.md` (`[shell]`)
 
 ### Phase 3: Review & Final Audit, retro (`reviewer`)
-- `.agents/skills/no-comments/SKILL.md` — strip redundant/narrating comments and enforce stack craft Hard Bans (no hardcoded literals, no scattered `process.env`, no chained test assertions).
 
+- `.agents/skills/no-comments/SKILL.md` — strip redundant/narrating comments and enforce stack craft Hard Bans (no hardcoded literals, no scattered `process.env`, no chained test assertions).

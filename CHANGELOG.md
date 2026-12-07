@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.6.36] - 2026-12-07
+
+### New
+
+- Register stack craft skills and update plugin.json & README
+- YT-Transcript --transcribe opt-in feature implementation and verification
+
+### Misc
+
+- Address 6 retro findings and architectural lints
+
 ## [1.6.32] - 2026-11-30
 
 ### New
