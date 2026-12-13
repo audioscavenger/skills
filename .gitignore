@@ -21,14 +21,6 @@ README.cmd
 **/backup
 # -------------------------------- gitsync
 
-# ---> AI slop
-#AGENTS.md
-#CLAUDE.md
-.agents
-.skills-lock.json
-#.claude
-docs/jira/
-
 # ---> Windows
 # Windows thumbnail cache files
 Thumbs.db

@@ -1,0 +1,5 @@
+interface:
+  display_name: "php-craft"
+  short_description: "Modern PHP (8.2+) engineering craft, strict typing, PSR-12 structure, security hygiene, and 2-space indentation house style."
+policy:
+  allow_implicit_invocation: true
