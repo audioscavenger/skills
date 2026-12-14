@@ -21,6 +21,7 @@ Apply whenever creating, editing, or reviewing `.cmd` / `.bat` files, and any ba
 - **No literal `)` in echoed text inside a block.** A `)` inside `echo` closes the block early. Reword the message.
 - **Escape redirection inside `for /f`:** `for /f "delims=" %%A in ('cmd 2^>nul') do` - without `^`, the redirect applies to the `for` itself.
 - **`%VAR%` expands at parse time.** Inside any `( ... )` block reference loop-mutated variables as `!VAR!` under `setlocal EnableDelayedExpansion`.
+- **Test a directory with a trailing backslash, not `\NUL`.** `if exist "dir\NUL"` reports false for a real directory on Windows 10 19044, so every guard built on it silently takes the missing branch. Use `if exist "dir\"` for directories and `if exist "file"` for files.
 
 ## 2. State and flow
 
