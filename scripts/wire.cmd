@@ -122,6 +122,72 @@ if "%CURSOR_PLUGINS%"=="" (
 
 if not exist "!TARGET_SKILLS!" mkdir "!TARGET_SKILLS!"
 
+:: 1. For each skill name linked in SKILLS_DEST (an entry there that fsutil reparsepoint query accepts), delete <repo>\.agents\skills\<name> when it exists
+if exist "%SKILLS_DEST%\" (
+    for /d %%D in ("%SKILLS_DEST%\*") do (
+        fsutil reparsepoint query "%%~fD" >nul 2>&1
+        if not errorlevel 1 (
+            set "SKILL_NAME=%%~nxD"
+            if exist "!TARGET_SKILLS!\!SKILL_NAME!\" (
+                rd /s /q "!TARGET_SKILLS!\!SKILL_NAME!"
+                echo   Removed destination-linked skill copy: !SKILL_NAME!
+            ) else if exist "!TARGET_SKILLS!\!SKILL_NAME!" (
+                del /f /q "!TARGET_SKILLS!\!SKILL_NAME!"
+                echo   Removed destination-linked skill file: !SKILL_NAME!
+            )
+        )
+    )
+)
+
+:: 2. Remove a legacy in-repo clone at <repo>\.agents\skills\cursor-plugins (plain directory)
+if exist "!TARGET_SKILLS!\cursor-plugins\" (
+    rd /s /q "!TARGET_SKILLS!\cursor-plugins"
+    echo   Removed legacy in-repo clone: cursor-plugins
+)
+
+:: 3. Remove legacy pstack submodule
+set "PSTACK_SUBPATH=.agents/skills/cursor-plugins"
+set "SUBMODE="
+if "!IS_GIT_REPO!"=="1" (
+    git -C "!TARGET_REPO!" ls-files -s -- "%PSTACK_SUBPATH%" 2>nul | findstr /B /C:"160000" >nul 2>&1 && set "SUBMODE=gitlink"
+    if not defined SUBMODE (
+        if exist "!TARGET_REPO!\.gitmodules" (
+            findstr /C:"%PSTACK_SUBPATH%" "!TARGET_REPO!\.gitmodules" >nul 2>&1 && set "SUBMODE=stale"
+        )
+    )
+    if not defined SUBMODE (
+        if exist "!TARGET_REPO!\%PSTACK_SUBPATH%\" set "SUBMODE=plain"
+    )
+)
+if "!SUBMODE!"=="gitlink" (
+    git -C "!TARGET_REPO!" submodule deinit -f -- "%PSTACK_SUBPATH%" 2>nul
+    git -C "!TARGET_REPO!" rm -f -- "%PSTACK_SUBPATH%" 2>nul
+    if exist "!TARGET_REPO!\%PSTACK_SUBPATH%\" rd /s /q "!TARGET_REPO!\%PSTACK_SUBPATH%"
+    if exist "!TARGET_REPO!\.git\modules\%PSTACK_SUBPATH%" rd /s /q "!TARGET_REPO!\.git\modules\%PSTACK_SUBPATH%"
+    if exist "!TARGET_REPO!\.gitmodules" (
+        findstr /C:"%PSTACK_SUBPATH%" "!TARGET_REPO!\.gitmodules" >nul 2>&1 && git -C "!TARGET_REPO!" config -f "!TARGET_REPO!\.gitmodules" --remove-section "submodule.%PSTACK_SUBPATH%" 2>nul
+    )
+    echo   Removed legacy pstack submodule: %PSTACK_SUBPATH%
+) else if "!SUBMODE!"=="stale" (
+    git -C "!TARGET_REPO!" config -f "!TARGET_REPO!\.gitmodules" --remove-section "submodule.%PSTACK_SUBPATH%" 2>nul
+    if exist "!TARGET_REPO!\%PSTACK_SUBPATH%\" rd /s /q "!TARGET_REPO!\%PSTACK_SUBPATH%"
+    echo   Removed stale submodule entry: %PSTACK_SUBPATH%
+) else if "!SUBMODE!"=="plain" (
+    if exist "!TARGET_REPO!\%PSTACK_SUBPATH%\" rd /s /q "!TARGET_REPO!\%PSTACK_SUBPATH%"
+    echo   Removed plain legacy path: %PSTACK_SUBPATH%
+)
+if exist "!TARGET_REPO!\.gitmodules" (
+    for %%F in ("!TARGET_REPO!\.gitmodules") do if %%~zF==0 del /f /q "!TARGET_REPO!\.gitmodules"
+)
+
+:: 4. Remove retired shortlist skill folders
+for %%S in (principle-subtract-before-you-add principle-outcome-oriented-execution principle-model-the-domain principle-make-operations-idempotent principle-type-system-discipline principle-boundary-discipline principle-foundational-thinking principle-minimize-reader-load principle-fix-root-causes principle-separate-before-serializing-shared-state no-comments) do (
+    if exist "!TARGET_SKILLS!\%%S\" (
+        rd /s /q "!TARGET_SKILLS!\%%S"
+        echo   Removed retired shortlist folder: %%S
+    )
+)
+
 set "COMMITTED=0"
 if "!IS_GIT_REPO!"=="1" (
     if defined SKILLS_IGNORED (
@@ -129,6 +195,10 @@ if "!IS_GIT_REPO!"=="1" (
     ) else (
         git -C "!TARGET_REPO!" add -- ".agents"
     )
+    REM A tracked .gitmodules that cleanup modified or deleted must be staged too,
+    REM or the tree stays dirty after a commit that reported success.
+    git -C "!TARGET_REPO!" ls-files --error-unmatch ".gitmodules" >nul 2>&1
+    if not errorlevel 1 git -C "!TARGET_REPO!" add -- ".gitmodules"
     if defined AGENTS_IGNORED (
         echo [WARN] AGENTS.md is gitignored here; pointer stays untracked.
     ) else (
