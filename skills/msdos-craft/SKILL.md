@@ -1,6 +1,6 @@
 ---
 name: msdos-craft
-description: Enforce correct Windows batch authoring for .cmd and .bat files: parser traps, block and variable scoping, git integration, refusal over mutation, and replay-based verification.
+description: "Enforce correct Windows batch authoring for .cmd and .bat files: parser traps, block and variable scoping, git integration, refusal over mutation, and replay-based verification."
 license: MIT
 compatibility: opencode
 ---

@@ -4,6 +4,7 @@ Agent skills that I use every day.
 
 - **[communication-style](skills/communication-style/SKILL.md)**: Rules for everything a person reads. Strips AI-generated patterns.
 - **[ecs-craft](skills/ecs-craft/SKILL.md)**: Entity-Component-System architecture, pure data components, and deterministic system ordering.
+- **[msdos-craft](skills/msdos-craft/SKILL.md)**: Correct Windows batch authoring for .cmd and .bat files: parser traps, variable scoping, and replay-based verification.
 - **[node-commonjs-craft](skills/node-commonjs-craft/SKILL.md)**: Strict Node.js CommonJS module structure, config, and testing standards.
 - **[php-craft](skills/php-craft/SKILL.md)**: PHP engineering craft, idiomatic data modeling, and error handling.
 - **[python-craft](skills/python-craft/SKILL.md)**: Python engineering craft, 2-space indentation, and async/IO discipline.
