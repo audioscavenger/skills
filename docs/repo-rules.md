@@ -12,10 +12,18 @@ Do not add a rule "for completeness".
 Skills live under `skills/`, one directory per skill, each holding a `SKILL.md`
 and an `agents/openai.yaml`.
 
-| Bucket                    | Ships in the plugin | Notes                                                 |
+| Skill                     | Ships in the plugin | Notes                                                 |
 | ------------------------- | ------------------- | ----------------------------------------------------- |
 | `communication-style/`    | Yes                 | Writing style rules for all text                      |
+| `ecs-craft/`              | Yes                 | Entity-Component-System architecture and ordering     |
+| `msdos-craft/`            | Yes                 | Windows batch authoring and parser traps              |
+| `node-commonjs-craft/`    | Yes                 | CommonJS module structure and testing standards       |
+| `php-craft/`              | Yes                 | PHP engineering craft and error handling              |
+| `python-craft/`           | Yes                 | Python craft and async/IO discipline                  |
+| `react-craft/`            | Yes                 | Component boundaries, state, and typing               |
 | `setup-update-changelog/` | Yes                 | Install the changelog package into another repository |
+| `shell-craft/`            | Yes                 | POSIX/Bash scripting and idempotency                  |
+| `sql-craft/`              | Yes                 | Schema design, indexing, transactions                 |
 | `update-changelog/`       | Yes                 | Changelog writing and release notes                   |
 | `yt-transcript/`          | Yes                 | YouTube transcript fetching                           |
 
