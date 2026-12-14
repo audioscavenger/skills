@@ -68,6 +68,7 @@ test("skill:yt-transcript: config: an absent config is created with every defaul
   const cfg = normalizeConfig(undefined, stubDetect);
   assert.equal(cfg.defaultBrowser, "firefox");
   assert.equal(cfg.defaultLang, null);
+  assert.equal(cfg.ytdlpBin, "yt-dlp");
   assert.ok(
     endsWithHistory(cfg.storageDir),
     `expected the default history dir, got ${cfg.storageDir}`
@@ -95,12 +96,17 @@ test("skill:yt-transcript: config: defaults are materialized rather than stored 
 
 test("skill:yt-transcript: config: a user-edited value is never overwritten by a default", () => {
   const cfg = normalizeConfig(
-    { storageDir: "D:/mine", defaultLang: "de" },
+    {
+      storageDir: "D:/mine",
+      defaultLang: "de",
+      ytdlpBin: "D:/tools/yt-dlp.exe",
+    },
     stubDetect
   );
 
   assert.equal(cfg.storageDir, "D:/mine");
   assert.equal(cfg.defaultLang, "de");
+  assert.equal(cfg.ytdlpBin, "D:/tools/yt-dlp.exe");
 });
 
 test("skill:yt-transcript: config: the default browser always has an entry, with a detected profile", () => {

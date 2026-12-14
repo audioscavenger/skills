@@ -34,6 +34,7 @@ node ytt.js --dump "https://www.youtube.com/watch?v=VIDEO_ID"
 - `--lang <code>` subtitle language code (e.g. `fr`, `de`). Default: null, meaning the video's own language. Can be set persistently as `defaultLang` in `~/.config/yt-transcript/config.json`.
 - `--output-dir <dir>` (alias `--out`/`--storage`) overrides where subs/transcripts are stored (default: `~/.config/yt-transcript/history`). Persist it as `storageDir` in `~/.config/yt-transcript/config.json`. See "Settings precedence" below for the order these are applied in.
 - `--transcribe` opt in to local audio transcription via Faster-Whisper-XXL (bypasses caption capture).
+- `--ytdlp-bin <path>` which yt-dlp executable to run (default: the `yt-dlp` on PATH). Persist it as `ytdlpBin` in `~/.config/yt-transcript/config.json`. A path ending in `.js` is run with the same Node that runs `ytt.js`.
 
 The command prints the transcript to stdout when `--dump` is given, so capture
 that output for summarizing/quoting. It also writes, per video:
@@ -105,15 +106,15 @@ via **Faster-Whisper-XXL** instead.
 
 Every setting resolves the same way, highest tier first:
 
-1. Command line: `--browser`, `--profile`, `--lang`, `--output-dir`, `--node`, `--transcribe`
+1. Command line: `--browser`, `--profile`, `--lang`, `--output-dir`, `--node`, `--ytdlp-bin`, `--transcribe`
 2. Config file: `~/.config/yt-transcript/config.json`
-3. Built-in default: `firefox`, `~/.config/yt-transcript/history`
+3. Built-in default: `firefox`, `~/.config/yt-transcript/history`, `yt-dlp`
 
 There are no environment variables. If a setting matters it lives in the config
 file, which is created with the defaults on first run and is meant to be read and
 edited by hand like any other skill's config.
 
-Its keys are `defaultBrowser`, `browsers`, `storageDir`, `defaultLang`, `transcriber`.
+Its keys are `defaultBrowser`, `browsers`, `storageDir`, `defaultLang`, `ytdlpBin`, `transcriber`.
 The file is rewritten after every run; keys the tool does not own are preserved rather
 than deleted, so hand edits and future options survive.
 
@@ -127,8 +128,15 @@ than deleted, so hand edits and future options survive.
   linking skills on Windows, but the tool itself never invokes it.
 - `--scan-browsers` (alias `--auto-discover`/`--list-browsers`) detects installed
   browsers and writes `~/.config/yt-transcript/config.json`.
+- `yt-dlp` must be current. An outdated yt-dlp fails the YouTube JS challenge and
+  can write captions with no video id in the filename; ytt.js reports that case
+  and exits non-zero rather than claiming the video has no captions. The fix is
+  `yt-dlp -U`. If a run says a video has no captions and you know it has them,
+  update yt-dlp before anything else.
 - Some videos have no captions (disabled or unavailable): no `.md` transcript
-  is produced. Report that to the user instead of fabricating text.
+  is produced. Report that to the user instead of fabricating text. That message
+  appears only for a clean run that produced no caption file; a failed download
+  exits non-zero and prints the reason.
   **Tip**: run with `--transcribe` to use Faster-Whisper-XXL for local transcription.
 - Playlists are expanded to their individual videos, and each one is transcribed.
 - When using `--transcribe`, also requires Faster-Whisper-XXL and ffmpeg on PATH

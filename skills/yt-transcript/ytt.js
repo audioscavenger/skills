@@ -13,9 +13,10 @@
  * Use --transcribe to opt in to local audio transcription via Faster-Whisper-XXL.
  *
  * Settings resolve by the same precedence, highest first:
- *   1. command line   --browser, --profile, --lang, --output-dir, --node
+ *   1. command line   --browser, --profile, --lang, --output-dir, --node,
+ *                      --ytdlp-bin
  *   2. config file    ~/.config/yt-transcript/config.json
- *   3. built-in default  firefox, ~/.config/yt-transcript/history
+ *   3. built-in default  firefox, ~/.config/yt-transcript/history, yt-dlp
  *
  * There are no environment variables. If a setting matters, it lives in the
  * config file, which is created with the defaults on first run and is meant to
@@ -85,6 +86,7 @@ function normalizeConfig(cfg, detect = detectBrowserProfile) {
   const defaultBrowser = raw.defaultBrowser || "firefox";
   const storageDir = raw.storageDir || DEFAULT_STORAGE;
   const defaultLang = raw.defaultLang || null;
+  const ytdlpBin = raw.ytdlpBin ? String(raw.ytdlpBin) : "yt-dlp";
 
   const browsers = (Array.isArray(raw.browsers) ? raw.browsers : []).filter(
     (b) => b && b.name
@@ -128,6 +130,7 @@ function normalizeConfig(cfg, detect = detectBrowserProfile) {
     browsers,
     storageDir,
     defaultLang,
+    ytdlpBin,
     transcriber,
   };
 }
@@ -190,6 +193,7 @@ function resolveSettings(opts, cfg, detect = detectBrowserProfile) {
     nodeRuntime: "node:" + (opts.nodePath || process.execPath),
     cookieArg: profile ? `${browser}:${profile}` : browser,
     transcribe: opts.transcribe || false,
+    ytdlpBin: opts.ytdlpBin || cfg.ytdlpBin || "yt-dlp",
     transcriber,
   };
 }
@@ -418,13 +422,21 @@ function videoIdFromUrl(u) {
   return null;
 }
 
-// idFromFileName: the video id a stored file belongs to, under the slug scheme
-// (subs-<slug>-<id>.vtt) or the legacy one (subs.<id>.vtt).
+/*
+  idFromFileName: the video id a stored file belongs to, under the slug scheme
+  (subs-<slug>-<id>.vtt) or the legacy one (subs.<id>.vtt), including the bare
+  internal name captions are adopted under (subs-<id>.vtt). A real id is
+  always exactly 11 URL-safe characters, so a lang-only legacy name such as
+  subs.en.vtt yields null instead of the language code.
+*/
 function idFromFileName(f) {
   let m = f.match(/^subs-.*-([A-Za-z0-9_-]{11})\.vtt$/);
 
   if (m) return m[1];
-  m = f.match(/^subs\.([^.]+)\.vtt$/);
+  m = f.match(/^subs-([A-Za-z0-9_-]{11})\.vtt$/);
+
+  if (m) return m[1];
+  m = f.match(/^subs\.([A-Za-z0-9_-]{11})\.vtt$/);
 
   if (m) return m[1];
 
@@ -453,25 +465,45 @@ function ytDlpEnv() {
   return env;
 }
 
-function expandPlaylist(url, nodeRuntime, cookieArg) {
+/*
+  ytDlpCommand: resolve the configured yt-dlp binary into a command plus the
+  args that must precede the caller's args. A .js entry point (e.g. a git
+  checkout's yt-dlp) is run with this same Node runtime instead of relying on
+  a shell wrapper being on PATH.
+*/
+function ytDlpCommand(bin, args) {
+  const ytdlpBin = bin || "yt-dlp";
+
+  if (/\.js$/i.test(ytdlpBin)) {
+    return {
+      command: process.execPath,
+      args: [ytdlpBin, ...args],
+    };
+  }
+
+  return { command: ytdlpBin, args };
+}
+
+function expandPlaylist(url, nodeRuntime, cookieArg, ytdlpBin) {
   if (!/playlist/i.test(url)) return [url];
 
-  const r = spawnSync(
-    "yt-dlp",
-    [
-      "--quiet",
-      "-x",
-      "--flat-playlist",
-      "--print",
-      "webpage_url",
-      "--js-runtimes",
-      nodeRuntime,
-      "--cookies-from-browser",
-      cookieArg,
-      url,
-    ],
-    { encoding: "utf8", env: ytDlpEnv() }
-  );
+  const run = ytDlpCommand(ytdlpBin, [
+    "--quiet",
+    "-x",
+    "--flat-playlist",
+    "--print",
+    "webpage_url",
+    "--js-runtimes",
+    nodeRuntime,
+    "--cookies-from-browser",
+    cookieArg,
+    url,
+  ]);
+
+  const r = spawnSync(run.command, run.args, {
+    encoding: "utf8",
+    env: ytDlpEnv(),
+  });
 
   if (r.status !== 0 || !r.stdout) return [url];
   const out = r.stdout.trim().split(/\r?\n/).filter(Boolean);
@@ -589,7 +621,7 @@ function buildTranscriptMd(opts) {
 }
 
 // fetchMetadata: fetch title + description + author for URLs via yt-dlp info.json.
-function fetchMetadata(urls, nodeRuntime, cookieArg) {
+function fetchMetadata(urls, nodeRuntime, cookieArg, ytdlpBin) {
   const result = new Map();
 
   if (!urls || !urls.length) return result;
@@ -630,7 +662,8 @@ function fetchMetadata(urls, nodeRuntime, cookieArg) {
     playlistFile,
   ];
 
-  spawnSync("yt-dlp", args, { encoding: "utf8", env: ytDlpEnv() });
+  const run = ytDlpCommand(ytdlpBin, args);
+  spawnSync(run.command, run.args, { encoding: "utf8", env: ytDlpEnv() });
 
   try {
     for (const f of fs.readdirSync(tmpDir)) {
@@ -734,6 +767,9 @@ function usage() {
   console.log(
     "          --node <path>     use node at path for yt-dlp js runtime"
   );
+  console.log(
+    "          --ytdlp-bin <path>  yt-dlp executable to use (default: yt-dlp)"
+  );
   console.log("          -V | --verbose    disable quiet mode");
   console.log("          --help            show this help");
   process.exit(99);
@@ -748,6 +784,7 @@ function parseArgs(argv) {
     profile: null,
     lang: null,
     nodePath: null,
+    ytdlpBin: null,
     outputDir: null,
     scanBrowsers: false,
     transcribe: false,
@@ -767,6 +804,7 @@ function parseArgs(argv) {
     else if (a === "--profile") opts.profile = argv[++i];
     else if (a === "--lang") opts.lang = argv[++i];
     else if (a === "--node") opts.nodePath = argv[++i];
+    else if (a === "--ytdlp-bin") opts.ytdlpBin = argv[++i];
     else if (a === "--output-dir" || a === "--out" || a === "--storage")
       opts.outputDir = argv[++i];
     else if (
@@ -797,6 +835,159 @@ function parseArgs(argv) {
 
 /*
   ---------------------------------------------------------------------------
+  yt-dlp failure reporting
+  ---------------------------------------------------------------------------
+*/
+
+// lastLines: the tail of a captured stream, so a long yt-dlp log does not
+// bury the line that actually explains the failure.
+function lastLines(text, count) {
+  const lines = String(text || "")
+    .trim()
+    .split(/\r?\n/)
+    .filter((l) => l.trim());
+
+  return lines.slice(-count).join("\n");
+}
+
+/*
+  reportCaptionFailure: say why no captions were adopted. The generic "no
+  captions" line is reserved for a clean run that produced no vtt; anything
+  else (non-zero exit, or files that could not be attributed) must not claim
+  the video has no captions.
+*/
+function reportCaptionFailure({ status, stderr, verbose, filesProduced }) {
+  const tail = lastLines(stderr, 15);
+
+  if (tail && !verbose) console.error(tail);
+
+  if (
+    /n challenge solving failed|Requested format is not available|The page needs to be reloaded/.test(
+      String(stderr || "")
+    )
+  ) {
+    console.error(
+      "The installed yt-dlp is out of date. Run `yt-dlp -U` to fix this."
+    );
+  }
+
+  if (status !== 0) {
+    console.error("yt-dlp failed with exit code " + (status || 1) + ".");
+  } else if (filesProduced) {
+    console.error(
+      "Subtitles were downloaded but could not be matched to a requested video."
+    );
+  } else {
+    console.error("No subtitles downloaded (video may have no captions).");
+  }
+}
+
+/*
+  adoptCaptionFiles: move the vtt files a run just downloaded out of its
+  private run directory into the shared history dir, under the legacy internal
+  name subs-<id>.vtt the rename and conversion code below expects. The id is
+  taken from the filename when it carries a real 11-character id; a lang-only
+  name (subs.en.vtt, the shape an outdated yt-dlp writes) carries none, so it
+  is adopted only when exactly one video id was requested. With several, this
+  exits with an error listing the files rather than guessing which video they
+  belong to. Returns { adopted, files }: the adopted file names and every vtt
+  the run produced, so a caller reports honestly even when adoption yields
+  nothing. The run directory is removed by the caller either way.
+*/
+function adoptCaptionFiles(runDir, outputDir, requestedIds) {
+  const requested = new Set(requestedIds);
+
+  let files = [];
+
+  try {
+    files = fs
+      .readdirSync(runDir)
+      .filter((f) => f.toLowerCase().endsWith(".vtt"));
+  } catch {
+    return { adopted: [], files: [] };
+  }
+
+  if (files.length === 0) return { adopted: [], files: [] };
+
+  const adopted = [];
+
+  for (const f of files) {
+    const id = idFromFileName(f) || idFromDownloadName(f);
+
+    if (id) {
+      if (!requested.has(id)) continue;
+
+      const target = "subs-" + id + ".vtt";
+      moveVtt(runDir, f, outputDir, target);
+      adopted.push(target);
+      continue;
+    }
+
+    if (requested.size !== 1) {
+      console.error(
+        "Downloaded captions have no video id in their name and more than " +
+          "one video was requested, so they cannot be attributed:\n" +
+          files.map((name) => "  " + name).join("\n")
+      );
+
+      // Leave nothing behind: the caller's cleanup runs only when this
+      // function returns.
+      try {
+        fs.rmSync(runDir, { recursive: true, force: true });
+      } catch {
+        /* ignore */
+      }
+
+      process.exit(1);
+    }
+
+    const target = "subs-" + Array.from(requested)[0] + ".vtt";
+    moveVtt(runDir, f, outputDir, target);
+    adopted.push(target);
+  }
+
+  return { adopted, files };
+}
+
+/*
+  idFromDownloadName: the id inside the raw name yt-dlp writes, which keeps
+  the language segment (subs.<id>.<lang>.vtt). idFromFileName only sees the
+  stored forms, so the language segment would hide the id from it.
+*/
+function idFromDownloadName(f) {
+  const m = f.match(/^subs\.([A-Za-z0-9_-]{11})\.[^.]+\.vtt$/);
+
+  return m ? m[1] : null;
+}
+
+// moveVtt: move one caption file into the history dir, leaving an existing
+// file of the same name untouched.
+function moveVtt(fromDir, name, toDir, targetName) {
+  const dest = path.join(toDir, targetName);
+
+  if (fs.existsSync(dest)) return;
+
+  const src = path.join(fromDir, name);
+
+  try {
+    fs.renameSync(src, dest);
+  } catch {
+    /*
+      rename fails across volumes (EXDEV): the run directory can sit on a
+      different drive than the history dir (TEMP on E:, history under the
+      user profile), so fall back to copy plus unlink.
+    */
+    try {
+      fs.copyFileSync(src, dest);
+      fs.unlinkSync(src);
+    } catch {
+      /* ignore: a file that cannot be moved is simply not adopted */
+    }
+  }
+}
+
+/*
+  ---------------------------------------------------------------------------
   Caption path (existing behavior)
   ---------------------------------------------------------------------------
 */
@@ -808,6 +999,7 @@ function runCaptionPath(opts, settings) {
     cookieArg,
     transcribe: _unused,
     transcriber: _unused2,
+    ytdlpBin,
   } = settings;
 
   const urls = collectUrls(opts.urls);
@@ -827,7 +1019,9 @@ function runCaptionPath(opts, settings) {
   let allUrls = [];
 
   for (const u of urls)
-    allUrls = allUrls.concat(expandPlaylist(u, nodeRuntime, cookieArg));
+    allUrls = allUrls.concat(
+      expandPlaylist(u, nodeRuntime, cookieArg, ytdlpBin)
+    );
 
   const requestedIds = allUrls.map(videoIdFromUrl).filter(Boolean);
 
@@ -886,7 +1080,7 @@ function runCaptionPath(opts, settings) {
   let metadataMap = new Map();
 
   if (anyNeed) {
-    metadataMap = fetchMetadata(allUrls, nodeRuntime, cookieArg);
+    metadataMap = fetchMetadata(allUrls, nodeRuntime, cookieArg, ytdlpBin);
   }
 
   const playlistFile = path.join(TMP, "ytt.playlist.txt");
@@ -895,8 +1089,18 @@ function runCaptionPath(opts, settings) {
   const allCached = requestedIds.length > 0 && requestedIds.every(hasVtt);
 
   if (anyNeed && !allCached) {
+    // A fresh directory per run: a pid alone can be reused, and anything a
+    // crashed run left behind must never be adopted as this run's captions.
+    const captionRunDir = path.join(
+      TMP,
+      "ytt-captions-" + process.pid + "-" + Date.now()
+    );
+
+    fs.rmSync(captionRunDir, { recursive: true, force: true });
+    fs.mkdirSync(captionRunDir, { recursive: true });
+
     const ytdlpArgs = buildYtdlpArgs({
-      outputDir,
+      outputDir: captionRunDir,
       playlistFile,
       cookieArg,
       nodeRuntime,
@@ -904,15 +1108,58 @@ function runCaptionPath(opts, settings) {
       verbose: opts.verbose,
     });
 
-    const proc = spawnSync("yt-dlp", ytdlpArgs, {
+    const run = ytDlpCommand(ytdlpBin, ytdlpArgs);
+
+    const proc = spawnSync(run.command, run.args, {
+      // --verbose streams yt-dlp's output live; piping it silently for a
+      // captured tail would take that away from the flag's only user.
       stdio: opts.verbose ? "inherit" : "pipe",
       encoding: "utf8",
       env: ytDlpEnv(),
     });
 
+    const { adopted, files } = adoptCaptionFiles(
+      captionRunDir,
+      outputDir,
+      requestedIds
+    );
+
+    const produced = files.length > 0;
+
+    try {
+      fs.rmSync(captionRunDir, { recursive: true, force: true });
+    } catch {
+      /* ignore */
+    }
+
     if (proc.status !== 0) {
-      console.error("yt-dlp failed:", (proc.stderr || "").trim());
+      reportCaptionFailure({
+        status: proc.status,
+        stderr: proc.stderr,
+        verbose: opts.verbose,
+        filesProduced: false,
+      });
+
       process.exit(proc.status || 1);
+    }
+
+    if (adopted.length === 0) {
+      reportCaptionFailure({
+        status: proc.status,
+        stderr: proc.stderr,
+        verbose: opts.verbose,
+        filesProduced: produced,
+      });
+
+      if (!opts.transcribe) {
+        console.error(
+          "Tip: run with --transcribe to use Faster-Whisper-XXL for local transcription."
+        );
+      }
+
+      // Captions that downloaded but were not adopted are a defect, not an
+      // answer: exit non-zero so a caller cannot mistake it for "no captions".
+      process.exit(produced ? 1 : 0);
     }
   }
 
