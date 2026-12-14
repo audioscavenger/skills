@@ -5,7 +5,7 @@ REM Installed = entry at SKILLS_DEST\<name> is a reparse point (fsutil check).
 REM Install: mklink /D, fallback /J. Remove: rmdir link only, verify source.
 
 if "!SKILLS_DEST!"=="" goto :REFUSE_BLANK
-if not exist "!SKILLS_DEST!\NUL" mkdir "!SKILLS_DEST!" >nul 2>&1
+if not exist "!SKILLS_DEST!\" mkdir "!SKILLS_DEST!" >nul 2>&1
 pushd "%~dp0.."
 for %%I in ("%CD%") do set "REPO_ROOT=%%~fI"
 goto :MENU

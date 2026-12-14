@@ -1,79 +1,69 @@
 @echo off
 setlocal EnableDelayedExpansion
-REM Dependency links management script
-REM Manages dependency links for pstack and skills-mattpocock.
+REM Dependency links: pstack and skills-mattpocock into SKILLS_DEST.
+REM Installed means the entry is a reparse point, checked with fsutil.
+REM Link with mklink /D, fall back to /J. Remove with rmdir, never rd /s.
+REM Directory tests use a trailing backslash: "if exist "path\"".
+REM A \NUL member test reports false for directories on this Windows build.
 
+if "!SKILLS_DEST!"=="" goto :REFUSE_DEST
 pushd "%~dp0.."
 for %%I in ("%CD%") do set "REPO_ROOT=%%~fI"
+goto :MENU
+
+:REFUSE_DEST
+echo Refused: SKILLS_DEST is blank in helper_custom.cmd. Please configure it before running Dependency links.
+exit /b 1
 
 :MENU
+set "SRC_1=%CURSOR_PLUGINS%\pstack\skills"
+set "DST_1=!SKILLS_DEST!\pstack"
+set "KEY_1=CURSOR_PLUGINS"
+set "SRC_2=%SKILLS_MATTPOCOCK%\skills"
+set "DST_2=!SKILLS_DEST!\skills-mattpocock"
+set "KEY_2=SKILLS_MATTPOCOCK"
+call :STATUS 1
+call :STATUS 2
 echo.
 echo ========================================================
-echo   Dependency Links Manager
+echo   Dependency links
 echo ========================================================
-echo Destination root: "!SKILLS_DEST!"
+echo Destination: "!SKILLS_DEST!"
 echo.
-
-REM Check blank keys
-if "%SKILLS_DEST%"=="" (
-    echo Refused: SKILLS_DEST is blank in helper_custom.cmd.
-    goto :DONE
-)
-
-echo   #   Dependency            Source Path                          Installed
-echo   --- --------------------- ------------------------------------ ---------
-
-set "ROW=0"
-
-REM Row 1: pstack
-set /a "ROW+=1"
-set "DEP_NAME_1=pstack"
-set "DEP_SRC_1=%CURSOR_PLUGINS%\pstack"
-set "DEP_DEST_1=%SKILLS_DEST%\pstack"
-set "DEP_BLANK_1=%CURSOR_PLUGINS%"
-set "DEP_KEY_NAME_1=CURSOR_PLUGINS"
-call :CHECK_INSTALLED 1
-echo   !ROW!   pstack                !DEP_SRC_1!                          !INSTALLED_1!
-
-REM Row 2: skills-mattpocock
-set /a "ROW+=1"
-set "DEP_NAME_2=skills-mattpocock"
-set "DEP_SRC_2=%SKILLS_MATTPOCOCK%\skills"
-set "DEP_DEST_2=%SKILLS_DEST%\skills-mattpocock"
-set "DEP_BLANK_2=%SKILLS_MATTPOCOCK%"
-set "DEP_KEY_NAME_2=SKILLS_MATTPOCOCK"
-call :CHECK_INSTALLED 2
-echo   !ROW!   skills-mattpocock     !DEP_SRC_2!                          !INSTALLED_2!
-
+echo   #   Dependency            Installed   Source
+echo   --- --------------------- ----------- -----------------------------------
+echo   1   pstack                !INST_1!        !SRC_1!
+echo   2   skills-mattpocock     !INST_2!        !SRC_2!
 echo.
-echo   1. Install dependency 1 (pstack)
-echo   2. Install dependency 2 (skills-mattpocock)
-echo   A. Install all dependencies
+echo   1. Install dependency 1, pstack
+echo   2. Install dependency 2, skills-mattpocock
+echo   A. Install both
 echo   R. Remove a dependency link
 echo   0. Back to main menu
 echo.
-
 set "CHOICE="
 set /p "CHOICE=Enter choice: "
 if "!CHOICE!"=="0" goto :DONE
-if /i "!CHOICE!"=="A" goto :INSTALL_ALL
+if /i "!CHOICE!"=="A" goto :INSTALL_BOTH
 if /i "!CHOICE!"=="R" goto :REMOVE_ONE
 if "!CHOICE!"=="1" goto :INSTALL_1
 if "!CHOICE!"=="2" goto :INSTALL_2
-
 echo Invalid choice: "!CHOICE!".
 goto :MENU
 
-:CHECK_INSTALLED
-rem %1 = index
-set "INSTALLED_%~1=no"
-set "BLANK_VAL=!DEP_BLANK_%~1!"
-if "!BLANK_VAL!"=="" set "INSTALLED_%~1=blank" & exit /b 0
-if exist "!DEP_DEST_%~1!\NUL" (
-    call "scripts\_link.cmd"
-    call :LINK_VERIFY "!DEP_DEST_%~1!"
-    if "!LINK_OK!"=="yes" set "INSTALLED_%~1=yes"
+:STATUS
+REM %1 = row index. Sets INST_<n> to yes, no or blank.
+set "INST_%~1=no"
+set "KVAL="
+if "%~1"=="1" set "KVAL=%CURSOR_PLUGINS%"
+if "%~1"=="2" set "KVAL=%SKILLS_MATTPOCOCK%"
+if "!KVAL!"=="" (
+    set "INST_%~1=blank"
+    exit /b 0
 )
+if not exist "!DST_%~1!\" exit /b 0
+fsutil reparsepoint query "!DST_%~1!" >nul 2>&1
+if not errorlevel 1 set "INST_%~1=yes"
 exit /b 0
 
 :INSTALL_1
@@ -84,45 +74,42 @@ goto :MENU
 call :DO_INSTALL 2
 goto :MENU
 
-:INSTALL_ALL
+:INSTALL_BOTH
 call :DO_INSTALL 1
 call :DO_INSTALL 2
-echo Install all dependencies complete.
 goto :MENU
 
 :DO_INSTALL
-rem %1 = index
+REM %1 = row index. Installs that dependency link when possible.
 set "IDX=%~1"
-set "BVAL=!DEP_BLANK_%IDX%!"
-if "!BVAL!"=="" (
-    echo Refused: !DEP_KEY_NAME_%IDX%! is blank in helper_custom.cmd. Please configure it before installing !DEP_NAME_%IDX%!.
+set "KVAL="
+if "%IDX%"=="1" set "KVAL=%CURSOR_PLUGINS%"
+if "%IDX%"=="2" set "KVAL=%SKILLS_MATTPOCOCK%"
+if "!KVAL!"=="" (
+    echo Refused: !KEY_%IDX%! is blank in helper_custom.cmd.
     exit /b 0
 )
-if not exist "!BVAL!\NUL" (
-    echo Error: Source path "!BVAL!" does not exist on disk.
+if not exist "!SRC_%IDX%!\" (
+    echo Refused: source "!SRC_%IDX%!" does not exist on disk.
     exit /b 0
 )
-if not exist "!SKILLS_DEST!\NUL" mkdir "!SKILLS_DEST!" >nul 2>&1
-
-REM Check if already linked or installed
-call :CHECK_INSTALLED %IDX%
-set "CUR_STAT=!INSTALLED_%IDX%!"
-if "!CUR_STAT!"=="yes" (
-    echo "!DEP_NAME_%IDX%!" already installed - skipped.
+if not exist "!SKILLS_DEST!\" mkdir "!SKILLS_DEST!" >nul 2>&1
+call :STATUS %IDX%
+if "!INST_%IDX%!"=="yes" (
+    echo Already linked: !DST_%IDX%! - skipped.
     exit /b 0
 )
-if exist "!DEP_DEST_%IDX%!\NUL" (
-    echo Error: "!DEP_DEST_%IDX%!" exists and is not a reparse point - skipped.
+if exist "!DST_%IDX%!\" (
+    echo Refused: "!DST_%IDX%!" exists and is not a link - skipped.
     exit /b 0
 )
-
-call "scripts\_link.cmd"
-call :LINK_CREATE "!DEP_DEST_%IDX%!" "!DEP_SRC_%IDX%!"
-call :CHECK_INSTALLED %IDX%
-if "!INSTALLED_%IDX%!"=="yes" (
-    echo Installed "!DEP_NAME_%IDX%!".
+mklink /D "!DST_%IDX%!" "!SRC_%IDX%!" >nul 2>&1
+if errorlevel 1 mklink /J "!DST_%IDX%!" "!SRC_%IDX%!" >nul 2>&1
+call :STATUS %IDX%
+if "!INST_%IDX%!"=="yes" (
+    echo Linked: !DST_%IDX%!
 ) else (
-    echo Error: install of "!DEP_NAME_%IDX%!" failed verification.
+    echo Error: link verification failed for "!DST_%IDX%!".
 )
 exit /b 0
 
@@ -143,18 +130,21 @@ set "RIDX=2"
 goto :EXEC_REMOVE
 
 :EXEC_REMOVE
-set "LDest=!DEP_DEST_%RIDX%!"
-call "scripts\_link.cmd"
-call :LINK_VERIFY "!LDest!"
-if "!LINK_OK!"=="no" (
-    echo Refused: "!LDest!" is not a link or does not exist; nothing removed.
+call :STATUS %RIDX%
+if not "!INST_%RIDX%!"=="yes" (
+    echo Refused: "!DST_%RIDX%!" is not a link or does not exist; nothing removed.
     goto :MENU
 )
-call :LINK_REMOVE "!LDest!"
-if errorlevel 1 (
-    echo Error: failed to remove link "!LDest!".
+rmdir "!DST_%RIDX%!"
+if exist "!DST_%RIDX%!\" (
+    echo Error: could not remove "!DST_%RIDX%!".
+    goto :MENU
+)
+echo Removed link: !DST_%RIDX%!
+if exist "!SRC_%RIDX%!\" (
+    echo Source intact: !SRC_%RIDX%!
 ) else (
-    echo Removed link "!DEP_NAME_%RIDX%!".
+    echo Warning: source missing after removal: !SRC_%RIDX%!
 )
 goto :MENU
 
