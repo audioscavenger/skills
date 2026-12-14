@@ -80,6 +80,13 @@ not restate issue bodies and does not claim that any ticket is complete.
   fresh context does not load one on its own. Coder briefs now name the craft
   skill path and require a citation of one rule that changed a decision.
 
+## Implementation record (2026-12-14)
+
+- All twelve tickets (#75 to #86) closed on 2026-12-14. Commits run from `4ca56b9` through `b0a70c2` on branch `skills-helper`.
+- Layout amended on 2026-12-14, on the maintainer's instruction: batch files never sit beside the JavaScript. Actions live in `scripts/helper/` and the cmd helpers in `lib/helper/`; `lib/` keeps only the Markdown templates. The machine-file template was deleted because the wizard writes that file inline. Commit `b0a70c2`.
+- Defects that only running found, each now encoded where it cannot repeat: `if exist "dir\NUL"` is false for a real directory on Windows 10 19044, so directory guards use a trailing backslash (added to `skills/msdos-craft/SKILL.md`, commit `a387e84`); a literal `)` inside echoed text closes a block early; moving an action script one level deeper silently broke its `pushd "%~dp0.."`; and `set /p` at end of input loops a menu forever, so every prompt now exits on an empty answer.
+- Every subagent PASS in this effort needed checking against artifacts. Three were false in ways a report could not show: an empty sandbox, a library whose labels the caller could not reach, and a test that never ran to completion.
+
 ## Not decided
 
 - A purge or remove-all action across destinations.
