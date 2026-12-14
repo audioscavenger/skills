@@ -29,9 +29,7 @@ and an `agents/openai.yaml`.
 
 `engineering/`, `productivity/`, `operations/`, `tools/`, `in-progress/`, `misc/` and `deprecated/` are retired. Do not create or reference them.
 
-`helper.sh` links everything into
-`~/.claude/skills` and `~/.agents/skills`. Run it after adding, renaming, or
-removing a skill.
+`helper.cmd` (Windows, the master installer: installs skills to a destination, wires a repository, links dependencies) uses busybox's `ln` when available, otherwise falls back to `ln`. `helper.sh` (POSIX, linking only, no upkeep) links every skill into `~/.claude/skills` and `~/.agents/skills` from this repo. Run `helper.sh` after adding, renaming, or removing a skill.
 
 ## Adding or removing a skill
 

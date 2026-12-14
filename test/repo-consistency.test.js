@@ -1034,6 +1034,51 @@ test("repo: legacy cmd files stay deleted", () => {
   }
 });
 
+/*
+  ---------------------------------------------------------------------------
+  Dead scripts / docs guard
+  ---------------------------------------------------------------------------
+*/
+test("repo: no references to retired scripts or docs", () => {
+  const RETIRED = ["scripts/link-skills.sh", "docs/agent-process.md"];
+  const EXCLUDED_DIRS = ["node_modules", "changelog"];
+  const EXTENSIONS = [".md", ".js", ".mjs", ".sh", ".cmd", ".json", ".yaml"];
+  const offenders = [];
+
+  const walk = (dir) => {
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+
+      if (entry.isDirectory()) {
+        const rel = path.relative(REPO, full);
+
+        if (EXCLUDED_DIRS.includes(entry.name)) continue;
+
+        if (rel.startsWith(path.join("docs", "adr"))) continue;
+
+        walk(full);
+      } else if (
+        EXTENSIONS.includes(path.extname(entry.name)) &&
+        entry.name !== "CHANGELOG.md" &&
+        full !== __filename
+      ) {
+        const content = fs.readFileSync(full, "utf8");
+
+        for (const needle of RETIRED) {
+          if (content.includes(needle)) {
+            offenders.push(`${path.relative(REPO, full)} contains ${needle}`);
+          }
+        }
+      }
+    }
+  };
+
+  walk(REPO);
+  assert.deepEqual(offenders, [], `offenders: ${offenders.join("; ")}`);
+});
+
 test("repo: changelog lib.test.mjs copies stay byte-identical", () => {
   const workingPath = path.join(REPO, "scripts", "changelog", "lib.test.mjs");
 

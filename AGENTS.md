@@ -30,8 +30,6 @@ This repository ships reusable agent skills. Repo engineering rules live in [doc
 - Past decisions and implementation records: [docs/wiki/index.md](docs/wiki/index.md).
 - Issue tracker and triage labels: [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) and [docs/agents/triage-labels.md](docs/agents/triage-labels.md).
 - **Agent setup**: [docs/agent-setup.md](docs/agent-setup.md) (machine/environment).
-- **Agent process**: [docs/agent-process.md](docs/agent-process.md) (skill flow, tickets, parallel agents).
-- **Engineering principles & coder routing**: [docs/agent-process.md](docs/agent-process.md) (phase 1-3 skills).
 
 ## Validation
 
