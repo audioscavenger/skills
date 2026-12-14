@@ -1,5 +1,6 @@
 # -------------------------------- custom
 OpenChamber.cmd
+helper.rebase.*
 
 # Faster-Whisper-XXL skill artifacts (yt-transcript)
 skills/yt-transcript/models/

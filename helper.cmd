@@ -117,6 +117,9 @@ echo SKILLS_MATTPOCOCK: "%SKILLS_MATTPOCOCK%"
 echo SKIP_REPOS     : "%SKIP_REPOS%"
 echo --------------------------------------------------------
 
+REM Daily fork rebase: one-line output via scripts\rebase.cmd.
+if exist "scripts\rebase.cmd" call "scripts\rebase.cmd"
+
 :MENU_LOOP
 echo.
 echo ========================================================
