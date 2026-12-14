@@ -117,8 +117,9 @@ echo SKILLS_MATTPOCOCK: "%SKILLS_MATTPOCOCK%"
 echo SKIP_REPOS     : "%SKIP_REPOS%"
 echo --------------------------------------------------------
 
-REM Daily fork rebase: one-line output via scripts\rebase.cmd.
-if exist "scripts\rebase.cmd" call "scripts\rebase.cmd"
+REM Launch rebase, at most once per calendar day. Silent when the fork path is
+REM unconfigured; menu choice 4 keeps the refusal message.
+if not "%SKILLS_MATTPOCOCK%"=="" if exist "scripts\rebase.cmd" call "scripts\rebase.cmd"
 
 :MENU_LOOP
 echo.
