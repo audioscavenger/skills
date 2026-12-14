@@ -6,7 +6,7 @@ REM Install: mklink /D, fallback /J. Remove: rmdir link only, verify source.
 
 if "!SKILLS_DEST!"=="" goto :REFUSE_BLANK
 if not exist "!SKILLS_DEST!\" mkdir "!SKILLS_DEST!" >nul 2>&1
-pushd "%~dp0.."
+pushd "%~dp0..\.."
 for %%I in ("%CD%") do set "REPO_ROOT=%%~fI"
 goto :MENU
 
@@ -36,6 +36,7 @@ echo   0. Back to main menu
 echo.
 set "CHOICE="
 set /p "CHOICE=Enter choice: "
+if not defined CHOICE goto :DONE
 if "!CHOICE!"=="0" goto :DONE
 if /i "!CHOICE!"=="A" goto :INSTALL_ALL
 if /i "!CHOICE!"=="R" goto :REMOVE_ONE
@@ -76,6 +77,7 @@ exit /b 0
 :REMOVE_ONE
 set "RPICK="
 set /p "RPICK=Enter row number to remove: "
+if not defined RPICK goto :MENU
 call set "RNAME2=%%SKILL_!RPICK!%%"
 if "!RNAME2!"=="" goto :BAD_REMOVE
 if !RPICK! GTR !ROW! goto :BAD_REMOVE

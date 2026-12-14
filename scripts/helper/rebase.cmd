@@ -1,8 +1,8 @@
 @echo off
 setlocal EnableDelayedExpansion
 REM Rebase the skills-mattpocock fork onto upstream/main, once per day.
-for %%I in ("%~dp0..") do set "REPO_ROOT=%%~fI"
-if exist "%REPO_ROOT%\lib\get_date_format.cmd" call "%REPO_ROOT%\lib\get_date_format.cmd" >nul 2>&1
+for %%I in ("%~dp0..\..") do set "REPO_ROOT=%%~fI"
+if exist "%REPO_ROOT%\lib\helper\get_date_format.cmd" call "%REPO_ROOT%\lib\helper\get_date_format.cmd" >nul 2>&1
 if "%SKILLS_MATTPOCOCK%"=="" goto :FAIL_BLANK
 if not exist "%SKILLS_MATTPOCOCK%\" goto :FAIL_MISSING
 if exist "%REPO_ROOT%\helper.rebase.%GOOD_DATE%" goto :ALREADY

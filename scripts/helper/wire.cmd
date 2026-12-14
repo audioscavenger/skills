@@ -40,6 +40,7 @@ echo   0. Back to menu
 echo.
 set "CHOICE="
 set /p "CHOICE=Enter repo number (0-%COUNT%): "
+if not defined CHOICE exit /b 0
 
 if "%CHOICE%"=="0" exit /b 0
 if not defined REPO_PATH[%CHOICE%] (

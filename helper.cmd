@@ -5,8 +5,8 @@ REM Resolve repository root from script directory
 pushd "%~dp0"
 
 REM 1. Load date format utilities and color settings quietly (suppress stdout/stderr output)
-if exist "lib\get_date_format.cmd" call "lib\get_date_format.cmd" >nul 2>&1
-if exist "lib\setColors.cmd" call "lib\setColors.cmd" >nul 2>&1
+if exist "lib\helper\get_date_format.cmd" call "lib\helper\get_date_format.cmd" >nul 2>&1
+if exist "lib\helper\setColors.cmd" call "lib\helper\setColors.cmd" >nul 2>&1
 
 REM 2. Ensure machine configuration file helper_custom.cmd exists. If absent, run first-launch wizard.
 if not exist "helper_custom.cmd" goto :FIRST_LAUNCH_WIZARD
@@ -119,7 +119,7 @@ echo --------------------------------------------------------
 
 REM Launch rebase, at most once per calendar day. Silent when the fork path is
 REM unconfigured; menu choice 4 keeps the refusal message.
-if not "%SKILLS_MATTPOCOCK%"=="" if exist "scripts\rebase.cmd" call "scripts\rebase.cmd"
+if not "%SKILLS_MATTPOCOCK%"=="" if exist "scripts\helper\rebase.cmd" call "scripts\helper\rebase.cmd"
 
 :MENU_LOOP
 echo.
@@ -136,6 +136,7 @@ echo.
 
 set "CHOICE="
 set /p "CHOICE=Enter choice [0-4]: "
+if not defined CHOICE goto :EXIT
 
 if "%CHOICE%"=="0" goto :EXIT
 if "%CHOICE%"=="1" goto :ACTION_INSTALLER
@@ -151,10 +152,10 @@ if "%SKILLS_DEST%"=="" (
     echo Refused: SKILLS_DEST is blank in helper_custom.cmd. Please configure SKILLS_DEST before running Link skills to the destination.
     goto :MENU_LOOP
 )
-if exist "scripts\installer.cmd" (
-    call "scripts\installer.cmd"
+if exist "scripts\helper\installer.cmd" (
+    call "scripts\helper\installer.cmd"
 ) else (
-    echo scripts\installer.cmd not found.
+    echo scripts\helper\installer.cmd not found.
 )
 goto :MENU_LOOP
 
@@ -163,10 +164,10 @@ if "%REPO_ROOTS%"=="" (
     echo Refused: REPO_ROOTS is blank in helper_custom.cmd. Please configure REPO_ROOTS before running Wire a repository.
     goto :MENU_LOOP
 )
-if exist "scripts\wire.cmd" (
-    call "scripts\wire.cmd"
+if exist "scripts\helper\wire.cmd" (
+    call "scripts\helper\wire.cmd"
 ) else (
-    echo scripts\wire.cmd not found.
+    echo scripts\helper\wire.cmd not found.
 )
 goto :MENU_LOOP
 
@@ -175,10 +176,10 @@ if "%SKILLS_DEST%"=="" (
     echo Refused: SKILLS_DEST is blank in helper_custom.cmd. Please configure SKILLS_DEST before running Dependency links.
     goto :MENU_LOOP
 )
-if exist "scripts\deps.cmd" (
-    call "scripts\deps.cmd"
+if exist "scripts\helper\deps.cmd" (
+    call "scripts\helper\deps.cmd"
 ) else (
-    echo scripts\deps.cmd not found.
+    echo scripts\helper\deps.cmd not found.
 )
 goto :MENU_LOOP
 
@@ -187,10 +188,10 @@ if "%SKILLS_MATTPOCOCK%"=="" (
     echo Refused: SKILLS_MATTPOCOCK is blank in helper_custom.cmd. Please configure SKILLS_MATTPOCOCK before running Rebase the fork.
     goto :MENU_LOOP
 )
-if exist "scripts\rebase.cmd" (
-    call "scripts\rebase.cmd"
+if exist "scripts\helper\rebase.cmd" (
+    call "scripts\helper\rebase.cmd"
 ) else (
-    echo scripts\rebase.cmd not found.
+    echo scripts\helper\rebase.cmd not found.
 )
 goto :MENU_LOOP
 

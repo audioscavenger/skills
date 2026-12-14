@@ -29,7 +29,9 @@ and an `agents/openai.yaml`.
 
 `engineering/`, `productivity/`, `operations/`, `tools/`, `in-progress/`, `misc/` and `deprecated/` are retired. Do not create or reference them.
 
-`helper.cmd` (Windows, the master installer: installs skills to a destination, wires a repository, links dependencies) uses busybox's `ln` when available, otherwise falls back to `ln`. `helper.sh` (POSIX, linking only, no upkeep) links every skill into `~/.claude/skills` and `~/.agents/skills` from this repo. Run `helper.sh` after adding, renaming, or removing a skill.
+`helper.cmd` (Windows, the master: links skills to one destination, wires a repository, links dependencies, rebases the fork) and `helper.sh` (POSIX, linking only, no upkeep) are the two entry points, both at the root.
+
+Batch files never sit beside the JavaScript in `scripts/`. `scripts/helper/` holds the actions the menu calls (`installer`, `wire`, `deps`, `rebase`), and `lib/helper/` holds the cmd helpers they source. `lib/` itself holds the Markdown templates written into a wired repository. Run `helper.sh` after adding, renaming, or removing a skill.
 
 ## Adding or removing a skill
 

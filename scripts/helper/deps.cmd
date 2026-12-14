@@ -7,7 +7,7 @@ REM Directory tests use a trailing backslash: "if exist "path\"".
 REM A \NUL member test reports false for directories on this Windows build.
 
 if "!SKILLS_DEST!"=="" goto :REFUSE_DEST
-pushd "%~dp0.."
+pushd "%~dp0..\.."
 for %%I in ("%CD%") do set "REPO_ROOT=%%~fI"
 goto :MENU
 
@@ -43,6 +43,7 @@ echo   0. Back to main menu
 echo.
 set "CHOICE="
 set /p "CHOICE=Enter choice: "
+if not defined CHOICE goto :DONE
 if "!CHOICE!"=="0" goto :DONE
 if /i "!CHOICE!"=="A" goto :INSTALL_BOTH
 if /i "!CHOICE!"=="R" goto :REMOVE_ONE
@@ -116,6 +117,7 @@ exit /b 0
 :REMOVE_ONE
 set "RPICK="
 set /p "RPICK=Enter row number to remove [1-2]: "
+if not defined RPICK goto :MENU
 if "!RPICK!"=="1" goto :REM_1
 if "!RPICK!"=="2" goto :REM_2
 echo Invalid row number: "!RPICK!".
