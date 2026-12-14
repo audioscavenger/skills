@@ -1,10 +1,10 @@
 # Engineering principles, coder routing and stack craft
 
 Before planning, writing, or reviewing code in this repository, read the applicable
-craft skills in `.agents/skills/` and the principles in
-`@SKILLS_DEST@`.
+craft skills in `@SKILLS_DEST@/` and the principles in
+`@SKILLS_DEST@/pstack/`.
 
-Principles are pstack leaves, loaded from `@SKILLS_DEST@`. They carry `disable-model-invocation: true`
+Principles are pstack leaves, loaded from `@SKILLS_DEST@/pstack/`. They carry `disable-model-invocation: true`
 upstream and are deliberately invisible to the model catalog. Do not invoke
 them with the Skill tool and do not edit them. Read the triggered file with
 Read and carry its rule into the brief.
@@ -22,7 +22,7 @@ Read and carry its rule into the brief.
 
 ## Principle index
 
-Paths are relative to `@SKILLS_DEST@`.
+Paths are relative to `@SKILLS_DEST@/pstack/`.
 
 ### Planning and architecture
 
@@ -93,14 +93,14 @@ exhaust-the-design-space and migrate-callers-then-delete-legacy-apis;
   `principle-make-operations-idempotent` and
   `principle-separate-before-serializing-shared-state` into the brief.
 - Load the matching stack craft skill for the ticket's target stack tag:
-  - `.agents/skills/node-commonjs-craft/SKILL.md` (`[node]`)
-  - `.agents/skills/shell-craft/SKILL.md` (`[shell]`)
-  - `.agents/skills/msdos-craft/SKILL.md` (`[batch]`)
-  - `.agents/skills/react-craft/SKILL.md` (`[react]`)
-  - `.agents/skills/ecs-craft/SKILL.md` (`[ecs]`)
-  - `.agents/skills/python-craft/SKILL.md` (`[python]`)
-  - `.agents/skills/php-craft/SKILL.md` (`[php]`)
-  - `.agents/skills/sql-craft/SKILL.md` (`[sql]`)
+  - `@SKILLS_DEST@/node-commonjs-craft/SKILL.md` (`[node]`)
+  - `@SKILLS_DEST@/shell-craft/SKILL.md` (`[shell]`)
+  - `@SKILLS_DEST@/msdos-craft/SKILL.md` (`[batch]`)
+  - `@SKILLS_DEST@/react-craft/SKILL.md` (`[react]`)
+  - `@SKILLS_DEST@/ecs-craft/SKILL.md` (`[ecs]`)
+  - `@SKILLS_DEST@/python-craft/SKILL.md` (`[python]`)
+  - `@SKILLS_DEST@/php-craft/SKILL.md` (`[php]`)
+  - `@SKILLS_DEST@/sql-craft/SKILL.md` (`[sql]`)
 
 ### Race technique (swarm, not a skill)
 
@@ -113,7 +113,7 @@ skill.
 
 ## Phase 3: Review, final audit and retro (`reviewer`)
 
-- `@SKILLS_DEST@/no-comments/SKILL.md` - strip
+- `@SKILLS_DEST@/pstack/no-comments/SKILL.md` - strip
   redundant/narrating comments and enforce stack craft Hard Bans (no
   hardcoded literals, no scattered `process.env`, no chained test
   assertions).
