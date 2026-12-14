@@ -32,7 +32,7 @@ for %%R in (%REPO_ROOTS%) do (
 )
 
 if %COUNT%==0 (
-    echo [ERROR] No repositories with .git found in REPO_ROOTS (skipping [%SKIP_REPOS%]).
+    echo [ERROR] No repositories with .git found in REPO_ROOTS - skipping [%SKIP_REPOS%].
     exit /b 0
 )
 
@@ -94,7 +94,7 @@ if not exist "!TARGET_AGENT!" (
         "$source = '%SOURCE_AGENT%';" ^
         "$marker = [regex]::Escape('%MP_MARKER%');" ^
         "$content = Get-Content -Raw -Encoding UTF8 $target;" ^
-        "$addition = (Get-Content -Raw -Encoding UTF8 $source).TrimStart();" ^
+        "$addition = (Get-Content -Raw -Encoding UTF8 $source).Trim();" ^
         "if ($content -match ('(?ms)\r?\n?' + $marker + '.*$')) {" ^
         "  $base = ($content -replace ('(?ms)\r?\n?' + $marker + '.*$'), '').TrimEnd();" ^
         "} else {" ^
@@ -105,9 +105,10 @@ if not exist "!TARGET_AGENT!" (
 )
 
 if not exist "!TARGET_REPO!\docs" mkdir "!TARGET_REPO!\docs"
+set "DEST_DOC=!SKILLS_DEST:\=/!"
 powershell -NoProfile -Command ^
     "$doc = Get-Content -Raw -Encoding UTF8 'lib/engineering-principles.md';" ^
-    "$doc = $doc -replace '@SKILLS_DEST@', '%SKILLS_DEST%';" ^
+    "$doc = $doc -replace '@SKILLS_DEST@', '!DEST_DOC!';" ^
     "[System.IO.File]::WriteAllText('!TARGET_REPO!\docs\engineering-principles.md', $doc, (New-Object System.Text.UTF8Encoding($false)))"
 
 if not exist "!TARGET_AGENTS!" mkdir "!TARGET_AGENTS!"
