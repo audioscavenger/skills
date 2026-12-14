@@ -15,6 +15,7 @@ This repository ships reusable agent skills. Repo engineering rules live in [doc
 ## Always-on constraints
 
 - One skill per directory under `skills/`, each with a `SKILL.md` and an `agents/openai.yaml`.
+- Every subagent brief names the stack craft skill for the ticket's target stack tag and requires the subagent to cite one rule from it that changed a decision. A brief without both is incomplete: a fresh context loads no skill on its own.
 - No em dashes in any prose. Machine-wide file, encoding, and line-ending rules live in the global `~/.config/opencode/AGENTS.md`.
 - `changelog/` is read-only: a fix, feature, or merged PR lands without a changelog line. Release notes are written only when the maintainer asks, through the `update-changelog` skill.
 
