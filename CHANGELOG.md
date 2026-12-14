@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.37] - 2026-12-14
+
+### New
+
+- YT-Transcript: `--ytdlp-bin` flag and `ytdlpBin` config key, so the caption download path can be exercised by tests instead of every run needing the real binary.
+
+### Fixes
+
+- YT-Transcript: captions that yt-dlp downloads without a video id in the filename are adopted instead of reported as "the video may have no captions". Captions now land in a per-run directory and are moved into history with a cross-volume fallback, a lang-only name is attributed only when one video was requested, failures print the yt-dlp stderr tail with a `yt-dlp -U` hint when the extractor is out of date, and a run that downloaded captions it could not attribute exits non-zero.
+
 ## [1.6.36] - 2026-12-07
 
 ### New
