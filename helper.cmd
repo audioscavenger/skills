@@ -4,9 +4,9 @@ setlocal EnableDelayedExpansion
 REM Resolve repository root from script directory
 pushd "%~dp0"
 
-REM 1. Load date format utilities and color settings if available
-if exist "lib\get_date_format.cmd" call "lib\get_date_format.cmd"
-if exist "lib\setColors.cmd" call "lib\setColors.cmd"
+REM 1. Load date format utilities and color settings quietly (suppress stdout/stderr output)
+if exist "lib\get_date_format.cmd" call "lib\get_date_format.cmd" >nul 2>&1
+if exist "lib\setColors.cmd" call "lib\setColors.cmd" >nul 2>&1
 
 REM 2. Ensure machine configuration file helper_custom.cmd exists. If absent, run first-launch wizard.
 if not exist "helper_custom.cmd" goto :FIRST_LAUNCH_WIZARD
@@ -52,11 +52,8 @@ if "!INPUT_REPO_ROOTS!"=="" set "INPUT_REPO_ROOTS=!PROPOSED_REPO_ROOTS!"
 REM --- Step 3: CURSOR_PLUGINS ---
 set "DEF_CURSOR_PLUGINS="
 for %%R in (!INPUT_REPO_ROOTS!) do (
-    if exist "%%~R\cursor-plugins" if "!DEF_CURSOR_PLUGINS!"=="" set "DEF_CURSOR_PLUGINS=%%~R\cursor-plugins"
-)
-if "!DEF_CURSOR_PLUGINS!"=="" (
-    for %%R in (!INPUT_REPO_ROOTS!) do (
-        if "!DEF_CURSOR_PLUGINS!"=="" set "DEF_CURSOR_PLUGINS=%%~R\cursor-plugins"
+    if "!DEF_CURSOR_PLUGINS!"=="" (
+        if exist "%%~R\cursor-plugins" set "DEF_CURSOR_PLUGINS=%%~R\cursor-plugins"
     )
 )
 set "INPUT_CURSOR_PLUGINS="
@@ -68,11 +65,8 @@ if "!INPUT_CURSOR_PLUGINS!"=="" set "INPUT_CURSOR_PLUGINS=!DEF_CURSOR_PLUGINS!"
 REM --- Step 4: SKILLS_MATTPOCOCK ---
 set "DEF_SKILLS_MATTPOCOCK="
 for %%R in (!INPUT_REPO_ROOTS!) do (
-    if exist "%%~R\skills-mattpocock" if "!DEF_SKILLS_MATTPOCOCK!"=="" set "DEF_SKILLS_MATTPOCOCK=%%~R\skills-mattpocock"
-)
-if "!DEF_SKILLS_MATTPOCOCK!"=="" (
-    for %%R in (!INPUT_REPO_ROOTS!) do (
-        if "!DEF_SKILLS_MATTPOCOCK!"=="" set "DEF_SKILLS_MATTPOCOCK=%%~R\skills-mattpocock"
+    if "!DEF_SKILLS_MATTPOCOCK!"=="" (
+        if exist "%%~R\skills-mattpocock" set "DEF_SKILLS_MATTPOCOCK=%%~R\skills-mattpocock"
     )
 )
 set "INPUT_SKILLS_MATTPOCOCK="
@@ -128,10 +122,11 @@ echo.
 echo ========================================================
 echo   Skills Helper Menu
 echo ========================================================
-echo   1. Installer (Deploy and link skills)
-echo   2. Wire a repository (Configure git hooks/remotes)
-echo   3. Dependency links (Check or sync dependency links)
-echo   4. Rebase the fork (Update repository from upstream)
+echo   1. Link skills to the destination
+echo      (Deploy and link skills)
+echo   2. Wire a repository
+echo   3. Dependency links
+echo   4. Rebase the fork
 echo   0. Exit
 echo.
 
@@ -149,7 +144,7 @@ goto :MENU_LOOP
 
 :ACTION_INSTALLER
 if "%SKILLS_DEST%"=="" (
-    echo Refused: SKILLS_DEST is blank in helper_custom.cmd. Please configure SKILLS_DEST before running Installer.
+    echo Refused: SKILLS_DEST is blank in helper_custom.cmd. Please configure SKILLS_DEST before running Link skills to the destination.
     goto :MENU_LOOP
 )
 if exist "scripts\installer.cmd" (
@@ -161,7 +156,7 @@ goto :MENU_LOOP
 
 :ACTION_WIRE
 if "%REPO_ROOTS%"=="" (
-    echo Refused: REPO_ROOTS is blank in helper_custom.cmd. Please configure REPO_ROOTS before running Wire repository.
+    echo Refused: REPO_ROOTS is blank in helper_custom.cmd. Please configure REPO_ROOTS before running Wire a repository.
     goto :MENU_LOOP
 )
 if exist "scripts\wire.cmd" (
