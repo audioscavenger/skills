@@ -5,7 +5,7 @@
  * ytt.js - fetch a YouTube video's transcript (captions -> plain text).
  *
  * Cross-platform (Windows / macOS / Linux). Requires: node and yt-dlp on PATH.
- * busybox is NOT needed here; scripts/link-skills.sh uses it, but only when
+ * busybox is NOT needed here; helper.sh uses it, but only when
  * linking this repo's skills on Windows.
  *
  * WHAT THIS TOOL DOES NOT DO: by default, it does not transcribe audio.

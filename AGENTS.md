@@ -9,7 +9,7 @@ This repository ships reusable agent skills. Repo engineering rules live in [doc
 ## Instruction order
 
 1. Follow this root guide.
-2. Run `scripts/link-skills.sh` after adding, renaming, or removing a skill.
+2. Run `helper.sh` after adding, renaming, or removing a skill.
 3. Load the `communication-style` skill once, at session start, before your first reply.
 
 ## Always-on constraints

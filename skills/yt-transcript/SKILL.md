@@ -124,7 +124,7 @@ than deleted, so hand edits and future options survive.
 - Depends on `yt-dlp` and `node` (both installed, `yt-dlp` on PATH), plus browser
   cookies from a supported browser profile (Firefox, Chromium, Chrome, Edge;
   auto-detected). If cookies/auth fail, no captions are fetched.
-  `busybox` is NOT needed here: this repo's `scripts/link-skills.sh` uses it when
+  `busybox` is NOT needed here: this repo's `helper.sh` uses it when
   linking skills on Windows, but the tool itself never invokes it.
 - `--scan-browsers` (alias `--auto-discover`/`--list-browsers`) detects installed
   browsers and writes `~/.config/yt-transcript/config.json`.

@@ -29,7 +29,7 @@ and an `agents/openai.yaml`.
 
 `engineering/`, `productivity/`, `operations/`, `tools/`, `in-progress/`, `misc/` and `deprecated/` are retired. Do not create or reference them.
 
-`scripts/link-skills.sh` links everything into
+`helper.sh` links everything into
 `~/.claude/skills` and `~/.agents/skills`. Run it after adding, renaming, or
 removing a skill.
 
