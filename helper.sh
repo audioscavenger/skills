@@ -12,6 +12,14 @@ set -euo pipefail
 # Each entry is a symlink into this repo, so a `git pull` is all that's needed
 # to keep installed skills up to date.
 
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    echo "helper.sh cannot create symlinks on Windows: Git Bash's ln copies and busybox ln cannot read /e/ paths." >&2
+    echo "Run helper.cmd and choose 1 to link skills." >&2
+    exit 1
+    ;;
+esac
+
 REPO="$(cd "$(dirname "$0")" && pwd)"
 DESTS=("$HOME/.claude/skills" "$HOME/.agents/skills")
 

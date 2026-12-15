@@ -1099,3 +1099,50 @@ test("repo: changelog lib.test.mjs copies stay byte-identical", () => {
     "skills/setup-update-changelog/assets/scripts/changelog/lib.test.mjs must be byte-identical to scripts/changelog/lib.test.mjs"
   );
 });
+
+test("repo: batch files live only under scripts/helper, lib/helper, or the root helper.cmd", () => {
+  const EXCLUDED_DIRS = new Set(["node_modules", ".git", "changelog"]);
+  const offenders = [];
+
+  const isAllowed = (rel) =>
+    rel === "helper.cmd" ||
+    rel.startsWith("scripts/helper/") ||
+    rel.startsWith("lib/helper/");
+
+  const walk = (dir) => {
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+
+      if (entry.isDirectory()) {
+        if (EXCLUDED_DIRS.has(entry.name)) continue;
+        walk(full);
+      } else if (entry.name.endsWith(".cmd")) {
+        const rel = path.relative(REPO, full).replace(/\\/g, "/");
+        if (!isAllowed(rel)) offenders.push(rel);
+      }
+    }
+  };
+
+  walk(REPO);
+  assert.deepEqual(
+    offenders,
+    [],
+    `cmd files outside the helper folders: ${offenders.join(", ")}`
+  );
+});
+
+test("repo: the machine file stays ignored and untracked", () => {
+  const ignore = spawnSync("git", ["check-ignore", "-q", "helper_custom.cmd"], {
+    cwd: REPO,
+  });
+  assert.equal(ignore.status, 0, "helper_custom.cmd must be gitignored");
+
+  const tracked = spawnSync("git", ["ls-files", "--", "helper_custom.cmd"], {
+    cwd: REPO,
+    encoding: "utf8",
+  });
+  const trackedName = tracked.stdout.trim();
+  assert.equal(trackedName, "", "helper_custom.cmd must stay untracked");
+});

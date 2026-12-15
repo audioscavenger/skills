@@ -51,4 +51,6 @@ Apply whenever creating, editing, or reviewing `.cmd` / `.bat` files, and any ba
 - **Replay the block, do not reason about it.** Copy the exact lines into a scratch `.cmd`, run it with `cmd /c` against real inputs, and read the output. Parenthesis and expansion bugs do not show up in review.
 - **Treat a stray message as a defect.** `The system cannot find the drive specified.` means an indented `::`. `was unexpected at this time` means an unbalanced `)` or a parenthesised literal inside an `echo`.
 - **Test the second iteration.** State leaks only appear when a menu is re-entered: run the same script twice and compare the output.
+- **Guard every `set /p` with `if not defined VAR`.** At end of input `set /p` leaves the variable undefined, and a menu then loops forever printing invalid choice. Treat an undefined answer as the exit signal.
+- **Drive batch menus from an answers file.** In tests and driver scripts run `cmd /c "tool.cmd < answers.txt"` with CRLF lines. Piped stdin loses lines between prompts, and wrapping `cmd` in another interpreter is not needed.
 - **Files are CRLF, UTF-8 without BOM.**

@@ -9,13 +9,15 @@ This repository ships reusable agent skills. Repo engineering rules live in [doc
 ## Instruction order
 
 1. Follow this root guide.
-2. Run `helper.sh` after adding, renaming, or removing a skill.
+2. After adding, renaming, or removing a skill, link it: on Windows run `helper.cmd` and choose 1, on Unix run `helper.sh`.
 3. Load the `communication-style` skill once, at session start, before your first reply.
 
 ## Always-on constraints
 
 - One skill per directory under `skills/`, each with a `SKILL.md` and an `agents/openai.yaml`.
 - Every subagent brief names the stack craft skill for the ticket's target stack tag and requires the subagent to cite one rule from it that changed a decision. A brief without both is incomplete: a fresh context loads no skill on its own.
+- One writer per file. Never give two agents the same file. A subagent must never run `git checkout`, `git restore`, `git stash` or `git reset` in the shared working tree; its own edits only, or it reverts a peer's work.
+- A subagent report is a claim, not evidence. Check its commit SHA exists with `git show --stat`, confirm it touched only its ticket's files, and run `npm run check` yourself before closing a ticket.
 - No em dashes in any prose. Machine-wide file, encoding, and line-ending rules live in the global `~/.config/opencode/AGENTS.md`.
 - `changelog/` is read-only: a fix, feature, or merged PR lands without a changelog line. Release notes are written only when the maintainer asks, through the `update-changelog` skill.
 
