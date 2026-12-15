@@ -127,11 +127,13 @@ if (process.platform !== "win32") {
       const skillName = "ecs-craft";
       const skillSrc = path.join(sandbox, "skills", skillName);
       const skillLink = path.join(destDir, skillName);
+
       const mklinkRes = spawnSync(
         "cmd.exe",
         ["/c", "mklink", "/D", skillLink, skillSrc],
         { encoding: "utf8" }
       );
+
       assert.equal(
         mklinkRes.status,
         0,
@@ -152,22 +154,23 @@ if (process.platform !== "win32") {
         "destination link should exist"
       );
 
-      // 2) assert the destination link's target resolves into skills/
       const linkTarget = fs.readlinkSync(skillLink);
+      const resolvedLinkTarget = path.resolve(destDir, linkTarget);
+
+      const linkTargetResolvesToSkills =
+        linkTarget.includes("skills") || resolvedLinkTarget.includes("skills");
+
       assert.ok(
-        linkTarget.includes("skills") ||
-          path.resolve(destDir, linkTarget).includes("skills"),
+        linkTargetResolvesToSkills,
         "destination link target resolves into skills/"
       );
 
-      // 3) assert the installer table prints 'yes' for the linked skill
       assert.match(
         runRes.stdout,
         /ecs-craft\s+yes/,
         "installer table prints 'yes' for installed skill"
       );
 
-      // 4) assert that wiring a repo on a non-default feature branch is refused and unchanged
       runGit(testRepo, ["checkout", "-b", "feature/test-branch"]);
       const runResFeature = runHelper(sandbox, "2\r\n1\r\n0\r\n");
       assert.match(
@@ -176,8 +179,9 @@ if (process.platform !== "win32") {
         "wiring on non-default feature branch is refused"
       );
       const branchRes = runGit(testRepo, ["rev-parse", "--abbrev-ref", "HEAD"]);
+      const branchName = branchRes.stdout.trim();
       assert.equal(
-        branchRes.stdout.trim(),
+        branchName,
         "feature/test-branch",
         "repo branch is unchanged"
       );
@@ -197,6 +201,7 @@ if (process.platform !== "win32") {
         "docs",
         "engineering-principles.md"
       );
+
       assert.ok(
         fs.existsSync(engPrinPath),
         "engineering-principles.md should exist"

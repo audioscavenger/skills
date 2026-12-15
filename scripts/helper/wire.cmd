@@ -5,13 +5,21 @@ if "%REPO_ROOTS%"=="" (
     echo Refused: REPO_ROOTS is blank in helper_custom.cmd.
     exit /b 1
 )
+if "%SKILLS_DEST%"=="" (
+    echo Refused: SKILLS_DEST is blank in helper_custom.cmd.
+    exit /b 1
+)
+if "%CURSOR_PLUGINS%"=="" (
+    echo Refused: CURSOR_PLUGINS is blank in helper_custom.cmd.
+    exit /b 1
+)
 
 echo ==================================================
 echo  Wire a repository
 echo ==================================================
 set /a COUNT=0
 
-for %%R in (%REPO_ROOTS%) do (
+for %%R in ("%REPO_ROOTS%") do (
     if exist "%%~R" (
         for /d %%D in ("%%~R\*") do (
             set "FOLDER_NAME=%%~nxD"
