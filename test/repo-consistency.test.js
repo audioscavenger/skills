@@ -1051,6 +1051,10 @@ test("repo: no references to retired scripts or docs", () => {
     for (const entry of entries) {
       const full = path.join(dir, entry.name);
 
+      // AGENTS.md is a symlink in the tree; on Linux checkouts it is broken,
+      // so its content cannot be read here. Pointers are not source text.
+      if (entry.isSymbolicLink()) continue;
+
       if (entry.isDirectory()) {
         const rel = path.relative(REPO, full);
 
