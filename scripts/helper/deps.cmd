@@ -78,7 +78,7 @@ goto :MENU
 :INSTALL_BOTH
 call :DO_INSTALL 1
 call :DO_INSTALL 2
-goto :MENU
+goto :DONE
 
 :DO_INSTALL
 REM %1 = row index. Installs that dependency link when possible.

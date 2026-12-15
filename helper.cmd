@@ -127,10 +127,9 @@ echo.
 echo ========================================================
 echo   Skills Helper Menu
 echo ========================================================
-echo   1. Link skills to the destination
-echo      (Deploy and link skills)
-echo   2. Wire a repository
-echo   3. Dependency links
+echo   1. INSTALL Dependency links to %SKILLS_DEST%
+echo   2. INSTALL skills to           %SKILLS_DEST%
+echo   3. Wire a repository
 echo   4. Rebase the fork
 echo   0. Exit
 echo.
@@ -140,9 +139,9 @@ set /p "CHOICE=Enter choice [0-4]: "
 if not defined CHOICE goto :EXIT
 
 if "%CHOICE%"=="0" goto :EXIT
-if "%CHOICE%"=="1" goto :ACTION_INSTALLER
-if "%CHOICE%"=="2" goto :ACTION_WIRE
-if "%CHOICE%"=="3" goto :ACTION_DEPS
+if "%CHOICE%"=="1" goto :ACTION_DEPS
+if "%CHOICE%"=="2" goto :ACTION_INSTALLER
+if "%CHOICE%"=="3" goto :ACTION_WIRE
 if "%CHOICE%"=="4" goto :ACTION_REBASE
 
 echo Invalid choice: "%CHOICE%". Please select 0 to 4.

@@ -60,13 +60,13 @@ exit /b 0
 set /a "ROW+=1"
 set "SKILL_!ROW!=%~nx1"
 call :IS_INSTALLED "%~nx1"
-echo   !ROW!   %~nx1   !INSTALLED!
+echo   !ROW!   %~nx1         !INSTALLED!
 exit /b 0
 
 :INSTALL_ALL
 for /D %%D in ("skills\*") do call :INSTALL_ROW "%%D"
 echo Install all complete.
-goto :MENU
+goto :DONE
 
 :INSTALL_ROW
 REM %1 = skills\<name> path from for /D. Installs only dirs holding SKILL.md.
