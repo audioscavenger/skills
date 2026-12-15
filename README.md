@@ -4,7 +4,7 @@ Agent skills that I use every day.
 
 - **[communication-style](skills/communication-style/SKILL.md)**: Rules for everything a person reads. Strips AI-generated patterns.
 - **[ecs-craft](skills/ecs-craft/SKILL.md)**: Entity-Component-System architecture, pure data components, and deterministic system ordering.
-- **[msdos-craft](skills/msdos-craft/SKILL.md)**: Correct Windows batch authoring for .cmd and .bat files: parser traps, variable scoping, and replay-based verification.
+- **[msdos-craft](skills/msdos-craft/SKILL.md)**: Correct Windows batch authoring for `.cmd` and `.bat` files: parser traps, block and variable scoping, replay-based verification.
 - **[node-commonjs-craft](skills/node-commonjs-craft/SKILL.md)**: Strict Node.js CommonJS module structure, config, and testing standards.
 - **[php-craft](skills/php-craft/SKILL.md)**: PHP engineering craft, idiomatic data modeling, and error handling.
 - **[python-craft](skills/python-craft/SKILL.md)**: Python engineering craft, 2-space indentation, and async/IO discipline.
@@ -50,7 +50,7 @@ Re-run the command to update.
 
 - `git clone https://gitea.derewonko.com/audioscavenger/skills.git`
 - `cd skills`
-- `bash scripts/link-skills.sh`
+- `bash helper.sh`
 
 That symlinks every skill in `skills/` into `~/.claude/skills` and `~/.agents/skills`. Re-run it after adding or renaming a skill, and `git pull` in the clone keeps installed skills current.
 
@@ -92,7 +92,7 @@ Its keys are `defaultBrowser`, `browsers`, `storageDir`, `defaultLang`. The file
 
 - Language comes from the video: author captions if available, otherwise auto-generated CC. Use `--lang <code>` to force a specific language (stored as `defaultLang` in config.json).
 - Depends on `yt-dlp` and `node` (both installed, `yt-dlp` on PATH), plus browser cookies from a supported browser profile (Firefox, Chromium, Chrome, Edge; auto-detected). If cookies/auth fail, no captions are fetched.
-- `busybox` is NOT needed here: this repo's `scripts/link-skills.sh` uses it when linking skills on Windows, but the tool itself never invokes it.
+- `busybox` is not needed by this tool: `helper.sh` prefers busybox's `ln` (which creates real symlinks) when linking skills on Windows and falls back to plain `ln` otherwise.
 - `--scan-browsers` (alias `--auto-discover`/`--list-browsers`) detects installed browsers and writes `~/.config/yt-transcript/config.json`.
 - Some videos have no captions (disabled or unavailable): no `.txt` is produced. Report that to the user instead of fabricating text.
 - Playlists are expanded to their individual videos, and each one is transcribed.

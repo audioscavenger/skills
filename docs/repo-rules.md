@@ -12,18 +12,26 @@ Do not add a rule "for completeness".
 Skills live under `skills/`, one directory per skill, each holding a `SKILL.md`
 and an `agents/openai.yaml`.
 
-| Bucket                    | Ships in the plugin | Notes                                                 |
+| Skill                     | Ships in the plugin | Notes                                                 |
 | ------------------------- | ------------------- | ----------------------------------------------------- |
 | `communication-style/`    | Yes                 | Writing style rules for all text                      |
+| `ecs-craft/`              | Yes                 | Entity-Component-System architecture and ordering     |
+| `msdos-craft/`            | Yes                 | Windows batch authoring and parser traps              |
+| `node-commonjs-craft/`    | Yes                 | CommonJS module structure and testing standards       |
+| `php-craft/`              | Yes                 | PHP engineering craft and error handling              |
+| `python-craft/`           | Yes                 | Python craft and async/IO discipline                  |
+| `react-craft/`            | Yes                 | Component boundaries, state, and typing               |
 | `setup-update-changelog/` | Yes                 | Install the changelog package into another repository |
+| `shell-craft/`            | Yes                 | POSIX/Bash scripting and idempotency                  |
+| `sql-craft/`              | Yes                 | Schema design, indexing, transactions                 |
 | `update-changelog/`       | Yes                 | Changelog writing and release notes                   |
 | `yt-transcript/`          | Yes                 | YouTube transcript fetching                           |
 
 `engineering/`, `productivity/`, `operations/`, `tools/`, `in-progress/`, `misc/` and `deprecated/` are retired. Do not create or reference them.
 
-`scripts/link-skills.sh` links everything into
-`~/.claude/skills` and `~/.agents/skills`. Run it after adding, renaming, or
-removing a skill.
+`helper.cmd` (Windows, the master: links skills to one destination, wires a repository, links dependencies, rebases the fork) and `helper.sh` (POSIX, linking only, no upkeep) are the two entry points, both at the root.
+
+Batch files never sit beside the JavaScript in `scripts/`. `scripts/helper/` holds the actions the menu calls (`installer`, `wire`, `deps`, `rebase`), and `lib/helper/` holds the cmd helpers they source. `lib/` itself holds the Markdown templates written into a wired repository. Run `helper.sh` after adding, renaming, or removing a skill.
 
 ## Adding or removing a skill
 

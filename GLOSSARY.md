@@ -65,6 +65,25 @@ The full, unmodified title of a YouTube video as reported by YouTube. Carried ve
 The filesystem- and terminal-friendly rendering of a video **Title**: lowercased, runs of non-alphanumeric characters collapsed to a single hyphen, trimmed, capped at 64 characters at a word boundary, falling back to `video` when nothing survives. Used in transcript filenames (`subs-<slug>-<id>...`). The full **Title** is kept verbatim in frontmatter and `index.json`.
 _Avoid_: title (the title is the original; the slug is its sanitized form)
 
+**Helper**:
+The single Windows entry point at this repository's root that installs skills, wires a repository and keeps third-party skill links current.
+
+**Destination**:
+The one global skills directory this machine's **Helper** links skills into, chosen once at first launch and then owned by the user.
+_Avoid_: global folder, target dir
+
+**Sync target**:
+A repository the **Helper** wires. It receives pointers and agent files, never a copy of a skill.
+_Avoid_: managed repo, install target
+
+**Machine file**:
+The uncommitted batch fragment that holds this machine's **Destination**, repository roots and clone paths. It is written once on first launch and never rewritten.
+_Avoid_: config, settings file
+
+**Installer**:
+The **Helper**'s menu action that lists every skill in this repository with an installed yes/no column and links or unlinks one by row number.
+_Avoid_: linker, syncer
+
 ## Relationships
 
 - An **Issue tracker** holds many **Issues**

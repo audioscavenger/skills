@@ -5,13 +5,14 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
+
 const SRC_DIRS = ["skills", "scripts", "test", "."].map((d) =>
   path.join(ROOT, d)
 );
 
 // Config: allowed entry points that may read process.env
 const ALLOWED_PROCESS_ENV_FILES = [
-  "scripts/link-skills.sh", // bash script, not JS
+  "helper.sh", // bash script, not JS
 ];
 
 // Files to check
@@ -78,6 +79,7 @@ function checkProcessEnv(file, content) {
 // Check 2: No empty catch blocks
 function checkEmptyCatch(file, content) {
   const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+
   if (!rel.startsWith("skills/yt-transcript/")) return [];
   const violations = [];
   const lines = content.split("\n");
@@ -134,6 +136,7 @@ function checkEmptyCatch(file, content) {
 // Check 3: New modules must have 'use strict'
 function checkStrictMode(file, content) {
   const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+
   if (!rel.startsWith("skills/yt-transcript/")) return [];
   const violations = [];
   const lines = content.split("\n");
@@ -179,6 +182,7 @@ function checkStrictMode(file, content) {
 // Check 4: No inline require() in functions
 function checkInlineRequire(file, content) {
   const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+
   if (!rel.startsWith("skills/yt-transcript/")) return [];
   const violations = [];
   const lines = content.split("\n");

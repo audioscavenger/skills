@@ -1,0 +1,201 @@
+@echo off
+setlocal EnableDelayedExpansion
+
+REM Resolve repository root from script directory
+pushd "%~dp0"
+
+REM 1. Load date format utilities and color settings quietly (suppress stdout/stderr output)
+if exist "lib\helper\get_date_format.cmd" call "lib\helper\get_date_format.cmd" >nul 2>&1
+if exist "lib\helper\setColors.cmd" call "lib\helper\setColors.cmd" >nul 2>&1
+
+REM 2. Ensure machine configuration file helper_custom.cmd exists. If absent, run first-launch wizard.
+if not exist "helper_custom.cmd" goto :FIRST_LAUNCH_WIZARD
+goto :LOAD_CONFIG
+
+:FIRST_LAUNCH_WIZARD
+echo.
+echo ========================================================
+echo   First-Launch Wizard: helper_custom.cmd Setup
+echo ========================================================
+echo helper_custom.cmd does not exist. Let's set up your environment.
+echo Your answers will be saved to: helper_custom.cmd
+echo.
+
+REM --- Step 1: SKILLS_DEST ---
+set "DEF_SKILLS_DEST="
+if exist "%USERPROFILE%\.agents\skills" (
+    set "DEF_SKILLS_DEST=%USERPROFILE%\.agents\skills"
+) else if exist "%USERPROFILE%\.config\opencode\skills" (
+    set "DEF_SKILLS_DEST=%USERPROFILE%\.config\opencode\skills"
+) else if exist "%USERPROFILE%\.claude\skills" (
+    set "DEF_SKILLS_DEST=%USERPROFILE%\.claude\skills"
+) else (
+    set "DEF_SKILLS_DEST=%USERPROFILE%\.agents\skills"
+    if not exist "%USERPROFILE%\.agents\skills" mkdir "%USERPROFILE%\.agents\skills" >nul 2>&1
+)
+
+set "PROPOSED_SKILLS_DEST=!DEF_SKILLS_DEST!"
+set "INPUT_SKILLS_DEST="
+echo [1/4] SKILLS_DEST - Directory where deployed agent skills are linked.
+set /p "INPUT_SKILLS_DEST=Enter SKILLS_DEST [!PROPOSED_SKILLS_DEST!]: "
+if "!INPUT_SKILLS_DEST!"=="" set "INPUT_SKILLS_DEST=!PROPOSED_SKILLS_DEST!"
+
+REM --- Step 2: REPO_ROOTS ---
+for %%I in ("%~dp0..") do set "PARENT_DIR=%%~fI"
+set "PROPOSED_REPO_ROOTS=!PARENT_DIR!"
+set "INPUT_REPO_ROOTS="
+echo.
+echo [2/4] REPO_ROOTS - Parent folders containing repositories (comma-separated).
+set /p "INPUT_REPO_ROOTS=Enter REPO_ROOTS [!PROPOSED_REPO_ROOTS!]: "
+if "!INPUT_REPO_ROOTS!"=="" set "INPUT_REPO_ROOTS=!PROPOSED_REPO_ROOTS!"
+
+REM --- Step 3: CURSOR_PLUGINS ---
+set "DEF_CURSOR_PLUGINS="
+set "ROOTS_LIST=!INPUT_REPO_ROOTS:,=" "!"
+for %%R in ("!ROOTS_LIST!") do (
+    if "!DEF_CURSOR_PLUGINS!"=="" (
+        if exist "%%~R\cursor-plugins" set "DEF_CURSOR_PLUGINS=%%~R\cursor-plugins"
+    )
+)
+set "INPUT_CURSOR_PLUGINS="
+echo.
+echo [3/4] CURSOR_PLUGINS - Path to cursor-plugins repository or folder.
+set /p "INPUT_CURSOR_PLUGINS=Enter CURSOR_PLUGINS [!DEF_CURSOR_PLUGINS!]: "
+if "!INPUT_CURSOR_PLUGINS!"=="" set "INPUT_CURSOR_PLUGINS=!DEF_CURSOR_PLUGINS!"
+
+REM --- Step 4: SKILLS_MATTPOCOCK ---
+set "DEF_SKILLS_MATTPOCOCK="
+for %%R in ("!ROOTS_LIST!") do (
+    if "!DEF_SKILLS_MATTPOCOCK!"=="" (
+        if exist "%%~R\skills-mattpocock" set "DEF_SKILLS_MATTPOCOCK=%%~R\skills-mattpocock"
+    )
+)
+set "INPUT_SKILLS_MATTPOCOCK="
+echo.
+echo [4/4] SKILLS_MATTPOCOCK - Path to skills-mattpocock repository or folder.
+set /p "INPUT_SKILLS_MATTPOCOCK=Enter SKILLS_MATTPOCOCK [!DEF_SKILLS_MATTPOCOCK!]: "
+if "!INPUT_SKILLS_MATTPOCOCK!"=="" set "INPUT_SKILLS_MATTPOCOCK=!DEF_SKILLS_MATTPOCOCK!"
+
+REM SKIP_REPOS default
+set "INPUT_SKIP_REPOS=cursor-plugins,skills-mattpocock"
+
+echo.
+echo Writing configuration to helper_custom.cmd ...
+(
+    echo @echo off
+    echo REM Generated once on first launch, then owned by the user.
+    echo REM Fill the keys below. Leave a key empty until you set it.
+    echo REM SKIP_REPOS default is cursor-plugins,skills-mattpocock.
+    echo.
+    echo set "SKILLS_DEST=!INPUT_SKILLS_DEST!"
+    echo set "REPO_ROOTS=!INPUT_REPO_ROOTS!"
+    echo set "CURSOR_PLUGINS=!INPUT_CURSOR_PLUGINS!"
+    echo set "SKILLS_MATTPOCOCK=!INPUT_SKILLS_MATTPOCOCK!"
+    echo set "SKIP_REPOS=!INPUT_SKIP_REPOS!"
+) > helper_custom.cmd
+
+echo First-launch configuration successfully written to helper_custom.cmd.
+echo.
+
+:LOAD_CONFIG
+if not exist "helper_custom.cmd" (
+    echo Error: helper_custom.cmd is missing and wizard failed.
+    popd
+    exit /b 1
+)
+
+REM Load user machine configuration
+call "helper_custom.cmd"
+
+echo --------------------------------------------------------
+echo Skills Helper Environment
+echo --------------------------------------------------------
+echo Machine config loaded from: %~dp0helper_custom.cmd
+echo SKILLS_DEST    : "%SKILLS_DEST%"
+echo REPO_ROOTS     : "%REPO_ROOTS%"
+echo CURSOR_PLUGINS : "%CURSOR_PLUGINS%"
+echo SKILLS_MATTPOCOCK: "%SKILLS_MATTPOCOCK%"
+echo SKIP_REPOS     : "%SKIP_REPOS%"
+echo --------------------------------------------------------
+
+REM Launch rebase, at most once per calendar day. Silent when the fork path is
+REM unconfigured; menu choice 4 keeps the refusal message.
+if not "%SKILLS_MATTPOCOCK%"=="" if exist "scripts\helper\rebase.cmd" call "scripts\helper\rebase.cmd"
+
+:MENU_LOOP
+echo.
+echo ========================================================
+echo   Skills Helper Menu
+echo ========================================================
+echo   1. Link skills to the destination
+echo      (Deploy and link skills)
+echo   2. Wire a repository
+echo   3. Dependency links
+echo   4. Rebase the fork
+echo   0. Exit
+echo.
+
+set "CHOICE="
+set /p "CHOICE=Enter choice [0-4]: "
+if not defined CHOICE goto :EXIT
+
+if "%CHOICE%"=="0" goto :EXIT
+if "%CHOICE%"=="1" goto :ACTION_INSTALLER
+if "%CHOICE%"=="2" goto :ACTION_WIRE
+if "%CHOICE%"=="3" goto :ACTION_DEPS
+if "%CHOICE%"=="4" goto :ACTION_REBASE
+
+echo Invalid choice: "%CHOICE%". Please select 0 to 4.
+goto :MENU_LOOP
+
+:ACTION_INSTALLER
+if "%SKILLS_DEST%"=="" (
+    echo Refused: SKILLS_DEST is blank in helper_custom.cmd. Please configure SKILLS_DEST before running Link skills to the destination.
+    goto :MENU_LOOP
+)
+if exist "scripts\helper\installer.cmd" (
+    call "scripts\helper\installer.cmd"
+) else (
+    echo scripts\helper\installer.cmd not found.
+)
+goto :MENU_LOOP
+
+:ACTION_WIRE
+if "%REPO_ROOTS%"=="" (
+    echo Refused: REPO_ROOTS is blank in helper_custom.cmd. Please configure REPO_ROOTS before running Wire a repository.
+    goto :MENU_LOOP
+)
+if exist "scripts\helper\wire.cmd" (
+    call "scripts\helper\wire.cmd"
+) else (
+    echo scripts\helper\wire.cmd not found.
+)
+goto :MENU_LOOP
+
+:ACTION_DEPS
+if "%SKILLS_DEST%"=="" (
+    echo Refused: SKILLS_DEST is blank in helper_custom.cmd. Please configure SKILLS_DEST before running Dependency links.
+    goto :MENU_LOOP
+)
+if exist "scripts\helper\deps.cmd" (
+    call "scripts\helper\deps.cmd"
+) else (
+    echo scripts\helper\deps.cmd not found.
+)
+goto :MENU_LOOP
+
+:ACTION_REBASE
+if "%SKILLS_MATTPOCOCK%"=="" (
+    echo Refused: SKILLS_MATTPOCOCK is blank in helper_custom.cmd. Please configure SKILLS_MATTPOCOCK before running Rebase the fork.
+    goto :MENU_LOOP
+)
+if exist "scripts\helper\rebase.cmd" (
+    call "scripts\helper\rebase.cmd"
+) else (
+    echo scripts\helper\rebase.cmd not found.
+)
+goto :MENU_LOOP
+
+:EXIT
+popd
+exit /b 0
