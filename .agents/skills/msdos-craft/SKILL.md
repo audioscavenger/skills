@@ -42,7 +42,7 @@ Apply whenever creating, editing, or reviewing `.cmd` / `.bat` files, and any ba
 
 - **No unquoted paths.** `"%TARGET%"`, never `%TARGET%`; paths contain spaces.
 - **No bare `set VAR=value`.** Use `set "VAR=value"` so trailing spaces stay out of the value.
-- **No `if exist "dir\"` to test for a directory.** Test a known member instead, such as `"dir\HEAD"` or `"dir\NUL"`.
+- **No `if exist "dir\NUL"` to test for a directory.** It reports false for a real directory on Windows 10 19044. Test a directory with a trailing backslash instead: `if exist "dir\"` (see section 1).
 - **No `for /f` without `"delims="`** over output that may contain spaces.
 - **No PowerShell for what batch does, and no batch for what PowerShell does well.** Text rewriting across files belongs in PowerShell with `-NoProfile`.
 

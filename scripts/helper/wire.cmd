@@ -19,7 +19,9 @@ echo  Wire a repository
 echo ==================================================
 set /a COUNT=0
 
-for %%R in ("%REPO_ROOTS%") do (
+REM Split the comma-separated roots into quoted items, so a root with a space stays one item.
+set "ROOTS_LIST=%REPO_ROOTS:,=" "%"
+for %%R in ("%ROOTS_LIST%") do (
     if exist "%%~R" (
         for /d %%D in ("%%~R\*") do (
             set "FOLDER_NAME=%%~nxD"
@@ -94,27 +96,28 @@ git -C "!TARGET_REPO!" check-ignore -q "AGENTS.md" 2>nul && set "AGENTS_IGNORED=
 set "SOURCE_AGENT=lib\agent-section.md"
 set "TARGET_AGENT=!TARGET_REPO!\AGENTS.md"
 set "MP_MARKER=## Engineering Principles"
+set "DEST_DOC=!SKILLS_DEST:\=/!"
 
-if not exist "!TARGET_AGENT!" (
-    copy /y "%SOURCE_AGENT%" "!TARGET_AGENT!" >nul
-) else (
-    powershell -NoProfile -Command ^
-        "$target = '!TARGET_AGENT!';" ^
-        "$source = '%SOURCE_AGENT%';" ^
-        "$marker = [regex]::Escape('%MP_MARKER%');" ^
-        "$content = Get-Content -Raw -Encoding UTF8 $target;" ^
-        "$addition = (Get-Content -Raw -Encoding UTF8 $source).Trim();" ^
-        "if ($content -match ('(?ms)\r?\n?' + $marker + '.*$')) {" ^
-        "  $base = ($content -replace ('(?ms)\r?\n?' + $marker + '.*$'), '').TrimEnd();" ^
-        "} else {" ^
-        "  $base = $content.TrimEnd();" ^
-        "}" ^
-        "$newContent = if ($base.Length -gt 0) { $base + \"`r`n`r`n\" + $addition + \"`r`n\" } else { $addition + \"`r`n\" };" ^
-        "[System.IO.File]::WriteAllText($target, $newContent, (New-Object System.Text.UTF8Encoding($false)))"
-)
+REM The section carries the same destination token as the principles document.
+powershell -NoProfile -Command ^
+    "$target = '!TARGET_AGENT!';" ^
+    "$source = '%SOURCE_AGENT%';" ^
+    "$marker = [regex]::Escape('%MP_MARKER%');" ^
+    "$addition = (Get-Content -Raw -Encoding UTF8 $source).Trim();" ^
+    "$addition = $addition -replace '@SKILLS_DEST@', '!DEST_DOC!';" ^
+    "$base = '';" ^
+    "if (Test-Path -LiteralPath $target) {" ^
+    "  $content = Get-Content -Raw -Encoding UTF8 $target;" ^
+    "  if ($content -match ('(?ms)\r?\n?' + $marker + '.*$')) {" ^
+    "    $base = ($content -replace ('(?ms)\r?\n?' + $marker + '.*$'), '').TrimEnd();" ^
+    "  } else {" ^
+    "    $base = $content.TrimEnd();" ^
+    "  }" ^
+    "}" ^
+    "$newContent = if ($base.Length -gt 0) { $base + \"`r`n`r`n\" + $addition + \"`r`n\" } else { $addition + \"`r`n\" };" ^
+    "[System.IO.File]::WriteAllText($target, $newContent, (New-Object System.Text.UTF8Encoding($false)))"
 
 if not exist "!TARGET_REPO!\docs" mkdir "!TARGET_REPO!\docs"
-set "DEST_DOC=!SKILLS_DEST:\=/!"
 powershell -NoProfile -Command ^
     "$doc = Get-Content -Raw -Encoding UTF8 'lib/engineering-principles.md';" ^
     "$doc = $doc -replace '@SKILLS_DEST@', '!DEST_DOC!';" ^

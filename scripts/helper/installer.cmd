@@ -12,7 +12,6 @@ goto :MENU
 
 :REFUSE_BLANK
 echo Refused: SKILLS_DEST is blank in helper_custom.cmd. Please configure SKILLS_DEST before running Link skills to the destination.
-popd
 exit /b 1
 
 :MENU
@@ -42,7 +41,7 @@ if /i "!CHOICE!"=="A" goto :INSTALL_ALL
 if /i "!CHOICE!"=="R" goto :REMOVE_ONE
 call set "TARGET_NAME=%%SKILL_!CHOICE!%%"
 if "!TARGET_NAME!"=="" goto :BAD_PICK
-if "!CHOICE!" GTR "!ROW!" goto :BAD_PICK
+if !CHOICE! GTR !ROW! goto :BAD_PICK
 call :DO_INSTALL "!TARGET_NAME!"
 goto :MENU
 :BAD_PICK
@@ -80,7 +79,7 @@ set /p "RPICK=Enter row number to remove: "
 if not defined RPICK goto :MENU
 call set "RNAME2=%%SKILL_!RPICK!%%"
 if "!RNAME2!"=="" goto :BAD_REMOVE
-if "!RPICK!" GTR "!ROW!" goto :BAD_REMOVE
+if !RPICK! GTR !ROW! goto :BAD_REMOVE
 set "LINK_PATH=!SKILLS_DEST!\!RNAME2!"
 fsutil reparsepoint query "!LINK_PATH!" >nul 2>&1
 if errorlevel 1 goto :REMOVE_NOT_LINK

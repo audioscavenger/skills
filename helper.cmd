@@ -51,7 +51,8 @@ if "!INPUT_REPO_ROOTS!"=="" set "INPUT_REPO_ROOTS=!PROPOSED_REPO_ROOTS!"
 
 REM --- Step 3: CURSOR_PLUGINS ---
 set "DEF_CURSOR_PLUGINS="
-for %%R in (!INPUT_REPO_ROOTS!) do (
+set "ROOTS_LIST=!INPUT_REPO_ROOTS:,=" "!"
+for %%R in ("!ROOTS_LIST!") do (
     if "!DEF_CURSOR_PLUGINS!"=="" (
         if exist "%%~R\cursor-plugins" set "DEF_CURSOR_PLUGINS=%%~R\cursor-plugins"
     )
@@ -64,7 +65,7 @@ if "!INPUT_CURSOR_PLUGINS!"=="" set "INPUT_CURSOR_PLUGINS=!DEF_CURSOR_PLUGINS!"
 
 REM --- Step 4: SKILLS_MATTPOCOCK ---
 set "DEF_SKILLS_MATTPOCOCK="
-for %%R in (!INPUT_REPO_ROOTS!) do (
+for %%R in ("!ROOTS_LIST!") do (
     if "!DEF_SKILLS_MATTPOCOCK!"=="" (
         if exist "%%~R\skills-mattpocock" set "DEF_SKILLS_MATTPOCOCK=%%~R\skills-mattpocock"
     )
