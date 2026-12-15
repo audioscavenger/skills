@@ -1,5 +1,0 @@
-interface:
-  display_name: "msdos-craft"
-  short_description: "Enforce correct Windows batch authoring for .cmd and .bat files: parser traps, block and variable scoping, git integration, refusal over mutation, and replay-based verification."
-policy:
-  allow_implicit_invocation: true
