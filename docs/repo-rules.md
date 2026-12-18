@@ -78,24 +78,31 @@ asks, and then deleted.
 
 ## Checks
 
-`npm run check` runs four things, in this order:
+`npm run check` runs five things, in this order:
 
-| Command                | Catches                                |
-| ---------------------- | -------------------------------------- |
-| `npm run lint`         | ESLint errors (`eslint.config.js`)     |
-| `npm run format:check` | Anything Prettier would rewrite        |
-| `npm run slop:check`   | En/em dashes and ellipses in code      |
-| `npm test`             | Versions, skills, workflows, changelog |
+| Command                | Catches                                             |
+| ---------------------- | --------------------------------------------------- |
+| `npm run lint`         | Oxlint errors, including plugins in `tools/oxlint/` |
+| `npm run arch:lint`    | Architecture rules (`scripts/arch-lint.js`)         |
+| `npm run format:check` | Anything Prettier would rewrite                     |
+| `npm run slop:check`   | En/em dashes and ellipses in code                   |
+| `npm test`             | Versions, skills, workflows, changelog              |
+
+`node scripts/fix-comments.mjs --check` reports comment runs the fixer would
+merge. It is not part of `npm run check` yet; run it directly.
 
 `.github/workflows/release.yml` runs them before publishing, and
 `.github/workflows/test.yml` runs them on every push and pull request to
 `main`, so nothing reaches a tag that has not passed.
 
-The pre-commit hook runs `lint-staged`: `scripts/fix-slop.mjs`, then
-`eslint --fix`, then `prettier --write`, on staged files only. That is the
-automatic half of the house style rule below; `slop:check` is the half that
-fails a build. `eslint.config.js` reports the same dash rule as a warning, so
-the two never disagree.
+The pre-commit hook runs `npx lint-staged`, then `npm run changelog:check`.
+For staged JS files, `lint-staged` runs `scripts/fix-slop.mjs`, then
+`scripts/fix-comments.mjs`, then `oxlint --fix`, then `prettier --write`; for
+staged Markdown, `scripts/fix-slop.mjs` then `prettier --write`; for JSON and
+YAML, `prettier --write`. That is the automatic half of the house style rule
+below; `slop:check` is the half that fails a build. The pre-push hook only
+guards `v*` tags: it checks the released changelog note exists and agrees with
+`package.json`.
 
 ## Versions
 
