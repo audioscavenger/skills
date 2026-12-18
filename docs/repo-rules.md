@@ -78,18 +78,20 @@ asks, and then deleted.
 
 ## Checks
 
-`npm run check` runs five things, in this order:
+`npm run check` runs seven things, in this order:
 
-| Command                | Catches                                             |
-| ---------------------- | --------------------------------------------------- |
-| `npm run lint`         | Oxlint errors, including plugins in `tools/oxlint/` |
-| `npm run arch:lint`    | Architecture rules (`scripts/arch-lint.js`)         |
-| `npm run format:check` | Anything Prettier would rewrite                     |
-| `npm run slop:check`   | En/em dashes and ellipses in code                   |
-| `npm test`             | Versions, skills, workflows, changelog              |
+| Command                  | Catches                                                                                                                                |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run lint`           | Oxlint errors, including plugins in `tools/oxlint/`                                                                                    |
+| `npm run arch:lint`      | Architecture rules (`scripts/arch-lint.js`)                                                                                            |
+| `npm run comments:check` | Comment runs the fixer would merge (`scripts/fix-comments.mjs --check`)                                                                |
+| `npm run ratchet:check`  | Narrating comment count above the frozen baseline (`scripts/comment-ratchet.mjs --check`, baseline in `scripts/comment-baseline.json`) |
+| `npm run format:check`   | Anything Prettier would rewrite                                                                                                        |
+| `npm run slop:check`     | En/em dashes and ellipses in code                                                                                                      |
+| `npm test`               | Versions, skills, workflows, changelog                                                                                                 |
 
-`node scripts/fix-comments.mjs --check` reports comment runs the fixer would
-merge. It is not part of `npm run check` yet; run it directly.
+The comment count may only drop; regenerate the baseline with
+`node scripts/comment-ratchet.mjs --write-baseline` when it drops.
 
 `.github/workflows/release.yml` runs them before publishing, and
 `.github/workflows/test.yml` runs them on every push and pull request to
