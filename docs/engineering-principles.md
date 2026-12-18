@@ -117,3 +117,28 @@ skill.
   redundant/narrating comments and enforce stack craft Hard Bans (no
   hardcoded literals, no scattered `process.env`, no chained test
   assertions).
+
+### Proof bundle
+
+The reviewer rejects any claim without a supporting artifact.
+
+| Change type      | Required proof                                                              |
+| ---------------- | --------------------------------------------------------------------------- |
+| Code change      | Gate or test run output naming the targeted test file and a diff stat       |
+| Skill/doc change | Full suite output from the repo's check command and a list of changed files |
+| Release          | Output from the repo's release-evidence script if it has one                |
+
+### Comments: ratchet, do not ban
+
+Comments are non-binding and go stale. A comment explaining a workaround suggests the code needs restructuring.
+
+- Freeze the narrating comment count per area as a baseline. Lower it as the count drops. Never raise it.
+- Protect file-top module comments and comments directly above declarations. Never count either.
+- Exempt trailing inline comments, Markdown and other prose.
+- Warn first. Once the count reaches zero or the baseline, fail only on increases.
+
+### Repeat-to-rule loop
+
+Act on the second occurrence of the same agent mistake or a repo-wide count showing live misuse. Skip hypothetical mistakes.
+Add a deterministic rule that warns and a codemod for existing occurrences.
+Promote warnings to errors in the same change only if the codemod brings the count to zero. Otherwise, promote when a follow-up reaches zero.
