@@ -140,7 +140,8 @@ if (process.platform !== "win32") {
         `mklink failed: ${mklinkRes.stderr || mklinkRes.stdout}`
       );
 
-      const answers = "1\r\n1\r\n0\r\n2\r\n1\r\n0\r\n";
+      const wireAnswers = "3\r\n1\r\n0\r\n";
+      const answers = `2\r\n1\r\n0\r\n${wireAnswers}`;
       const runRes = runHelper(sandbox, answers);
       assert.equal(
         runRes.status,
@@ -172,7 +173,7 @@ if (process.platform !== "win32") {
       );
 
       runGit(testRepo, ["checkout", "-b", "feature/test-branch"]);
-      const runResFeature = runHelper(sandbox, "2\r\n1\r\n0\r\n");
+      const runResFeature = runHelper(sandbox, wireAnswers);
       assert.match(
         runResFeature.stdout,
         /Refused/,
@@ -255,7 +256,7 @@ if (process.platform !== "win32") {
       const statusRes = runGit(testRepo, ["status", "--porcelain"]);
       assert.equal(statusRes.stdout.trim(), "", "repo tree should be clean");
 
-      const runRes2 = runHelper(sandbox, "2\r\n1\r\n0\r\n");
+      const runRes2 = runHelper(sandbox, wireAnswers);
       assert.equal(runRes2.status, 0);
       const logRes2 = runGit(testRepo, ["rev-list", "--count", "HEAD"]);
       assert.equal(
