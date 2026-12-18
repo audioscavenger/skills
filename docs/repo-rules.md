@@ -141,8 +141,7 @@ the two cannot drift unnoticed.
 Two different things, do not mix them:
 
 - **An ordinary commit** changes code or docs and never changes the version.
-  It publishes nothing. The ledger is the commit history since the last `v*`
-  tag.
+  It publishes nothing. The ledger is the commit history since the last `v*` tag.
 - **A release** is the word for: run `npm run release` (which promotes
   `changelog/unreleased.md` into a versioned file, runs the check suite, bumps
   `package.json`, syncs the plugin manifest, and prints the commit/tag
@@ -152,8 +151,8 @@ Two different things, do not mix them:
   only when the maintainer asks, through the `update-changelog` skill.
 
 The Gitea Actions workflow `.github/workflows/release.yml` runs on `v*` tag
-pushes: it verifies the tag matches `package.json`, syncs the manifests, runs
-`npm run changelog:check`, and presents a download for that version at Gitea's
+pushes: it verifies that the tag matches `package.json`, syncs the manifests,
+runs `npm run changelog:check`, and presents a download for that version at Gitea's
 releases page. Publishing to public surfaces is a later, separate step that
 reuses the same tag trigger.
 
@@ -171,13 +170,13 @@ the public instance URL** `https://gitea.derewonko.com`.
 
 - Git traffic: rewrite the address in the job, via
   `git config --system url."https://gitea.derewonko.com/".insteadOf "http://server:3000/"`.
-  `actions/checkout` reads it from there.
+  `actions/checkout` reads this rewrite before fetching.
 - API traffic: use `gt`, logged in to the public instance in the workflow's
-  own login step. Do not use `softprops/action-gh-release`: it reads the
+  own login step. Do not use `softprops/action-gh-release`: it uses the
   internal address and fails with `Could not resolve host: server`.
 
-Both workflows start with a preflight step that curls the public instance, so
-an unreachable instance fails in seconds instead of after the checkout step
+Both workflows start with a preflight step that curls the public instance. An
+unreachable instance fails in seconds instead of after the checkout step
 retries. Before pushing a tag locally, check the same thing:
 
 ```bash
