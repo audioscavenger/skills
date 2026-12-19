@@ -143,14 +143,25 @@ test("repo: links AGENTS.md relative links resolve to existing files", () => {
   ---------------------------------------------------------------------------
 */
 
-test("repo: release workflow runs changelog check", () => {
-  const workflow = fs.readFileSync(
-    path.join(REPO, ".github", "workflows", "release.yml"),
+test("repo: release prep runs the changelog check locally", () => {
+  const rules = fs.readFileSync(
+    path.join(REPO, "docs", "repo-rules.md"),
     "utf8"
   );
 
-  assert.match(workflow, /npm run changelog:check/);
-  assert.match(workflow, /release-notes\.mjs/);
+  const workflows = path.join(REPO, ".github", "workflows");
+
+  assert.equal(
+    fs.existsSync(workflows),
+    false,
+    "this repo has no Actions workflows"
+  );
+  assert.match(rules, /npm run changelog:check/);
+  assert.match(rules, /npm run check/);
+  assert.ok(
+    fs.existsSync(path.join(REPO, "scripts", "changelog", "release-notes.mjs")),
+    "release-notes.mjs must exist"
+  );
 });
 
 test("repo: committed changelog outputs are up to date", () => {
@@ -641,7 +652,7 @@ test("repo: update-changelog keeps commit and tag local until confirmation and p
   );
   assert.match(
     skill,
-    /Name the exact tag `v<version>` and the public Gitea Release it creates/,
+    /Name the exact tag `v<version>` and say that the push publishes the Gitea Release/,
     "confirmation must name the tag and the public Release"
   );
   assert.match(
@@ -664,7 +675,7 @@ test("repo: update-changelog keeps commit and tag local until confirmation and p
   );
 });
 
-test("repo: update-changelog points publication at the Gitea v-tag workflow", () => {
+test("repo: update-changelog publishes through Gitea MCP after local prep", () => {
   const skill = fs.readFileSync(
     path.join(REPO, "skills", "update-changelog", "SKILL.md"),
     "utf8"
@@ -677,18 +688,17 @@ test("repo: update-changelog points publication at the Gitea v-tag workflow", ()
 
   assert.match(
     skill,
-    /The v-tag push is the publication trigger\./,
-    "the v-tag push must remain the publication trigger"
+    /publish the release manually via Gitea MCP `release_write`/,
+    "the skill must publish through Gitea MCP"
   );
-  assert.match(
-    skill,
-    /`\.github\/workflows\/release\.yml` is the only publisher/,
-    "the release workflow must be named as the only publisher"
+  assert.ok(
+    !skill.includes(".github/workflows/release.yml"),
+    "the skill must not name a release workflow"
   );
   assert.match(
     adr,
-    /The workflow is the only publisher/,
-    "ADR 0005 must remain authoritative on publishing"
+    /\*\*Status:\*\* Superseded/,
+    "ADR 0005 must record that the workflow publisher was superseded"
   );
 });
 
@@ -946,11 +956,19 @@ test("repo: no ADR is added beyond the settled review scope plus yt-transcribe o
     "utf8"
   );
 
-  assert.match(adr, /\*\*Status:\*\* Accepted/);
+  assert.match(
+    adr,
+    /\*\*Status:\*\* Superseded/,
+    "ADR 0005 must record that the workflow publisher was superseded"
+  );
+  assert.equal(
+    adr.includes("The workflow is the only publisher"),
+    false,
+    "ADR 0005 must no longer name the workflow as the only publisher"
+  );
 
   for (const phrase of [
     "Gitea is the public anchor for now",
-    "The workflow is the only publisher",
     "Publishing is deferred behind the GitHub decision",
     "The vocabulary is pinned",
   ]) {
@@ -961,14 +979,8 @@ test("repo: no ADR is added beyond the settled review scope plus yt-transcribe o
   }
 });
 
-test("repo: no GitHub release path replaces the Gitea tag workflow", () => {
-  const workflowDir = path.join(REPO, ".github", "workflows");
-
+test("repo: no GitHub release path replaces the Gitea release", () => {
   const sources = [
-    ...fs
-      .readdirSync(workflowDir)
-      .filter((file) => file.endsWith(".yml"))
-      .map((file) => path.join(workflowDir, file)),
     path.join(REPO, "scripts", "dev.mjs"),
     path.join(REPO, "scripts", "changelog", "release-notes.mjs"),
     path.join(REPO, "skills", "update-changelog", "SKILL.md"),
@@ -1004,16 +1016,15 @@ test("repo: no GitHub release path replaces the Gitea tag workflow", () => {
     }
   }
 
-  const workflow = fs.readFileSync(
-    path.join(workflowDir, "release.yml"),
+  const skill = fs.readFileSync(
+    path.join(REPO, "skills", "update-changelog", "SKILL.md"),
     "utf8"
   );
 
-  assert.match(workflow, /gt release create/);
-  assert.match(workflow, /https:\/\/gitea\.derewonko\.com/);
+  assert.match(skill, /Gitea MCP `release_write`/);
   assert.ok(
-    !/git push origin (main|master)\b/.test(workflow),
-    "release workflow must not push a branch"
+    !/git push origin (main|master)\b/.test(skill),
+    "the release skill must not push a branch"
   );
 });
 

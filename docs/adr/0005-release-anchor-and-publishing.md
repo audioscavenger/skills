@@ -1,6 +1,6 @@
 # ADR 0005: Release anchor and publishing strategy
 
-**Status:** Accepted
+**Status:** Superseded by user decision on 2026-12-18. The workflows were deleted. Release prep runs locally and the maintainer publishes via Gitea MCP `release_write`.
 **Date:** 2026-10-20
 
 ## Context
@@ -20,12 +20,12 @@ lineage starts at v1.5.0; the foreign tags inherited from the upstream copy
 are deleted, locally and on the instance.
 
 **A release is cut, not uploaded.** A release is the versioned artifact the
-release workflow publishes from a v-tagged commit: the tag's number must
+release produces from a v-tagged commit: the tag's number must
 agree with the version in `package.json`, the plugin manifest is synced, and
 the releases page presents that version. Ordinary commits publish nothing;
-they bump the patch digit and move on. The workflow is the only publisher,
-and it stays minimal (tests, tag-and-version agreement, manifest sync,
-release).
+they bump the patch digit and move on.
+The workflow was the only publisher, but it is superseded; the maintainer
+publishes via Gitea MCP `release_write`.
 
 **Publishing is deferred behind the GitHub decision.** The owner defers a
 GitHub mirror until later. Every publishing surface (a skills.sh listing,

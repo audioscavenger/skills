@@ -43,6 +43,9 @@ your workflows (`triage-label.yml`, `release.yml`, etc.) drop their `apt-get`
 > **Keep this section for reference.** The `docker/runner-gt/` folder remains
 > in the repo so you can rebuild a custom image if you ever need a non-standard
 > `gt` / `yq` version, extra tools, or a stripped-down base.
+>
+> Deprecated for this repo: its Actions workflows were deleted on 2026-12-18,
+> so the image is no longer used by `skills` CI.
 
 The official `gitea/runner-images` flavours did not ship the `gt` CLI, so
 workflows that needed it (this repo's `triage-label.yml` and `release.yml`)

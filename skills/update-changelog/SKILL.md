@@ -31,9 +31,9 @@ One branch covers promote, check, bump, sync, commit, tag, and confirmed push ta
 2. Promote, check, bump, and sync: `npm run release -- --version <version>` promotes `changelog/unreleased.md`, runs `npm run check`, bumps `package.json`, and syncs the plugin manifest.
 3. Commit: `git add package.json .claude-plugin/plugin.json CHANGELOG.md changelog/`, then `git commit -m "release v<version>"`.
 4. Tag: `git tag v<version>`.
-5. Push tag: ask for confirmation before pushing the tag. The commit and tag stay local until the maintainer confirms. Name the exact tag `v<version>` and the public Gitea Release it creates, and say that the push publishes that Release. Do not push the tag before the maintainer confirms. After confirmation, run `git push origin v<version>`. Push the tag only. Leave `main` untouched by the release flow and push no branch.
+5. Push tag: ask for confirmation before pushing the tag. The commit and tag stay local until the maintainer confirms. Name the exact tag `v<version>` and say that the push publishes the Gitea Release. Do not push the tag before the maintainer confirms. After confirmation, run `git push origin v<version>`. Push the tag only. Leave `main` untouched by the release flow and push no branch. After the tag push, publish the release manually via Gitea MCP `release_write`.
 
-The v-tag push is the publication trigger. `.github/workflows/release.yml` is the only publisher, and the release flow creates no public Release before that push.
+The release flow creates no public Release before the tag push; after the push, the maintainer publishes via Gitea MCP `release_write`.
 
 `unreleased.md` opens with a `title:` front matter line (see The title) and holds two sections:
 

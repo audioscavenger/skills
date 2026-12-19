@@ -88,14 +88,13 @@ asks, and then deleted.
 | `npm run ratchet:check`  | Narrating comment count above the frozen baseline (`scripts/comment-ratchet.mjs --check`, baseline in `scripts/comment-baseline.json`) |
 | `npm run format:check`   | Anything Prettier would rewrite                                                                                                        |
 | `npm run slop:check`     | En/em dashes and ellipses in code                                                                                                      |
-| `npm test`               | Versions, skills, workflows, changelog                                                                                                 |
+| `npm test`               | Versions, skills, changelog                                                                                                            |
 
 The comment count may only drop; regenerate the baseline with
 `node scripts/comment-ratchet.mjs --write-baseline` when it drops.
 
-`.github/workflows/release.yml` runs them before publishing, and
-`.github/workflows/test.yml` runs them on every push and pull request to
-`main`, so nothing reaches a tag that has not passed.
+Release prep runs the full check suite locally, so nothing reaches a tag
+that has not passed.
 
 The pre-commit hook runs `npx lint-staged`, then `npm run changelog:check`.
 For staged JS files, `lint-staged` runs `scripts/fix-slop.mjs`, then
@@ -150,42 +149,9 @@ Two different things, do not mix them:
   triggers publication; no ordinary commit does. Changelog entries are written
   only when the maintainer asks, through the `update-changelog` skill.
 
-The Gitea Actions workflow `.github/workflows/release.yml` runs on `v*` tag
-pushes: it verifies that the tag matches `package.json`, syncs the manifests,
-runs `npm run changelog:check`, and presents a download for that version at Gitea's
-releases page. Publishing to public surfaces is a later, separate step that
-reuses the same tag trigger.
-
-## Workflows
-
-Both workflows (`.github/workflows/`) run in the custom runner image built
-from `docker/runner-gt` (custom image that bakes in `gt`), or in the official
-`gitea/runner` image after migration. See `docker/README.md` for build,
-compose migration, and switch steps.
-
-One rule covers every workflow, and it is enforced by
-`test/workflows.test.js` (part of `npm test`): **the job container cannot
-resolve the runner's internal Gitea address, so every network call must go to
-the public instance URL** `https://gitea.derewonko.com`.
-
-- Git traffic: rewrite the address in the job, via
-  `git config --system url."https://gitea.derewonko.com/".insteadOf "http://server:3000/"`.
-  `actions/checkout` reads this rewrite before fetching.
-- API traffic: use `gt`, logged in to the public instance in the workflow's
-  own login step. Do not use `softprops/action-gh-release`: it uses the
-  internal address and fails with `Could not resolve host: server`.
-
-Both workflows start with a preflight step that curls the public instance. An
-unreachable instance fails in seconds instead of after the checkout step
-retries. Before pushing a tag locally, check the same thing:
-
-```bash
-git ls-remote https://gitea.derewonko.com/audioscavenger/skills
-```
-
-`npm test` rejects a workflow that names the internal address (other than in
-the rewrite itself), uses a banned release action, or passes gt a flag the
-installed gt does not have.
+The release flow runs `npm run check` (release prep runs the full suite),
+tags the commit, and pushes the tag. After the tag push, the maintainer
+publishes the release manually via Gitea MCP `release_write`.
 
 ## House style
 

@@ -1,6 +1,6 @@
 # ADR 0006: Migrate runner daemon and custom job image
 
-**Status:** Accepted
+**Status:** Superseded by user decision on 2026-12-18. The workflows were deleted. Release prep runs locally and the maintainer publishes via Gitea MCP `release_write`.
 **Date:** 2026-10-31
 
 ## Context
@@ -40,7 +40,7 @@ so workflows land on our custom image with `gt`/`yq` on PATH.
 ## Consequences
 
 - `docker/runner-gt/Dockerfile` has `ARG GT_VERSION=latest` (no version pin).
-- Rebuild with `docker build -t …:latest docker/runner-gt && docker push …:latest`
+- Rebuild with `docker build -t ...:latest docker/runner-gt && docker push ...:latest`
   whenever a new `gt` release is desired.
 - The compose migration is documented in `docker/README.md` with exact commands.
 - The runner daemon name `gitea-runner` matches the new binary name.

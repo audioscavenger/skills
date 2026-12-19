@@ -19,7 +19,7 @@ A `wayfinder` unit: a child **Issue** of a `wayfinder:map` holding a _question_ 
 A canonical state-machine label applied to an **Issue** during triage (e.g. `needs-triage`, `ready-for-afk`). Each role maps to a real label string in the **Issue tracker** via `docs/agents/triage-labels.md`.
 
 **Release**:
-The versioned artifact the release workflow publishes from a v-tagged commit: the tag's number agrees with the version in `package.json`, the plugin manifest is synced, and the releases page presents that version. Cutting a release is an act on the repo's own releases page; it is not a version bump in an ordinary commit, and it is not listing a skill on an external channel.
+The versioned artifact the maintainer publishes via Gitea MCP from a v-tagged commit: the tag's number agrees with the version in `package.json`, the plugin manifest is synced, and the releases page presents that version. Cutting a release is an act on the repo's own releases page; it is not a version bump in an ordinary commit, and it is not listing a skill on an external channel.
 _Avoid_: publication, shipping a version, publishing (a release is cut, not published to a surface)
 
 **Release name**:

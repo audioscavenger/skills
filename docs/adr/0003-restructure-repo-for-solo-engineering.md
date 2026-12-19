@@ -3,12 +3,14 @@
 **Status:** Accepted
 **Date:** 2026-10-19
 
+The release instructions are historical. Since 2026-12-18, releases use local checks and Gitea MCP `release_write`.
+
 ## Context
 
 Three structural problems with this repo needed fixing:
 
-1. **`docs/` was three unrelated things** — skill pages, decision records, and
-   agent rules — which made its purpose perpetually hard to pin down. Each tenant
+1. **`docs/` was three unrelated things** - skill pages, decision records, and
+   agent rules - which made its purpose perpetually hard to pin down. Each tenant
    existed in its own folder, so any restructure fractured the layout again.
 2. **The bucket model didn't match reality.** `engineering/` and
    `productivity/` came from an upstream template and were empty; `in-progress/`
@@ -35,7 +37,7 @@ frame. Two existing decisions became `0001` (settings in config.json only) and
 
 **Tasks.** Move the local task tracker to `.agents/jira/`, a flat gitignored folder
 (`.`gitignore`ignores`.agents/jira/`). Tasks are never committed; a completed task
-is logged to `CHANGELOG.md`and then deleted. No`todo/`or`done/` subfolders —
+is logged to `CHANGELOG.md`and then deleted. No`todo/`or`done/` subfolders -
 a completed task is deleted, not relocated. No counter file is tracked; numbers
 are assigned sequentially (`max(existing) + 1`), and the next available number
 follows the strict sequence. ADRs and tasks have separate sequences.
