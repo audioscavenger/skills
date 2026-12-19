@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.76] - 2026-12-19
+
+### Improvements
+
+- Actions: removed workflows from this repo and the mirror, so checks run locally before a release
+
+### Fixes
+
+- Branches: merged local branches are removed automatically after a merge
+
 ## [1.6.73] - 2026-12-18
 
 ### New
