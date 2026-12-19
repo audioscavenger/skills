@@ -68,7 +68,7 @@ test("skill:yt-transcript: config: an absent config is created with every defaul
   const cfg = normalizeConfig(undefined, stubDetect);
   assert.equal(cfg.defaultBrowser, "firefox");
   assert.equal(cfg.defaultLang, null);
-  assert.equal(cfg.ytdlpBin, "yt-dlp");
+  assert.equal(cfg.ytdlpBin, undefined);
   assert.ok(
     endsWithHistory(cfg.storageDir),
     `expected the default history dir, got ${cfg.storageDir}`

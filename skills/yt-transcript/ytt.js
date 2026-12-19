@@ -4,7 +4,8 @@
 /*
  * ytt.js - fetch a YouTube video's transcript (captions -> plain text).
  *
- * Cross-platform (Windows / macOS / Linux). Requires: node and yt-dlp on PATH.
+ * Cross-platform (Windows / macOS / Linux). Requires: node. yt-dlp is
+ * managed (downloaded and self-updated by this script) unless configured.
  * busybox is NOT needed here; helper.sh uses it, but only when
  * linking this repo's skills on Windows.
  *
@@ -16,7 +17,7 @@
  *   1. command line   --browser, --profile, --lang, --output-dir, --node,
  *                      --ytdlp-bin
  *   2. config file    ~/.config/yt-transcript/config.json
- *   3. built-in default  firefox, ~/.config/yt-transcript/history, yt-dlp
+ *   3. built-in default  firefox, ~/.config/yt-transcript/history, managed yt-dlp
  *
  * There are no environment variables. If a setting matters, it lives in the
  * config file, which is created with the defaults on first run and is meant to
@@ -86,7 +87,15 @@ function normalizeConfig(cfg, detect = detectBrowserProfile) {
   const defaultBrowser = raw.defaultBrowser || "firefox";
   const storageDir = raw.storageDir || DEFAULT_STORAGE;
   const defaultLang = raw.defaultLang || null;
-  const ytdlpBin = raw.ytdlpBin ? String(raw.ytdlpBin) : "yt-dlp";
+  /*
+    Absence is defined once, here: only a valid non-empty string counts as a
+    configured binary. Anything else means "no override", so the key is
+    omitted entirely and no persisted default ever masquerades as one.
+  */
+  const ytdlpBin =
+    typeof raw.ytdlpBin === "string" && raw.ytdlpBin.length > 0
+      ? raw.ytdlpBin
+      : undefined;
 
   const browsers = (Array.isArray(raw.browsers) ? raw.browsers : []).filter(
     (b) => b && b.name
@@ -124,15 +133,19 @@ function normalizeConfig(cfg, detect = detectBrowserProfile) {
         : KNOWN_MODELS,
   };
 
-  return {
+  const norm = {
     ...raw,
     defaultBrowser,
     browsers,
     storageDir,
     defaultLang,
-    ytdlpBin,
     transcriber,
   };
+
+  // An absent key stays absent; only a configured binary is materialized.
+  if (ytdlpBin) norm.ytdlpBin = ytdlpBin;
+
+  return norm;
 }
 
 function loadConfig() {
@@ -193,7 +206,7 @@ function resolveSettings(opts, cfg, detect = detectBrowserProfile) {
     nodeRuntime: "node:" + (opts.nodePath || process.execPath),
     cookieArg: profile ? `${browser}:${profile}` : browser,
     transcribe: opts.transcribe || false,
-    ytdlpBin: opts.ytdlpBin || cfg.ytdlpBin || "yt-dlp",
+    ytdlpBin: opts.ytdlpBin || cfg.ytdlpBin,
     transcriber,
   };
 }
@@ -471,9 +484,7 @@ function ytDlpEnv() {
   checkout's yt-dlp) is run with this same Node runtime instead of relying on
   a shell wrapper being on PATH.
 */
-function ytDlpCommand(bin, args) {
-  const ytdlpBin = bin || "yt-dlp";
-
+function ytDlpCommand(ytdlpBin, args) {
   if (/\.js$/i.test(ytdlpBin)) {
     return {
       command: process.execPath,
@@ -482,6 +493,132 @@ function ytDlpCommand(bin, args) {
   }
 
   return { command: ytdlpBin, args };
+}
+
+// Keep the executable beside config.json even when history moves elsewhere.
+const YTDLP_ASSET =
+  process.platform === "win32"
+    ? "yt-dlp.exe"
+    : process.platform === "darwin"
+      ? "yt-dlp_macos"
+      : "yt-dlp_linux";
+
+const YTDLP_URL =
+  "https://github.com/yt-dlp/yt-dlp/releases/latest/download/" + YTDLP_ASSET;
+
+const YTDLP_TIMEOUT_MS = 120000;
+/*
+  Audio downloads run once per video and a long video over a slow link can
+  legitimately take many minutes, so the per-video download gets a longer
+  bound than the metadata/probe calls.
+*/
+const AUDIO_DOWNLOAD_TIMEOUT_MS = 600000;
+
+// Probes one candidate binary with --version. Anything but a clean exit
+// means it cannot be trusted as an installed copy.
+function probeYtdlp(candidate) {
+  try {
+    const probe = spawnSync(candidate, ["--version"], {
+      stdio: "ignore",
+      timeout: YTDLP_TIMEOUT_MS,
+    });
+    return !probe.error && probe.status === 0;
+  } catch {
+    return false;
+  }
+}
+
+/*
+  A configured command belongs to the caller. Only probe and update our copy.
+  Resolves both halves of the decision together: the executable to use and
+  whether it is the managed copy, so callers cannot derive one from the other.
+*/
+async function ensureYtdlp(override) {
+  if (override) return { ytdlpBin: override, managed: false };
+
+  const bin = path.join(CONFIG_DIR, YTDLP_ASSET);
+  // Keep the .exe suffix on Windows so the temp can be probed before promotion.
+  const tmp =
+    bin + ".tmp-" + process.pid + (process.platform === "win32" ? ".exe" : "");
+
+  /*
+    Capture the corrupt file's identity before any replacement. A failed
+    download may later delete it only if it is still the same file, so a
+    replacement installed by a concurrent process is never removed.
+  */
+  let destStat = null;
+
+  if (fs.existsSync(bin) && probeYtdlp(bin)) {
+    return { ytdlpBin: bin, managed: true };
+  }
+
+  try {
+    destStat = fs.statSync(bin);
+  } catch {
+    destStat = null;
+  }
+
+  try {
+    fs.mkdirSync(CONFIG_DIR, { recursive: true });
+
+    const response = await fetch(YTDLP_URL, {
+      signal: AbortSignal.timeout(YTDLP_TIMEOUT_MS),
+    });
+
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    fs.writeFileSync(tmp, new Uint8Array(await response.arrayBuffer()));
+
+    if (process.platform !== "win32") fs.chmodSync(tmp, 0o755);
+
+    // Validate the downloaded temp before promoting it over the destination.
+    if (!probeYtdlp(tmp)) {
+      throw new Error("downloaded yt-dlp did not pass --version probe");
+    }
+
+    fs.renameSync(tmp, bin);
+  } catch (cause) {
+    try {
+      fs.rmSync(tmp, { force: true });
+    } catch {
+      // Temp cleanup is best effort; the failure below still has to surface.
+    }
+
+    // Another process may have installed its own complete download first.
+    if (probeYtdlp(bin)) return { ytdlpBin: bin, managed: true };
+
+    // Only the file we captured may be removed, and only if it is still the
+    // same file. A removal failure must not mask the download failure.
+    if (destStat) {
+      try {
+        const current = fs.statSync(bin);
+        if (
+          current.ino === destStat.ino &&
+          current.mtimeMs === destStat.mtimeMs &&
+          current.size === destStat.size
+        ) {
+          try {
+            fs.rmSync(bin, { force: true });
+          } catch {
+            // Removal failure must not bypass the recovery/error path.
+          }
+        }
+      } catch {
+        // The file is already gone; nothing to remove.
+      }
+    }
+
+    throw new Error("Could not install " + bin + " from " + YTDLP_URL, {
+      cause,
+    });
+  }
+
+  try {
+    spawnSync(bin, ["-U"], { stdio: "ignore", timeout: YTDLP_TIMEOUT_MS });
+  } catch {
+    // Update checks are best effort. Keep using the installed copy.
+  }
+
+  return { ytdlpBin: bin, managed: true };
 }
 
 function expandPlaylist(url, nodeRuntime, cookieArg, ytdlpBin) {
@@ -768,7 +905,7 @@ function usage() {
     "          --node <path>     use node at path for yt-dlp js runtime"
   );
   console.log(
-    "          --ytdlp-bin <path>  yt-dlp executable to use (default: yt-dlp)"
+    "          --ytdlp-bin <path>  yt-dlp executable to use (default: managed binary)"
   );
   console.log("          -V | --verbose    disable quiet mode");
   console.log("          --help            show this help");
@@ -795,18 +932,31 @@ function parseArgs(argv) {
 
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
+    /*
+      Every flag that takes a value reads it from the next token. Missing or
+      empty values, and any other dash-leading token this parser does not
+      know, are rejected here, before loadConfig can write or download.
+    */
+    const takeValue = (flag) => {
+      const value = argv[i + 1];
+      if (value === undefined || value === "" || value.startsWith("-")) {
+        throw new Error(`Missing value for ${flag}`);
+      }
+      i += 1;
+      return value;
+    };
 
     if (a === "-h" || a === "--help") opts.usage = true;
     else if (a === "-V" || a === "--verbose") opts.verbose = true;
     else if (a === "--dump") opts.dump = true;
     else if (a === "--force") opts.force = true;
-    else if (a === "--browser") opts.browser = argv[++i];
-    else if (a === "--profile") opts.profile = argv[++i];
-    else if (a === "--lang") opts.lang = argv[++i];
-    else if (a === "--node") opts.nodePath = argv[++i];
-    else if (a === "--ytdlp-bin") opts.ytdlpBin = argv[++i];
+    else if (a === "--browser") opts.browser = takeValue(a);
+    else if (a === "--profile") opts.profile = takeValue(a);
+    else if (a === "--lang") opts.lang = takeValue(a);
+    else if (a === "--node") opts.nodePath = takeValue(a);
+    else if (a === "--ytdlp-bin") opts.ytdlpBin = takeValue(a);
     else if (a === "--output-dir" || a === "--out" || a === "--storage")
-      opts.outputDir = argv[++i];
+      opts.outputDir = takeValue(a);
     else if (
       a === "--scan-browsers" ||
       a === "--auto-discover" ||
@@ -815,18 +965,19 @@ function parseArgs(argv) {
       opts.scanBrowsers = true;
     else if (a === "--transcribe") opts.transcribe = true;
     else if (a === "--model") {
-      const m = argv[++i];
+      const m = takeValue(a);
 
       if (!KNOWN_MODELS.includes(m)) {
-        console.error(
+        throw new Error(
           `Invalid model: "${m}". Allowed: ${KNOWN_MODELS.join(", ")}`
         );
-        process.exit(1);
       }
 
       opts.model = m;
     } else if (a === "--subs") {
       /* default, ignored */
+    } else if (a.length > 1 && a.startsWith("-")) {
+      throw new Error(`Unknown option: ${a}`);
     } else opts.urls.push(a);
   }
 
@@ -856,7 +1007,13 @@ function lastLines(text, count) {
   else (non-zero exit, or files that could not be attributed) must not claim
   the video has no captions.
 */
-function reportCaptionFailure({ status, stderr, verbose, filesProduced }) {
+function reportCaptionFailure({
+  status,
+  stderr,
+  verbose,
+  filesProduced,
+  managed,
+}) {
   const tail = lastLines(stderr, 15);
 
   if (tail && !verbose) console.error(tail);
@@ -867,7 +1024,9 @@ function reportCaptionFailure({ status, stderr, verbose, filesProduced }) {
     )
   ) {
     console.error(
-      "The installed yt-dlp is out of date. Run `yt-dlp -U` to fix this."
+      managed
+        ? "The managed yt-dlp could not extract captions. Check the error above."
+        : "The installed yt-dlp is out of date. Run `yt-dlp -U` to fix this."
     );
   }
 
@@ -1134,6 +1293,7 @@ function runCaptionPath(opts, settings) {
 
     if (proc.status !== 0) {
       reportCaptionFailure({
+        managed: settings.managed,
         status: proc.status,
         stderr: proc.stderr,
         verbose: opts.verbose,
@@ -1145,6 +1305,7 @@ function runCaptionPath(opts, settings) {
 
     if (adopted.length === 0) {
       reportCaptionFailure({
+        managed: settings.managed,
         status: proc.status,
         stderr: proc.stderr,
         verbose: opts.verbose,
@@ -1336,7 +1497,7 @@ function runCaptionPath(opts, settings) {
       /* ignore */
     }
   } else {
-    // fully cached and index complete: no network, no rewrite. --dump reads transcript.
+    // fully cached and index complete: no YouTube request, no rewrite. --dump reads transcript.
     if (opts.dump) {
       for (const id of requestedIds) {
         let mdPath = null;
@@ -1377,7 +1538,7 @@ function runCaptionPath(opts, settings) {
   ---------------------------------------------------------------------------
 */
 async function runTranscribePath(opts, settings) {
-  const { storageDir: outputDir, transcriber, lang } = settings;
+  const { storageDir: outputDir, transcriber, lang, ytdlpBin } = settings;
 
   const urls = collectUrls(opts.urls);
 
@@ -1393,7 +1554,7 @@ async function runTranscribePath(opts, settings) {
 
   for (const u of urls)
     allUrls = allUrls.concat(
-      expandPlaylist(u, settings.nodeRuntime, settings.cookieArg)
+      expandPlaylist(u, settings.nodeRuntime, settings.cookieArg, ytdlpBin)
     );
 
   const requestedIds = allUrls.map(videoIdFromUrl).filter(Boolean);
@@ -1461,7 +1622,8 @@ async function runTranscribePath(opts, settings) {
     metadataMap = fetchMetadata(
       allUrls,
       settings.nodeRuntime,
-      settings.cookieArg
+      settings.cookieArg,
+      ytdlpBin
     );
   }
 
@@ -1504,7 +1666,7 @@ async function runTranscribePath(opts, settings) {
       const audioFileName = `subs-${slug}-${id}.m4a`;
       const audioPath = path.join(outputDir, audioFileName);
 
-      const ytdlpArgs = [
+      const run = ytDlpCommand(ytdlpBin, [
         ...(opts.verbose ? [] : ["--quiet"]),
         "-x",
         "--audio-format",
@@ -1516,12 +1678,13 @@ async function runTranscribePath(opts, settings) {
         "--cookies-from-browser",
         settings.cookieArg,
         u,
-      ];
+      ]);
 
-      const proc = spawnSync("yt-dlp", ytdlpArgs, {
+      const proc = spawnSync(run.command, run.args, {
         stdio: opts.verbose ? "inherit" : "pipe",
         encoding: "utf8",
         env: ytDlpEnv(),
+        timeout: AUDIO_DOWNLOAD_TIMEOUT_MS,
       });
 
       if (proc.status !== 0) {
@@ -1737,11 +1900,11 @@ async function main() {
 
   const settings = resolveSettings(opts, cfg);
 
-  try {
-    fs.mkdirSync(settings.storageDir, { recursive: true });
-  } catch {
-    /* ignore */
-  }
+  fs.mkdirSync(settings.storageDir, { recursive: true });
+
+  const resolved = await ensureYtdlp(settings.ytdlpBin);
+  settings.ytdlpBin = resolved.ytdlpBin;
+  settings.managed = resolved.managed;
 
   if (settings.transcribe) {
     await runTranscribePath(opts, settings);

@@ -43,8 +43,25 @@ function sandboxHome(t) {
   os.homedir() elsewhere), and os.tmpdir() for the batch file.
 */
 function run(home, args, extraEnv = {}) {
-  return spawnSync(process.execPath, [YTT, ...args], {
+  /*
+    Neutralize managed download: the suite is offline, so force an explicit
+    binary. Without this, a run with no --ytdlp-bin triggers ensureYtdlp's
+    network fetch. PATH is emptied either way, so spawn fails fast.
+
+    Deviation: this injects --ytdlp-bin yt-dlp, so the offline suite does not
+    exercise the managed default path at all. That path is covered by live
+    verification on the maintainer machine per #88 instead.
+  */
+  const runArgs = args.includes("--ytdlp-bin")
+    ? args
+    : [...args, "--ytdlp-bin", "yt-dlp"];
+
+  // A hung child would hang the whole suite; bound each run.
+  const RUN_TIMEOUT_MS = 60_000;
+
+  return spawnSync(process.execPath, [YTT, ...runArgs], {
     encoding: "utf8",
+    timeout: RUN_TIMEOUT_MS,
     env: {
       ...process.env,
       HOME: home,

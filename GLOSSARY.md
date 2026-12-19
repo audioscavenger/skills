@@ -65,6 +65,10 @@ The full, unmodified title of a YouTube video as reported by YouTube. Carried ve
 The filesystem- and terminal-friendly rendering of a video **Title**: lowercased, runs of non-alphanumeric characters collapsed to a single hyphen, trimmed, capped at 64 characters at a word boundary, falling back to `video` when nothing survives. Used in transcript filenames (`subs-<slug>-<id>...`). The full **Title** is kept verbatim in frontmatter and `index.json`.
 _Avoid_: title (the title is the original; the slug is its sanitized form)
 
+**Managed binary**:
+The copy of yt-dlp that yt-transcript installs and keeps current for the user. Users who choose their own copy maintain it themselves.
+_Avoid_: bundled binary, vendored yt-dlp
+
 **Helper**:
 The single Windows entry point at this repository's root that installs skills, wires a repository and keeps third-party skill links current.
 

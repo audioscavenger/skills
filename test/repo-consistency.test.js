@@ -927,7 +927,18 @@ test("repo: wiki decision record stays as history", () => {
   assert.match(record, /Published release corrections/);
 });
 
-test("repo: no ADR is added beyond the settled review scope plus yt-transcribe opt-in", () => {
+test("repo: no ADR is added beyond the settled review scope plus the 0007 and 0008 ADRs", () => {
+  const EXPECTED_ADRS = [
+    "0001-config-json-only-no-environment-variables.md",
+    "0002-captions-only-never-transcribe-audio.md",
+    "0003-restructure-repo-for-solo-engineering.md",
+    "0004-project-meta-structure.md",
+    "0005-release-anchor-and-publishing.md",
+    "0006-runner-image-migration.md",
+    "0007-yt-transcribe-transcribe-opt-in.md",
+    "0008-yt-transcript-managed-ytdlp-binary.md",
+  ];
+
   const files = fs
     .readdirSync(ADR_DIR)
     .filter((file) => file.endsWith(".md"))
@@ -935,16 +946,8 @@ test("repo: no ADR is added beyond the settled review scope plus yt-transcribe o
 
   assert.deepEqual(
     files,
-    [
-      "0001-config-json-only-no-environment-variables.md",
-      "0002-captions-only-never-transcribe-audio.md",
-      "0003-restructure-repo-for-solo-engineering.md",
-      "0004-project-meta-structure.md",
-      "0005-release-anchor-and-publishing.md",
-      "0006-runner-image-migration.md",
-      "0007-yt-transcribe-transcribe-opt-in.md",
-    ],
-    "only the yt-transcribe opt-in ADR (0007) may be added beyond the settled review scope"
+    EXPECTED_ADRS,
+    "only the yt-transcribe opt-in ADR (0007) and the managed-binary ADR (0008) may be added beyond the settled review scope"
   );
 
   const adr = fs.readFileSync(

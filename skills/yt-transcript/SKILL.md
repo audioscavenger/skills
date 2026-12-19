@@ -8,9 +8,9 @@ compatibility: opencode
 
 # yt-transcript
 
-Fetches a YouTube video's transcript locally with `ytt.js` (a Node.js wrapper around yt-dlp
-that is already on PATH). No API key, no credits, no network service beyond
-YouTube itself. Relies on browser cookies from the local user's browser profile.
+Fetches YouTube captions with Node.js and cookies from a local browser profile.
+No API key or credits required. On first use, `ytt.js` downloads yt-dlp from
+GitHub into `~/.config/yt-transcript/`. It checks for updates on each run.
 Opt-in local audio transcription (Faster-Whisper-XXL) via `--transcribe`.
 
 ## When to use
@@ -34,7 +34,7 @@ node ytt.js --dump "https://www.youtube.com/watch?v=VIDEO_ID"
 - `--lang <code>` subtitle language code (e.g. `fr`, `de`). Default: null, meaning the video's own language. Can be set persistently as `defaultLang` in `~/.config/yt-transcript/config.json`.
 - `--output-dir <dir>` (alias `--out`/`--storage`) overrides where subs/transcripts are stored (default: `~/.config/yt-transcript/history`). Persist it as `storageDir` in `~/.config/yt-transcript/config.json`. See "Settings precedence" below for the order these are applied in.
 - `--transcribe` opt in to local audio transcription via Faster-Whisper-XXL (bypasses caption capture).
-- `--ytdlp-bin <path>` which yt-dlp executable to run (default: the `yt-dlp` on PATH). Persist it as `ytdlpBin` in `~/.config/yt-transcript/config.json`. A path ending in `.js` is run with the same Node that runs `ytt.js`.
+- `--ytdlp-bin <path>` which yt-dlp executable to run (default: the **Managed binary** in `~/.config/yt-transcript/`). Persist it as `ytdlpBin` in `~/.config/yt-transcript/config.json`. A path ending in `.js` is run with the same Node that runs `ytt.js`.
 
 The command prints the transcript to stdout when `--dump` is given, so capture
 that output for summarizing/quoting. It also writes, per video:
@@ -108,7 +108,7 @@ Every setting resolves the same way, highest tier first:
 
 1. Command line: `--browser`, `--profile`, `--lang`, `--output-dir`, `--node`, `--ytdlp-bin`, `--transcribe`
 2. Config file: `~/.config/yt-transcript/config.json`
-3. Built-in default: `firefox`, `~/.config/yt-transcript/history`, `yt-dlp`
+3. Built-in default: `firefox`, `~/.config/yt-transcript/history`, managed yt-dlp
 
 There are no environment variables. If a setting matters it lives in the config
 file, which is created with the defaults on first run and is meant to be read and
@@ -121,18 +121,15 @@ than deleted, so hand edits and future options survive.
 ## Constraints and caveats
 
 - Language comes from the video: author captions if available, otherwise auto-generated CC. Use `--lang <code>` to force a specific language (stored as `defaultLang` in config.json).
-- Depends on `yt-dlp` and `node` (both installed, `yt-dlp` on PATH), plus browser
-  cookies from a supported browser profile (Firefox, Chromium, Chrome, Edge;
-  auto-detected). If cookies/auth fail, no captions are fetched.
+- Requires Node.js and browser cookies from Firefox, Chromium, Chrome or Edge.
+  The tool detects the profile automatically. If authentication fails, no captions are fetched.
   `busybox` is NOT needed here: this repo's `helper.sh` uses it when
   linking skills on Windows, but the tool itself never invokes it.
 - `--scan-browsers` (alias `--auto-discover`/`--list-browsers`) detects installed
   browsers and writes `~/.config/yt-transcript/config.json`.
-- `yt-dlp` must be current. An outdated yt-dlp fails the YouTube JS challenge and
-  can write captions with no video id in the filename; ytt.js reports that case
-  and exits non-zero rather than claiming the video has no captions. The fix is
-  `yt-dlp -U`. If a run says a video has no captions and you know it has them,
-  update yt-dlp before anything else.
+- An explicit `--ytdlp-bin` or `ytdlpBin` skips installation and updates. Remove
+  the key to enable automatic updates, including when an older config contains
+  `"ytdlpBin": "yt-dlp"`. If an update check fails, the tool uses the installed copy.
 - Some videos have no captions (disabled or unavailable): no `.md` transcript
   is produced. Report that to the user instead of fabricating text. That message
   appears only for a clean run that produced no caption file; a failed download
