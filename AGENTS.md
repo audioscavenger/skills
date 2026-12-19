@@ -36,7 +36,7 @@ This repository ships reusable agent skills. Repo engineering rules live in [doc
 ## Validation
 
 `package.json` holds the version; run `npm run sync-version` after changing it.
-Release prep runs the full `npm run check` suite locally. The pre-commit hook runs `npx lint-staged` and `npm run changelog:check`.
+Release prep runs the full `npm run check` suite locally. The pre-commit hook runs `npx lint-staged` and `npm run changelog:check`. The post-merge hook prunes local branches already merged into the current branch.
 
 ## Engineering Principles, Coder Routing & Stack Craft
 

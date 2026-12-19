@@ -1,0 +1,10 @@
+#!/bin/sh
+# Post-merge: prune local branches already merged into HEAD. Skips the current
+# branch, branches checked out in any worktree, main, master and develop, and
+# anything not fully merged (`git branch -d` refuses those).
+#
+# `|| true` is deliberate: the prune script exits 1 only on a bad argument,
+# and a prune problem must never fail the merge.
+dir="$(dirname "$0")/.."
+node "$dir/scripts/prune-merged-branches.mjs" || true
+exit 0

@@ -103,7 +103,9 @@ staged Markdown, `scripts/fix-slop.mjs` then `prettier --write`; for JSON and
 YAML, `prettier --write`. That is the automatic half of the house style rule
 below; `slop:check` is the half that fails a build. The pre-push hook only
 guards `v*` tags: it checks the released changelog note exists and agrees with
-`package.json`.
+`package.json`. The post-merge hook deletes local branches already merged into
+the current branch; the current branch, worktree-checked-out branches, and
+main, master, develop survive.
 
 ## Versions
 
