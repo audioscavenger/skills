@@ -503,20 +503,20 @@ test("repo: update-changelog confirms tag push and keeps both branches", () => {
 
   assert.match(
     skill,
-    /ask for confirmation before pushing the tag/,
-    "tag push needs explicit confirmation"
+    /ask for confirmation before pushing/,
+    "the push needs explicit confirmation"
   );
   assert.match(
     skill,
-    /Do not push the tag before the maintainer confirms/,
-    "no tag push before confirmation"
+    /Do not push before the maintainer confirms/,
+    "no push before confirmation"
   );
   assert.match(skill, /## Write-only branch/);
   assert.match(skill, /Write `changelog\/unreleased\.md` and nothing else\./);
   assert.match(skill, /## Release branch/);
   assert.match(
     skill,
-    /One branch covers promote, check, bump, sync, commit, tag, and confirmed push tag\./,
+    /One branch covers promote, check, bump, sync, commit, tag, and the confirmed push of `main` and the tag\./,
     "release branch must cover the full release path"
   );
 });
@@ -639,7 +639,7 @@ test("repo: update-changelog gate maps every trigger to its branch", () => {
   );
 });
 
-test("repo: update-changelog keeps commit and tag local until confirmation and pushes only the tag", () => {
+test("repo: update-changelog keeps commit and tag local until confirmation, then pushes main and the tag", () => {
   const skill = fs.readFileSync(
     path.join(REPO, "skills", "update-changelog", "SKILL.md"),
     "utf8"
@@ -657,21 +657,17 @@ test("repo: update-changelog keeps commit and tag local until confirmation and p
   );
   assert.match(
     skill,
-    /Do not push the tag before the maintainer confirms\./,
+    /Do not push before the maintainer confirms\./,
     "no push may happen before confirmation"
   );
   assert.ok(
-    skill.includes("git push origin v<version>"),
-    "the push must send the tag only"
-  );
-  assert.ok(
-    !skill.includes("git push origin main"),
-    "the release branch must not push main"
+    skill.includes("git push origin main v<version>"),
+    "the confirmed push must send main and the tag"
   );
   assert.match(
     skill,
-    /Push the tag only\. Leave `main` untouched by the release flow and push no branch\./,
-    "the release flow must leave main untouched"
+    /The confirmed push is `main` plus the tag; a tag-only push happens only when the maintainer explicitly says tag-only\./,
+    "a tag-only push requires the maintainer to say so"
   );
 });
 
@@ -688,7 +684,7 @@ test("repo: update-changelog publishes through Gitea MCP after local prep", () =
 
   assert.match(
     skill,
-    /publish the release manually via Gitea MCP `release_write`/,
+    /publish the release via Gitea MCP `release_write`/,
     "the skill must publish through Gitea MCP"
   );
   assert.ok(
@@ -1023,8 +1019,8 @@ test("repo: no GitHub release path replaces the Gitea release", () => {
 
   assert.match(skill, /Gitea MCP `release_write`/);
   assert.ok(
-    !/git push origin (main|master)\b/.test(skill),
-    "the release skill must not push a branch"
+    /git push origin main v<version>/.test(skill),
+    "the release skill pushes main together with the tag"
   );
 });
 

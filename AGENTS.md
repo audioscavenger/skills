@@ -38,6 +38,8 @@ This repository ships reusable agent skills. Repo engineering rules live in [doc
 `package.json` holds the version; run `npm run sync-version` after changing it.
 Release prep runs the full `npm run check` suite locally. The pre-commit hook runs `npx lint-staged` and `npm run changelog:check`. The post-merge hook prunes local branches already merged into the current branch.
 
+When the maintainer says "release" and "push", in either order, that is one complete instruction: finish all local work, merge the work branch into `main`, run the changelog and release mechanism, create the tag, push `main` and the tag, publish the Gitea Release via MCP `release_write`, then delete the merged local branches and worktrees this work created. Do the steps in the order of least friction. This shorthand never needs a tag-only versus main-plus-tag question.
+
 ## Engineering Principles, Coder Routing & Stack Craft
 
 Read [docs/engineering-principles.md](docs/engineering-principles.md) before planning, writing, or reviewing code: it lists the applicable `E:/Users/eric/.agents/skills/pstack/` principle and stack-craft skills per phase, coder subagent dispatch rules, and the review/retro skills. Load the matching stack-craft skill for the ticket's target stack tag.

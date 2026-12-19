@@ -14,7 +14,7 @@ Pick one branch from the current message. This table is the whole gate:
 | ------------------------------------------------- | ----------------- |
 | Update the changelog, draft notes, or write notes | Write-only branch |
 | `bump X and ship`                                 | Release branch    |
-| `push and release`                                | Release branch    |
+| `push and release`, `release and push`            | Release branch    |
 | `push and ship`                                   | Release branch    |
 
 Anything outside the table gets no file changes, no commit, no tag, and no Release. Report that the request is outside the table and stop.
@@ -25,15 +25,15 @@ Write `changelog/unreleased.md` and nothing else. Never run `dev.mjs create-rele
 
 ## Release branch
 
-One branch covers promote, check, bump, sync, commit, tag, and confirmed push tag. Run those steps in that order and stop on a failure.
+One branch covers promote, check, bump, sync, commit, tag, and the confirmed push of `main` and the tag. Run those steps in that order and stop on a failure. In this branch, "release" on its own means the same complete sequence.
 
 1. Resolve the version. `bump X and ship` names version X. The other release phrases omit a version, so the omitted version defaults to the count of non-merge commits since the last `v*` tag added to that tag's patch number. Last tag `v1.6.4` plus 5 non-merge commits gives computed default `1.6.9`. An explicit `--version` overrides that default for a minor, major, or corrective release. A named version must be at least the computed default and greater than the current `package.json` version. A named version lower than the computed default, equal to or backward from the current version, or malformed is rejected. Report both the named version and the computed default, then stop. When a request names two versions, reject it unless they match; report both named versions and stop. With no named version, if the computed default is not greater than the current `package.json` version, stop and ask for an explicit `--version`. Git history is the version ledger; no separate counter file exists.
 2. Promote, check, bump, and sync: `npm run release -- --version <version>` promotes `changelog/unreleased.md`, runs `npm run check`, bumps `package.json`, and syncs the plugin manifest.
 3. Commit: `git add package.json .claude-plugin/plugin.json CHANGELOG.md changelog/`, then `git commit -m "release v<version>"`.
 4. Tag: `git tag v<version>`.
-5. Push tag: ask for confirmation before pushing the tag. The commit and tag stay local until the maintainer confirms. Name the exact tag `v<version>` and say that the push publishes the Gitea Release. Do not push the tag before the maintainer confirms. After confirmation, run `git push origin v<version>`. Push the tag only. Leave `main` untouched by the release flow and push no branch. After the tag push, publish the release manually via Gitea MCP `release_write`.
+5. Push: ask for confirmation before pushing. The commit and tag stay local until the maintainer confirms. Name the exact tag `v<version>` and say that the push publishes the Gitea Release. Do not push before the maintainer confirms. After confirmation, push `main` and the tag together with `git push origin main v<version>`. The confirmed push is `main` plus the tag; a tag-only push happens only when the maintainer explicitly says tag-only. Then publish the release via Gitea MCP `release_write`. Then clean up: delete the merged local branches and remove the worktrees this work created. Delete nothing that holds unmerged work, uncommitted changes, or a branch checked out elsewhere; report those instead.
 
-The release flow creates no public Release before the tag push; after the push, the maintainer publishes via Gitea MCP `release_write`.
+The release flow creates no public Release before the push; after the push, publish via Gitea MCP `release_write`.
 
 `unreleased.md` opens with a `title:` front matter line (see The title) and holds two sections:
 

@@ -147,13 +147,17 @@ Two different things, do not mix them:
   `changelog/unreleased.md` into a versioned file, runs the check suite, bumps
   `package.json`, syncs the plugin manifest, and prints the commit/tag
   commands), then commit, tag the commit `v1.6.0` (same numbers as
-  `package.json`, plus the `v` prefix), and push the tag. Releasing is what
+  `package.json`, plus the `v` prefix), and push `main` and the tag. Releasing is what
   triggers publication; no ordinary commit does. Changelog entries are written
   only when the maintainer asks, through the `update-changelog` skill.
 
 The release flow runs `npm run check` (release prep runs the full suite),
-tags the commit, and pushes the tag. After the tag push, the maintainer
-publishes the release manually via Gitea MCP `release_write`.
+tags the commit, and pushes `main` and the tag after the maintainer confirms.
+Then it publishes the release via Gitea MCP `release_write` and deletes the
+merged local branches and worktrees this work created, leaving anything with
+unmerged work, uncommitted changes, or a branch checked out elsewhere, and
+reporting those instead. When the maintainer says "release" and "push", in
+either order, that single instruction means this whole sequence.
 
 ## House style
 
