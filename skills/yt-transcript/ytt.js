@@ -87,6 +87,7 @@ function normalizeConfig(cfg, detect = detectBrowserProfile) {
   const defaultBrowser = raw.defaultBrowser || "firefox";
   const storageDir = raw.storageDir || DEFAULT_STORAGE;
   const defaultLang = raw.defaultLang || null;
+
   /*
     Absence is defined once, here: only a valid non-empty string counts as a
     configured binary. Anything else means "no override", so the key is
@@ -507,6 +508,7 @@ const YTDLP_URL =
   "https://github.com/yt-dlp/yt-dlp/releases/latest/download/" + YTDLP_ASSET;
 
 const YTDLP_TIMEOUT_MS = 120000;
+
 /*
   Audio downloads run once per video and a long video over a slow link can
   legitimately take many minutes, so the per-video download gets a longer
@@ -522,6 +524,7 @@ function probeYtdlp(candidate) {
       stdio: "ignore",
       timeout: YTDLP_TIMEOUT_MS,
     });
+
     return !probe.error && probe.status === 0;
   } catch {
     return false;
@@ -537,6 +540,7 @@ async function ensureYtdlp(override) {
   if (override) return { ytdlpBin: override, managed: false };
 
   const bin = path.join(CONFIG_DIR, YTDLP_ASSET);
+
   // Keep the .exe suffix on Windows so the temp can be probed before promotion.
   const tmp =
     bin + ".tmp-" + process.pid + (process.platform === "win32" ? ".exe" : "");
@@ -548,7 +552,18 @@ async function ensureYtdlp(override) {
   */
   let destStat = null;
 
+  // Update checks are best effort. Keep using the installed copy.
+  const updateYtdlp = () => {
+    try {
+      spawnSync(bin, ["-U"], { stdio: "ignore", timeout: YTDLP_TIMEOUT_MS });
+    } catch {
+      // Update checks are best effort. Keep using the installed copy.
+    }
+  };
+
   if (fs.existsSync(bin) && probeYtdlp(bin)) {
+    updateYtdlp();
+
     return { ytdlpBin: bin, managed: true };
   }
 
@@ -584,13 +599,18 @@ async function ensureYtdlp(override) {
     }
 
     // Another process may have installed its own complete download first.
-    if (probeYtdlp(bin)) return { ytdlpBin: bin, managed: true };
+    if (probeYtdlp(bin)) {
+      updateYtdlp();
+
+      return { ytdlpBin: bin, managed: true };
+    }
 
     // Only the file we captured may be removed, and only if it is still the
     // same file. A removal failure must not mask the download failure.
     if (destStat) {
       try {
         const current = fs.statSync(bin);
+
         if (
           current.ino === destStat.ino &&
           current.mtimeMs === destStat.mtimeMs &&
@@ -612,11 +632,7 @@ async function ensureYtdlp(override) {
     });
   }
 
-  try {
-    spawnSync(bin, ["-U"], { stdio: "ignore", timeout: YTDLP_TIMEOUT_MS });
-  } catch {
-    // Update checks are best effort. Keep using the installed copy.
-  }
+  updateYtdlp();
 
   return { ytdlpBin: bin, managed: true };
 }
@@ -932,6 +948,7 @@ function parseArgs(argv) {
 
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
+
     /*
       Every flag that takes a value reads it from the next token. Missing or
       empty values, and any other dash-leading token this parser does not
@@ -939,10 +956,13 @@ function parseArgs(argv) {
     */
     const takeValue = (flag) => {
       const value = argv[i + 1];
+
       if (value === undefined || value === "" || value.startsWith("-")) {
         throw new Error(`Missing value for ${flag}`);
       }
+
       i += 1;
+
       return value;
     };
 
