@@ -91,7 +91,8 @@ test("skill:yt-transcript: config: defaults are materialized rather than stored 
     stubDetect
   );
 
-  assert.ok(endsWithHistory(cfg.storageDir));
+  const storageDirEndsWithHistory = endsWithHistory(cfg.storageDir);
+  assert.ok(storageDirEndsWithHistory);
 });
 
 test("skill:yt-transcript: config: a user-edited value is never overwritten by a default", () => {
@@ -171,7 +172,8 @@ test("skill:yt-transcript: config: normalizing an already-normalized config chan
 
 test("skill:yt-transcript: config: a malformed config object does not throw", () => {
   for (const bad of [null, undefined, "a string", 42, [1, 2, 3]]) {
-    assert.equal(normalizeConfig(bad, stubDetect).defaultBrowser, "firefox");
+    const normalizedBad = normalizeConfig(bad, stubDetect);
+    assert.equal(normalizedBad.defaultBrowser, "firefox");
   }
 });
 
@@ -221,23 +223,35 @@ test("skill:yt-transcript: config: the model list has one source, shared by the 
     stubDetect
   ).transcriber;
 
+  const knownModelsFrozen = Object.isFrozen(ytt.KNOWN_MODELS);
   assert.equal(ytt.KNOWN_MODELS.length, 16);
   assert.equal(normalized.knownModels, ytt.KNOWN_MODELS);
   assert.equal(fallback.knownModels, ytt.KNOWN_MODELS);
-  assert.ok(Object.isFrozen(ytt.KNOWN_MODELS));
+  assert.ok(knownModelsFrozen);
 });
 
 test("skill:yt-transcript: config: storage dir command line beats config beats default", () => {
-  assert.equal(
-    resolveSettings(cli({ outputDir: "D:/cli" }), cfg(), stubDetect).storageDir,
-    "D:/cli"
+  const cliWins = resolveSettings(
+    cli({ outputDir: "D:/cli" }),
+    cfg(),
+    stubDetect
   );
-  assert.equal(resolveSettings(cli(), cfg(), stubDetect).storageDir, "D:/cfg");
-  assert.ok(
-    endsWithHistory(
-      resolveSettings(cli(), { storageDir: null }, stubDetect).storageDir
-    )
+
+  const cfgWins = resolveSettings(cli(), cfg(), stubDetect);
+
+  const defaultSettings = resolveSettings(
+    cli(),
+    { storageDir: null },
+    stubDetect
   );
+
+  const defaultStorageDirEndsWithHistory = endsWithHistory(
+    defaultSettings.storageDir
+  );
+
+  assert.equal(cliWins.storageDir, "D:/cli");
+  assert.equal(cfgWins.storageDir, "D:/cfg");
+  assert.ok(defaultStorageDirEndsWithHistory);
 });
 
 test("skill:yt-transcript: config: browser and profile command line beats config entry beats detection", () => {
@@ -270,22 +284,27 @@ test("skill:yt-transcript: config: an undetectable browser falls back to a bare 
 });
 
 test("skill:yt-transcript: config: lang null means the video decides, and only an explicit request overrides", () => {
-  assert.equal(resolveSettings(cli(), cfg(), stubDetect).lang, null);
   const german = { ...cfg(), defaultLang: "de" };
-  assert.equal(resolveSettings(cli(), german, stubDetect).lang, "de");
-  assert.equal(
-    resolveSettings(cli({ lang: "fr" }), german, stubDetect).lang,
-    "fr"
-  );
+  const langUnspecified = resolveSettings(cli(), cfg(), stubDetect);
+  const langFromConfig = resolveSettings(cli(), german, stubDetect);
+  const langFromCli = resolveSettings(cli({ lang: "fr" }), german, stubDetect);
+
+  assert.equal(langUnspecified.lang, null);
+  assert.equal(langFromConfig.lang, "de");
+  assert.equal(langFromCli.lang, "fr");
 });
 
 test("skill:yt-transcript: config: node runtime is passed through as a yt-dlp argument", () => {
-  assert.match(resolveSettings(cli(), cfg(), stubDetect).nodeRuntime, /^node:/);
-  assert.equal(
-    resolveSettings(cli({ nodePath: "C:/node.exe" }), cfg(), stubDetect)
-      .nodeRuntime,
-    "node:C:/node.exe"
+  const defaultRuntime = resolveSettings(cli(), cfg(), stubDetect);
+
+  const cliRuntime = resolveSettings(
+    cli({ nodePath: "C:/node.exe" }),
+    cfg(),
+    stubDetect
   );
+
+  assert.match(defaultRuntime.nodeRuntime, /^node:/);
+  assert.equal(cliRuntime.nodeRuntime, "node:C:/node.exe");
 });
 
 /*
@@ -309,7 +328,8 @@ test("skill:yt-transcript: config: captions are requested, media never", () => {
   // The line between "fetches what the author wrote down" and "a video
   // downloader": --skip-download must stay, and no audio flag may appear.
   const args = argsFor();
-  assert.ok(args.includes("--skip-download"));
+  const hasSkipDownload = args.includes("--skip-download");
+  assert.ok(hasSkipDownload);
 
   for (const audioFlag of ["-x", "--extract-audio", "--write-info-json"]) {
     assert.ok(
@@ -321,7 +341,8 @@ test("skill:yt-transcript: config: captions are requested, media never", () => {
 
 test("skill:yt-transcript: config: the captions from author are preferred over auto-generated ones", () => {
   const args = argsFor();
-  assert.ok(args.includes("--write-subs"), "author captions must be requested");
+  const hasWriteSubs = args.includes("--write-subs");
+  assert.ok(hasWriteSubs, "author captions must be requested");
   assert.ok(
     args.includes("--write-auto-subs"),
     "auto-generated must remain the fallback"
@@ -333,7 +354,9 @@ test("skill:yt-transcript: config: the captions from author are preferred over a
 });
 
 test("skill:yt-transcript: config: machine-translated tracks are excluded", () => {
-  assert.ok(argsFor().includes("youtube:skip=translated_subs"));
+  const args = argsFor();
+  const excludesTranslated = args.includes("youtube:skip=translated_subs");
+  assert.ok(excludesTranslated);
 });
 
 test("skill:yt-transcript: config: no language is forced unless one was asked for", () => {
@@ -356,7 +379,9 @@ test("skill:yt-transcript: config: the batch file is the last argument, whatever
 });
 
 test("skill:yt-transcript: config: quiet by default, chatty under --verbose", () => {
-  assert.ok(argsFor().includes("--quiet"));
+  const defaultArgs = argsFor();
+  const defaultIsQuiet = defaultArgs.includes("--quiet");
+  assert.ok(defaultIsQuiet);
   assert.ok(!argsFor({ verbose: true }).includes("--quiet"));
 });
 
@@ -381,9 +406,8 @@ test("skill:yt-transcript: config: a run selects only the vtt of the requested v
     "index.json",
   ];
 
-  assert.deepEqual(selectVttFiles(files, ["M6mYodf0dJM"]), [
-    "subs-mattpocock-skills-M6mYodf0dJM.vtt",
-  ]);
+  const selected = selectVttFiles(files, ["M6mYodf0dJM"]);
+  assert.deepEqual(selected, ["subs-mattpocock-skills-M6mYodf0dJM.vtt"]);
 });
 
 test("skill:yt-transcript: config: selecting for several requested ids keeps exactly those", () => {
@@ -393,7 +417,8 @@ test("skill:yt-transcript: config: selecting for several requested ids keeps exa
     "subs-other-AAAAAAAAAAA.vtt",
   ];
 
-  assert.deepEqual(selectVttFiles(files, ["F3lL98Pj90o", "M6mYodf0dJM"]), [
+  const selected = selectVttFiles(files, ["F3lL98Pj90o", "M6mYodf0dJM"]);
+  assert.deepEqual(selected, [
     "subs-mattpocock-skills-M6mYodf0dJM.vtt",
     "subs-wayfinder-F3lL98Pj90o.vtt",
   ]);
@@ -401,7 +426,8 @@ test("skill:yt-transcript: config: selecting for several requested ids keeps exa
 
 test("skill:yt-transcript: config: nothing is selected when no requested id is present", () => {
   const files = ["subs-mattpocock-skills-M6mYodf0dJM.vtt"];
-  assert.deepEqual(selectVttFiles(files, ["ZZZZZZZZZZZ"]), []);
+  const selected = selectVttFiles(files, ["ZZZZZZZZZZZ"]);
+  assert.deepEqual(selected, []);
 });
 
 test("skill:yt-transcript: config: idFromFileName reads both the slug and the legacy scheme", () => {
@@ -409,8 +435,10 @@ test("skill:yt-transcript: config: idFromFileName reads both the slug and the le
     idFromFileName("subs-mattpocock-skills-M6mYodf0dJM.vtt"),
     "M6mYodf0dJM"
   );
-  assert.equal(idFromFileName("subs.OLDID123456.vtt"), "OLDID123456");
-  assert.equal(idFromFileName("subs-mattpocock-skills-M6mYodf0dJM.md"), null);
+  const legacyId = idFromFileName("subs.OLDID123456.vtt");
+  assert.equal(legacyId, "OLDID123456");
+  const mdId = idFromFileName("subs-mattpocock-skills-M6mYodf0dJM.md");
+  assert.equal(mdId, null);
 });
 
 /*
@@ -489,10 +517,15 @@ test("skill:yt-transcript: transcribe: buildTranscribeArgs includes --sentence w
     "auto"
   );
 
-  assert.ok(args.args.includes("--sentence"));
-  assert.ok(args.args.includes("--max_line_width=42"));
-  assert.ok(args.args.includes("--max_line_count=2"));
-  assert.ok(args.args.includes("--max_comma_cent=70"));
+  const hasSentence = args.args.includes("--sentence");
+  const hasMaxLineWidth = args.args.includes("--max_line_width=42");
+  const hasMaxLineCount = args.args.includes("--max_line_count=2");
+  const hasMaxCommaCent = args.args.includes("--max_comma_cent=70");
+
+  assert.ok(hasSentence);
+  assert.ok(hasMaxLineWidth);
+  assert.ok(hasMaxLineCount);
+  assert.ok(hasMaxCommaCent);
 });
 
 test("skill:yt-transcript: transcribe: buildTranscribeArgs passes model and language", () => {
@@ -521,8 +554,11 @@ test("skill:yt-transcript: transcribe: buildTranscribeArgs returns .text output 
     "auto"
   );
 
-  assert.ok(result.txtPath.endsWith(".text"));
-  assert.equal(path.basename(result.txtPath), "subs-video-abc123.text");
+  const txtBaseName = path.basename(result.txtPath);
+  const txtPathEndsWithText = result.txtPath.endsWith(".text");
+
+  assert.ok(txtPathEndsWithText);
+  assert.equal(txtBaseName, "subs-video-abc123.text");
 });
 
 test("skill:yt-transcript: transcribe: buildTranscribeArgs omits --language for auto", () => {
@@ -547,10 +583,11 @@ test("skill:yt-transcript: transcribe: buildTranscribeArgs has single --output_f
   );
 
   const formatIdx = args.args.indexOf("--output_format");
+  const formatCount = args.args.filter((a) => a === "--output_format").length;
 
   assert.ok(formatIdx >= 0);
   assert.equal(args.args[formatIdx + 1], "text");
-  assert.equal(args.args.filter((a) => a === "--output_format").length, 1);
+  assert.equal(formatCount, 1);
 });
 
 test("skill:yt-transcript: transcribe: findFasterWhisperBinary error includes download URL", () => {

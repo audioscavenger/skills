@@ -24,9 +24,10 @@ function getJsFiles() {
     walk(dir, files);
   }
 
-  return files;
+  return [...new Set(files)]; // Dedupe: "test" and "." overlap, so walk(".") re-descends into test/, and each file would be linted twice without this.
 }
 
+// Dedupe: "test" and "." overlap, so walk(".") re-descends into test/, and each file would be linted twice.
 function walk(dir, files) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
@@ -227,7 +228,46 @@ function checkInlineRequire(file, content) {
   return violations;
 }
 
-// Check 5: Duplicate constants (simple heuristic for array literals) - SKIP: too noisy
+/* Check 5: no chained calls inside assert.* (node-commonjs-craft §3).
+   Line heuristic: flag only when the first non-space token after assert.<method>(
+   starts a call expression on the same line. A call that begins on the next line
+   is not flagged. Member access without a call (assert.ok(obj.prop)) is not a hit. */
+function checkChainedAssert(file, content) {
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+
+  if (!rel.startsWith("test/")) return [];
+
+  const violations = [];
+  const lines = content.split("\n");
+  const assertOpen = /\bassert\.[A-Za-z_$][\w$]*\s*\(/g;
+  const callArg = /^\s*[A-Za-z_$][\w$]*(\s*\.\s*[A-Za-z_$][\w$]*)*\s*\(/;
+
+  for (let i = 0; i < lines.length; i++) {
+    const codePart = lines[i].split("//")[0];
+
+    if (!codePart) continue;
+
+    assertOpen.lastIndex = 0;
+    let match;
+
+    while ((match = assertOpen.exec(codePart)) !== null) {
+      const after = codePart.slice(match.index + match[0].length);
+
+      if (callArg.test(after)) {
+        violations.push({
+          file: rel,
+          line: i + 1,
+          message: `Chained call inside assert.* (assign result to a named variable first): ${lines[i].trim()}`,
+        });
+        break;
+      }
+    }
+  }
+
+  return violations;
+}
+
+// Check 6: Duplicate constants (simple heuristic for array literals) - SKIP: too noisy
 function checkDuplicateConstants(_allFiles) {
   return [];
 }
@@ -246,6 +286,7 @@ function main() {
     allViolations.push(...checkEmptyCatch(file, content));
     allViolations.push(...checkStrictMode(file, content));
     allViolations.push(...checkInlineRequire(file, content));
+    allViolations.push(...checkChainedAssert(file, content));
   }
 
   allViolations.push(...checkDuplicateConstants(fileContents));

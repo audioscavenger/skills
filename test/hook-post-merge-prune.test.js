@@ -121,7 +121,8 @@ test("hook: post-merge exits 0 outside a git work tree", () => {
 });
 
 test("hook: .husky/post-merge is tracked executable", () => {
-  assert.ok(fs.existsSync(HOOK), ".husky/post-merge must exist");
+  const hookExists = fs.existsSync(HOOK);
+  assert.ok(hookExists, ".husky/post-merge must exist");
 
   const source = fs.readFileSync(HOOK, "utf8");
 

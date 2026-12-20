@@ -221,13 +221,14 @@ test("skill:yt-transcript: captions: lang-only caption files are adopted, rename
   const r = run(home, stub, [URL_A], { STUB_MODE: "lang-only" });
 
   assert.equal(r.status, 0, `stderr: ${r.stderr}`);
+  const entries = historyEntries(history);
   const mdName = `subs-${STUB_SLUG}-${ID_A}.md`;
+  const mdPath = path.join(history, mdName);
+  const transcriptExists = fs.existsSync(mdPath);
+  assert.ok(transcriptExists, `expected ${mdName} in ${entries.join(", ")}`);
+  const transcript = fs.readFileSync(mdPath, "utf8");
   assert.ok(
-    fs.existsSync(path.join(history, mdName)),
-    `expected ${mdName} in ${historyEntries(history).join(", ")}`
-  );
-  assert.ok(
-    fs.readFileSync(path.join(history, mdName), "utf8").includes(STUB_LINE),
+    transcript.includes(STUB_LINE),
     "the transcript should carry the caption text"
   );
 
@@ -239,12 +240,14 @@ test("skill:yt-transcript: captions: lang-only caption files are adopted, rename
 
   // The raw download name is a run artifact: nothing lang-shaped may survive
   // in the history dir, nor anything a later run would mistake for a caption.
+  const leftoverRaw = entries.filter((f) => /^subs\.[a-z]{2}\.vtt$/.test(f));
   assert.deepEqual(
-    historyEntries(history).filter((f) => /^subs\.[a-z]{2}\.vtt$/.test(f)),
+    leftoverRaw,
     [],
-    `leftover raw caption file in ${historyEntries(history).join(", ")}`
+    `leftover raw caption file in ${entries.join(", ")}`
   );
-  assert.deepEqual(leftoverRunDirs(home), []);
+  const leftover = leftoverRunDirs(home);
+  assert.deepEqual(leftover, []);
 });
 
 test("skill:yt-transcript: captions: caption names that carry the video id are adopted too", (t) => {
@@ -256,21 +259,23 @@ test("skill:yt-transcript: captions: caption names that carry the video id are a
 
   assert.equal(r.status, 0, `stderr: ${r.stderr}`);
   const mdName = `subs-${STUB_SLUG}-${ID_A}.md`;
-  assert.ok(fs.existsSync(path.join(history, mdName)));
-  assert.ok(
-    fs.readFileSync(path.join(history, mdName), "utf8").includes(STUB_LINE)
-  );
+  const mdPath = path.join(history, mdName);
+  const transcriptExists = fs.existsSync(mdPath);
+  assert.ok(transcriptExists);
+  const transcript = fs.readFileSync(mdPath, "utf8");
+  const hasStubLine = transcript.includes(STUB_LINE);
+  assert.ok(hasStubLine);
 
   const index = readIndex(history);
   assert.equal(index.length, 1);
   assert.equal(index[0].id, ID_A);
   assert.equal(index[0].vtt, `subs-${STUB_SLUG}-${ID_A}.vtt`);
 
-  assert.deepEqual(
-    historyEntries(history).filter((f) => /^subs\.[a-z]{2}\.vtt$/.test(f)),
-    []
-  );
-  assert.deepEqual(leftoverRunDirs(home), []);
+  const entries = historyEntries(history);
+  const leftoverRaw = entries.filter((f) => /^subs\.[a-z]{2}\.vtt$/.test(f));
+  assert.deepEqual(leftoverRaw, []);
+  const leftover = leftoverRunDirs(home);
+  assert.deepEqual(leftover, []);
 });
 
 /*
@@ -312,16 +317,18 @@ test("skill:yt-transcript: captions: two videos, two lang-only names: it fails l
 
   // Nothing was adopted, so the history dir is exactly as the run found it: no
   // transcript, no index entry, for either of the requested videos.
-  assert.deepEqual(historyEntries(history), []);
+  const entries = historyEntries(history);
+  assert.deepEqual(entries, []);
 
   for (const id of [ID_A, ID_B]) {
     assert.ok(
-      !historyEntries(history).some((f) => f.includes(id)),
+      !entries.some((f) => f.includes(id)),
       `no file for ${id} should have been written`
     );
   }
 
-  assert.deepEqual(leftoverRunDirs(home), [], "the run dir must be cleaned up");
+  const leftover = leftoverRunDirs(home);
+  assert.deepEqual(leftover, [], "the run dir must be cleaned up");
 });
 
 /*
@@ -342,8 +349,10 @@ test("skill:yt-transcript: captions: a clean run that produced nothing is the on
     r.stderr,
     /No subtitles downloaded \(video may have no captions\)\./
   );
-  assert.deepEqual(historyEntries(history), []);
-  assert.deepEqual(leftoverRunDirs(home), []);
+  const entries = historyEntries(history);
+  assert.deepEqual(entries, []);
+  const leftover = leftoverRunDirs(home);
+  assert.deepEqual(leftover, []);
 });
 
 test("skill:yt-transcript: captions: a stale yt-dlp is reported as out of date, never as no captions", (t) => {
@@ -373,6 +382,8 @@ test("skill:yt-transcript: captions: a stale yt-dlp is reported as out of date, 
     `an out-of-date yt-dlp is not evidence of no captions, got: ${r.stderr}`
   );
 
-  assert.deepEqual(historyEntries(history), []);
-  assert.deepEqual(leftoverRunDirs(home), []);
+  const entries = historyEntries(history);
+  assert.deepEqual(entries, []);
+  const leftover = leftoverRunDirs(home);
+  assert.deepEqual(leftover, []);
 });

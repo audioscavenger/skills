@@ -532,7 +532,8 @@ test("repo: release trigger phrases are recorded in the decision docs", () => {
     "push and release",
     "push and ship",
   ]) {
-    assert.ok(doc.includes(`\`${phrase}\``), `decision docs miss ${phrase}`);
+    const hasPhrase = doc.includes(`\`${phrase}\``);
+    assert.ok(hasPhrase, `decision docs miss ${phrase}`);
   }
 
   assert.match(doc, /promote, check, bump, sync, commit, tag, and push tag/);
@@ -569,7 +570,12 @@ test("repo: changelog test copies enforce the same release contract", () => {
     assert.match(source, /renderReleaseNotes\(/);
     assert.match(source, /split\("\\n\\n"\)\[0\]/);
     assert.match(source, /Object\.fromEntries\(/);
-    assert.ok(source.includes("- Comments everywhere\n- **Comments:**"));
+
+    const hasCommentContract = source.includes(
+      "- Comments everywhere\n- **Comments:**"
+    );
+
+    assert.ok(hasCommentContract);
     assert.ok(
       source.includes('notes.includes("- Comments everywhere\\n"), false')
     );
@@ -1040,7 +1046,8 @@ test("repo: legacy cmd files stay deleted", () => {
     });
 
     assert.equal(tracked.status, 0, tracked.stderr);
-    assert.equal(tracked.stdout.trim(), "", `${file} must stay untracked`);
+    const trackedNames = tracked.stdout.trim();
+    assert.equal(trackedNames, "", `${file} must stay untracked`);
   }
 });
 

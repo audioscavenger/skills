@@ -189,7 +189,8 @@ if (process.platform !== "win32") {
       runGit(testRepo, ["checkout", "main"]);
 
       const agentsMdPath = path.join(testRepo, "AGENTS.md");
-      assert.ok(fs.existsSync(agentsMdPath), "AGENTS.md should exist");
+      const agentsMdExists = fs.existsSync(agentsMdPath);
+      assert.ok(agentsMdExists, "AGENTS.md should exist");
       const agentsMdContent = fs.readFileSync(agentsMdPath, "utf8");
       assert.match(
         agentsMdContent,
@@ -254,7 +255,8 @@ if (process.platform !== "win32") {
       );
 
       const statusRes = runGit(testRepo, ["status", "--porcelain"]);
-      assert.equal(statusRes.stdout.trim(), "", "repo tree should be clean");
+      const statusOut = statusRes.stdout.trim();
+      assert.equal(statusOut, "", "repo tree should be clean");
 
       const runRes2 = runHelper(sandbox, wireAnswers);
       assert.equal(runRes2.status, 0);

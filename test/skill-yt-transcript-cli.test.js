@@ -115,7 +115,8 @@ test("skill:yt-transcript: cli: a hand-added key survives a real run", (t) => {
 
   run(home, [URL]);
 
-  assert.equal(readConfig(home).myOwnSetting, "keep me");
+  const config = readConfig(home);
+  assert.equal(config.myOwnSetting, "keep me");
 });
 
 test("skill:yt-transcript: cli: a user-edited storage dir is respected, not reset to the default", (t) => {
@@ -129,7 +130,8 @@ test("skill:yt-transcript: cli: a user-edited storage dir is respected, not rese
 
   run(home, [URL]);
 
-  assert.equal(readConfig(home).storageDir, mine);
+  const config = readConfig(home);
+  assert.equal(config.storageDir, mine);
   assert.ok(
     fs.existsSync(mine),
     "the configured dir should be the one created"
@@ -182,7 +184,8 @@ test("skill:yt-transcript: cli: a corrupt config.json is rebuilt rather than cra
 
   const r = run(home, [URL]);
 
-  assert.equal(readConfig(home).defaultBrowser, "firefox");
+  const config = readConfig(home);
+  assert.equal(config.defaultBrowser, "firefox");
   assert.doesNotMatch(r.stderr, /is not a function|of undefined/);
 });
 
@@ -193,7 +196,8 @@ test("skill:yt-transcript: cli: --scan-browsers reports no browsers in an empty 
 
   assert.equal(r.status, 0);
   assert.match(r.stdout, /Detected browsers:/);
-  assert.equal(readConfig(home).defaultBrowser, "firefox");
+  const config = readConfig(home);
+  assert.equal(config.defaultBrowser, "firefox");
 });
 
 test("skill:yt-transcript: cli: --transcribe fails loudly when the storage dir cannot be created", (t) => {
