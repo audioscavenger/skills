@@ -133,7 +133,9 @@ test(
     assert.equal(entry.source, "transcribed");
     assert.equal(entry.vtt, undefined, "transcribed entry must not have vtt");
 
-    assert.deepEqual(findVideoFiles(historyDir, "text"), []);
-    assert.deepEqual(findVideoFiles(historyDir, "m4a"), []);
+    const textFiles = findVideoFiles(historyDir, "text");
+    assert.deepEqual(textFiles, []);
+    const m4aFiles = findVideoFiles(historyDir, "m4a");
+    assert.deepEqual(m4aFiles, []);
   }
 );
