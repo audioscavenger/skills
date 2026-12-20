@@ -143,6 +143,8 @@ than deleted, so hand edits and future options survive.
 
 Canonical smoke-test video (first YouTube video, has captions): `https://www.youtube.com/watch?v=jNQXAC9IVRw`.
 
+See `docs/wiki/yt-transcript-test-videos.md` for the full sample video matrix used in live verification.
+
 ```bash
 node ytt.js --dump "https://www.youtube.com/watch?v=jNQXAC9IVRw"
 ```

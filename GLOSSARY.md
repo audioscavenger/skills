@@ -46,6 +46,10 @@ _Avoid_: transcription, speech-to-text, dictation
 The plain-text rendering of a YouTube video's audio via speech-to-text, produced by yt-transcript only when the `--transcribe` flag is explicitly provided. Distinct from **Transcript**, which is caption-derived.
 _Avoid_: transcript (reserved for caption-derived output), auto-transcript
 
+**Sample transcription**:
+A video whose creator disabled captions, used to verify the audio transcription path end to end. The only route is `--transcribe` (Faster-Whisper-XXL local speech-to-text).
+_Avoid_: none (standalone term; do not confuse with **Transcript**)
+
 **Caption track**:
 Timed text that already exists on YouTube for a video. yt-transcript takes the **Author captions** when the uploader supplied them, otherwise the **Auto-generated captions**, and never a machine-translated track.
 _Avoid_: subtitles (implies translated), closed captions (unclear whether it means the track or the feature)
