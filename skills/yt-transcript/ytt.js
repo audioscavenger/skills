@@ -1725,7 +1725,7 @@ async function runTranscribePath(opts, settings) {
         outputDir,
         model,
         settings,
-        settings.lang || "auto"
+        settings.lang
       );
 
       let result;
@@ -1737,7 +1737,7 @@ async function runTranscribePath(opts, settings) {
         process.exit(1);
       }
 
-      // Use transcript text from runTranscriber (already read from .txt file)
+      // Use transcript text from runTranscriber (already read from .text file)
       const transcript = result.text;
 
       // Get metadata (already fetched, slug already computed above)
@@ -1763,23 +1763,24 @@ async function runTranscribePath(opts, settings) {
 
       fs.writeFileSync(mdPath, mdContent);
 
-      // Move VTT to slug-named file
-      const targetVttName = `subs-${slug}-${id}.vtt`;
-      const targetVttPath = path.join(outputDir, targetVttName);
-
-      const srcVttPath = path.join(
-        outputDir,
-        path.basename(audioPath, ".m4a") + ".vtt"
-      );
-
-      if (fs.existsSync(srcVttPath) && srcVttPath !== targetVttPath) {
+      // Remove intermediate .text file after writing .md
+      if (result.txtPath && fs.existsSync(result.txtPath)) {
         try {
-          fs.renameSync(srcVttPath, targetVttPath);
+          fs.unlinkSync(result.txtPath);
         } catch (err) {
-          // Not fatal: the index points at the slug name either way, and the
-          // transcript .md was already written from the source file.
           console.error(
-            `Warning: could not rename ${srcVttPath} to ${targetVttPath}: ${err.message}`
+            `Warning: could not delete ${result.txtPath}: ${err.message}`
+          );
+        }
+      }
+
+      // Remove only this run's audio file when keepMediaFiles is false
+      if (!transcriber.keepMediaFiles && fs.existsSync(audioPath)) {
+        try {
+          fs.unlinkSync(audioPath);
+        } catch (err) {
+          console.error(
+            `Warning: could not delete ${audioPath}: ${err.message}`
           );
         }
       }
@@ -1794,31 +1795,12 @@ async function runTranscribePath(opts, settings) {
         url,
         lang: langForFile,
         file: `subs-${slug}-${id}.md`,
-        vtt: targetVttName,
         source: "transcribed",
       };
 
       indexById.set(id, entry);
 
       if (opts.dump) process.stdout.write(transcript);
-    }
-
-    // Clean up audio files if keepMediaFiles is false
-    if (!transcriber.keepMediaFiles) {
-      for (const f of fs.readdirSync(outputDir)) {
-        if (f.endsWith(".m4a")) {
-          const audioPath = path.join(outputDir, f);
-
-          try {
-            fs.unlinkSync(audioPath);
-          } catch (err) {
-            // Not fatal: the transcript is done; only disk space is at stake.
-            console.error(
-              `Warning: could not delete ${audioPath}: ${err.message}`
-            );
-          }
-        }
-      }
     }
 
     // Write index.json

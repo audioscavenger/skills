@@ -39,6 +39,12 @@ const WHISPER_BIN_HINT =
 const WHISPER_DOWNLOAD_URL =
   "https://github.com/Purfview/whisper-standalone-win/releases";
 
+// WHISPER_OUTPUT_FORMAT / WHISPER_TEXT_EXT: Faster-Whisper-XXL writes a
+// sentence-formatted transcript with this format name and file extension.
+const WHISPER_OUTPUT_FORMAT = "text";
+const WHISPER_TEXT_EXT = ".text";
+const WHISPER_VTT_EXT = ".vtt";
+
 /**
  * Locate the Faster-Whisper-XXL binary.
  * Resolution order: config transcriber.whisperBin (when it names an existing
@@ -164,35 +170,37 @@ function buildTranscribeArgs(
   audioPath,
   outputDir,
   model,
-  config,
+  _config,
   language = "auto"
 ) {
-  const { keepMediaFiles } = config.transcriber || {};
   const baseName = path.basename(audioPath, path.extname(audioPath));
-  const txtPath = path.join(outputDir, baseName + ".txt");
-  const vttPath = path.join(outputDir, baseName + ".vtt");
+  const txtPath = path.join(outputDir, baseName + WHISPER_TEXT_EXT);
+  const vttPath = path.join(outputDir, baseName + WHISPER_VTT_EXT);
 
+  // Single --output_format before positional audio arg (argparse keeps last flag
+  // and consumes audio after a variadic -f option).
   const args = [
     "--model",
     model,
     "--output_format",
-    "text",
-    "--output_format",
-    "vtt",
+    WHISPER_OUTPUT_FORMAT,
     "--output_dir",
     outputDir,
-    "--language",
-    language,
     "--sentence",
     "--max_line_width=42",
     "--max_line_count=2",
     "--max_comma_cent=70",
-    audioPath,
   ];
 
-  if (!keepMediaFiles) {
-    args.push("--delete_audio");
+  // Omit --language when unset/empty/"auto" so Faster-Whisper auto-detects;
+  // passing literal "auto" is rejected by argparse as an invalid choice.
+  const trimmedLang = String(language == null ? "auto" : language).trim();
+
+  if (trimmedLang && trimmedLang.toLowerCase() !== "auto") {
+    args.push("--language", trimmedLang);
   }
+
+  args.push(audioPath);
 
   return { args, txtPath, vttPath };
 }
@@ -232,15 +240,22 @@ async function runTranscriber(binaryPath, argObj) {
         lang = langMatch[1].toLowerCase();
       }
 
-      // Read the .txt file content produced by --output_format text
+      // Read the .text file content produced by --output_format text
       let text = "";
 
-      try {
-        if (fs.existsSync(argObj.txtPath)) {
+      if (fs.existsSync(argObj.txtPath)) {
+        try {
           text = fs.readFileSync(argObj.txtPath, "utf8");
+        } catch (err) {
+          reject(
+            new Error(
+              `Failed to read transcript output ${argObj.txtPath}: ${err.message}`,
+              { cause: err }
+            )
+          );
+
+          return;
         }
-      } catch {
-        // If reading fails, text stays empty; caller can still use paths
       }
 
       resolve({

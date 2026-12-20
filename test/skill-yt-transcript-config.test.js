@@ -512,7 +512,7 @@ test("skill:yt-transcript: transcribe: buildTranscribeArgs passes model and lang
   assert.equal(args.args[langIdx + 1], "en");
 });
 
-test("skill:yt-transcript: transcribe: buildTranscribeArgs returns both txtPath and vttPath", () => {
+test("skill:yt-transcript: transcribe: buildTranscribeArgs returns .text output path", () => {
   const result = transcribe.buildTranscribeArgs(
     "/out/subs-video-abc123.m4a",
     "/out",
@@ -521,12 +521,36 @@ test("skill:yt-transcript: transcribe: buildTranscribeArgs returns both txtPath 
     "auto"
   );
 
-  assert.ok(result.txtPath.endsWith(".txt"));
-  assert.ok(result.vttPath.endsWith(".vtt"));
-  assert.equal(
-    path.basename(result.txtPath, ".txt"),
-    path.basename(result.vttPath, ".vtt")
+  assert.ok(result.txtPath.endsWith(".text"));
+  assert.equal(path.basename(result.txtPath), "subs-video-abc123.text");
+});
+
+test("skill:yt-transcript: transcribe: buildTranscribeArgs omits --language for auto", () => {
+  const args = transcribe.buildTranscribeArgs(
+    "/out/audio.m4a",
+    "/out",
+    "large-v3-turbo",
+    { transcriber: { keepMediaFiles: false } },
+    "auto"
   );
+
+  assert.ok(!args.args.includes("--language"));
+});
+
+test("skill:yt-transcript: transcribe: buildTranscribeArgs has single --output_format", () => {
+  const args = transcribe.buildTranscribeArgs(
+    "/out/audio.m4a",
+    "/out",
+    "large-v3-turbo",
+    { transcriber: { keepMediaFiles: false } },
+    "en"
+  );
+
+  const formatIdx = args.args.indexOf("--output_format");
+
+  assert.ok(formatIdx >= 0);
+  assert.equal(args.args[formatIdx + 1], "text");
+  assert.equal(args.args.filter((a) => a === "--output_format").length, 1);
 });
 
 test("skill:yt-transcript: transcribe: findFasterWhisperBinary error includes download URL", () => {
