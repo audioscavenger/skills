@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.87] - 2026-12-20
+
+### Misc
+
+- Lint: test files can no longer chain a call inside an assertion (`assert.equal(parse(x), 1)`); the architectural lint flags it and 39 existing sites now assign the result to a named variable first. The lint walk also stopped listing every file twice.
+- Docs: **yt-transcript:** the SKILL.md transcription section now states the paths the code actually requires: absolute `whisperBin` and `ffmpegBin` from config, PATH is never searched, ffmpeg is required, and no `.vtt` artifact is produced on the transcription path.
+
 ## [1.6.86] - 2026-12-20
 
 ### New
