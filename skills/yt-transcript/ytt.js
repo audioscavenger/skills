@@ -1579,17 +1579,42 @@ async function runTranscribePath(opts, settings) {
 
   const requestedIds = allUrls.map(videoIdFromUrl).filter(Boolean);
 
-  const hasTranscript = (id) =>
-    fs.readdirSync(outputDir).some((f) => {
-      const mdMatch = f.match(/^subs-(.+)-([A-Za-z0-9_-]{11})\.md$/);
-      const vttMatch = f.match(/^subs-(.+)-([A-Za-z0-9_-]{11})\.vtt$/);
+  const findArtifact = (id, ext) => {
+    const escapedId = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`^subs-(.+)-${escapedId}\\.${ext}$`);
+    const match = fs.readdirSync(outputDir).find((f) => re.test(f));
 
-      if (mdMatch && mdMatch[2] === id) return true;
+    return match ? path.join(outputDir, match) : null;
+  };
 
-      if (vttMatch && vttMatch[2] === id) return true;
+  const hasTranscript = (id) => Boolean(findArtifact(id, "md"));
 
-      return false;
-    });
+  // slugFromArtifact: recover the slug a cached `<file>` carries, so rungs 2-3
+  // keep the original name when metadata (the usual slug source) is unavailable.
+  const slugFromArtifact = (filePath, id) => {
+    if (!filePath) return null;
+
+    const base = path.basename(filePath);
+
+    const m = base.match(
+      new RegExp(
+        "^subs-(.+)-" + id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\.[^.]+$"
+      )
+    );
+
+    return m ? m[1] : null;
+  };
+
+  const dumpMdFile = (mdPath) => {
+    if (!opts.dump || !mdPath || !fs.existsSync(mdPath)) return;
+    const content = fs.readFileSync(mdPath, "utf8");
+    const parts = content.split(/^---$/m);
+
+    const transcript =
+      parts.length >= 3 ? parts.slice(2).join("---").trim() + "\n" : "";
+
+    process.stdout.write(transcript);
+  };
 
   // load existing index. A damaged one is rebuilt from scratch, so the user
   // is told why their earlier entries are about to disappear from it.
@@ -1610,30 +1635,10 @@ async function runTranscribePath(opts, settings) {
     indexEntries.map((e) => [e && e.id, e]).filter((e) => e[0])
   );
 
-  const indexComplete = (id) => {
-    const e = indexById.get(id);
+  // Rung 1: .md in history short-circuits unless --force is set.
+  const needProcess = (id) => opts.force || !hasTranscript(id);
 
-    if (!e) return false;
-
-    if (!e.title || !e.author || !e.url || !e.slug || !e.file) return false;
-
-    if (e.description === undefined) return false;
-
-    if (e.lang === undefined) return false;
-
-    return true;
-  };
-
-  // guard: if index has caption entry, require --force to re-transcribe
-  const needProcess = (id) => {
-    const e = indexById.get(id);
-
-    if (e && e.source === "captions" && !opts.force) return false;
-
-    return opts.force || !hasTranscript(id) || !indexComplete(id);
-  };
-
-  const anyNeed = requestedIds.some(needProcess) || opts.force;
+  const anyNeed = requestedIds.some(needProcess);
 
   // Collect metadata only when at least one video needs processing.
   let metadataMap = new Map();
@@ -1647,26 +1652,33 @@ async function runTranscribePath(opts, settings) {
     );
   }
 
-  const allCached =
-    requestedIds.length > 0 && requestedIds.every(hasTranscript);
+  const allTextOnly =
+    !opts.force &&
+    requestedIds
+      .filter(needProcess)
+      .every((id) => Boolean(findArtifact(id, "text")));
 
-  if (anyNeed && !allCached) {
-    // Precheck: validate binary and dependencies
-    const precheckResult = transcribe.precheck(settings);
+  if (anyNeed) {
+    // Precheck only when at least one video may reach whisper (rungs 3-4 or --force).
+    let binaryPath = null;
 
-    if (precheckResult instanceof Error) {
-      console.error(precheckResult.message);
-      process.exit(1);
+    if (!allTextOnly) {
+      const precheckResult = transcribe.precheck(settings);
+
+      if (precheckResult instanceof Error) {
+        console.error(precheckResult.message);
+        process.exit(1);
+      }
+
+      binaryPath = transcribe.findFasterWhisperBinary(settings);
+
+      if (binaryPath instanceof Error) {
+        console.error(binaryPath.message);
+        process.exit(1);
+      }
     }
 
-    const binaryPath = transcribe.findFasterWhisperBinary(settings);
-
-    if (binaryPath instanceof Error) {
-      console.error(binaryPath.message);
-      process.exit(1);
-    }
-
-    // For each URL, download audio and transcribe
+    // For each URL, walk the ladder: .md -> .text -> .m4a -> captions -> audio+whisper
     for (const u of allUrls) {
       const id = videoIdFromUrl(u);
 
@@ -1674,47 +1686,211 @@ async function runTranscribePath(opts, settings) {
 
       if (!needProcess(id)) {
         console.log(`Already transcribed: ${id}`);
+        dumpMdFile(findArtifact(id, "md"));
         continue;
       }
 
-      // Compute slug from metadata (fetched earlier) before downloading audio
+      // Rung 2 / 3 sources: cached intermediates the ladder can reuse
+      const existingTextPath = !opts.force ? findArtifact(id, "text") : null;
+      let existingAudioPath = !opts.force ? findArtifact(id, "m4a") : null;
+
+      // Compute slug from metadata (fetched earlier), falling back to the
+      // slug already carried by a cached .text/.m4a filename.
       const meta = metadataMap.get(id) || {};
       const title = meta.title || "";
-      const slug = title ? slugify(title) : `video-${id}`;
 
-      // Download audio
-      const audioFileName = `subs-${slug}-${id}.m4a`;
-      const audioPath = path.join(outputDir, audioFileName);
+      const cachedSlug =
+        slugFromArtifact(existingTextPath, id) ||
+        slugFromArtifact(existingAudioPath, id);
 
-      const run = ytDlpCommand(ytdlpBin, [
-        ...(opts.verbose ? [] : ["--quiet"]),
-        "-x",
-        "--audio-format",
-        "m4a",
-        "-o",
-        audioPath,
-        "--js-runtimes",
-        settings.nodeRuntime,
-        "--cookies-from-browser",
-        settings.cookieArg,
-        u,
-      ]);
+      const slug = title ? slugify(title) : cachedSlug || `video-${id}`;
+      const description = firstParagraph(meta.description || "", 300);
+      const author = meta.author || "";
 
-      const proc = spawnSync(run.command, run.args, {
-        stdio: opts.verbose ? "inherit" : "pipe",
-        encoding: "utf8",
-        env: ytDlpEnv(),
-        timeout: AUDIO_DOWNLOAD_TIMEOUT_MS,
-      });
+      // Rung 2: .text intermediate exists -> build .md, deliver, delete .text
+      if (existingTextPath) {
+        const transcript = fs.readFileSync(existingTextPath, "utf8");
+        const langForFile = lang || (indexById.get(id) || {}).lang || "auto";
+        const mdName = `subs-${slug}-${id}.md`;
+        const mdPath = path.join(outputDir, mdName);
 
-      if (proc.status !== 0) {
-        console.error(`yt-dlp failed for ${u}:`, (proc.stderr || "").trim());
-        process.exit(proc.status || 1);
+        const mdContent = buildTranscriptMd({
+          slug,
+          url: u,
+          author,
+          lang: langForFile,
+          description,
+          transcript,
+          source: "transcribed",
+        });
+
+        fs.writeFileSync(mdPath, mdContent);
+
+        try {
+          fs.unlinkSync(existingTextPath);
+        } catch (err) {
+          console.error(
+            `Warning: could not delete ${existingTextPath}: ${err.message}`
+          );
+        }
+
+        indexById.set(id, {
+          id,
+          slug,
+          title,
+          author,
+          description,
+          url: u,
+          lang: langForFile,
+          file: mdName,
+          source: "transcribed",
+        });
+
+        if (opts.dump) process.stdout.write(transcript);
+        continue;
       }
 
-      if (!fs.existsSync(audioPath)) {
-        console.error(`Audio file not found: ${audioPath}`);
-        process.exit(1);
+      // Rung 3: .m4a exists -> transcribe existing audio without yt-dlp download
+      let audioPath = existingAudioPath;
+
+      if (!audioPath) {
+        // Rung 4a: try yt-dlp captions first; only fall back to audio if none found
+        const captionRunDir = path.join(
+          TMP,
+          `ytt-captions-${process.pid}-${Date.now()}`
+        );
+
+        fs.rmSync(captionRunDir, { recursive: true, force: true });
+        fs.mkdirSync(captionRunDir, { recursive: true });
+
+        const playlistFile = path.join(captionRunDir, "list.txt");
+        fs.writeFileSync(playlistFile, u + "\n");
+
+        const captionArgs = buildYtdlpArgs({
+          outputDir: captionRunDir,
+          playlistFile,
+          cookieArg: settings.cookieArg,
+          nodeRuntime: settings.nodeRuntime,
+          lang,
+          verbose: opts.verbose,
+        });
+
+        const captionRun = ytDlpCommand(ytdlpBin, captionArgs);
+
+        const captionProc = spawnSync(captionRun.command, captionRun.args, {
+          stdio: opts.verbose ? "inherit" : "pipe",
+          encoding: "utf8",
+          env: ytDlpEnv(),
+        });
+
+        const { adopted, files } = adoptCaptionFiles(captionRunDir, outputDir, [
+          id,
+        ]);
+
+        try {
+          fs.rmSync(captionRunDir, { recursive: true, force: true });
+        } catch (err) {
+          console.error(
+            `Warning: could not clean up ${captionRunDir}: ${err.message}`
+          );
+        }
+
+        // A non-zero yt-dlp exit is an error, not "no captions": report it the
+        // way the caption path does and stop, instead of downloading audio.
+        if (captionProc.status !== 0) {
+          reportCaptionFailure({
+            managed: settings.managed,
+            status: captionProc.status,
+            stderr: captionProc.stderr,
+            verbose: opts.verbose,
+            filesProduced: files.length > 0,
+          });
+          process.exit(captionProc.status || 1);
+        }
+
+        if (adopted.length > 0) {
+          const vttName = adopted[0];
+          const vttPath = path.join(outputDir, vttName);
+          const targetVttName = `subs-${slug}-${id}.vtt`;
+          const targetVttPath = path.join(outputDir, targetVttName);
+
+          if (vttName !== targetVttName) {
+            fs.renameSync(vttPath, targetVttPath);
+          }
+
+          const finalVttPath = fs.existsSync(targetVttPath)
+            ? targetVttPath
+            : vttPath;
+
+          const vtt = fs.readFileSync(finalVttPath, "utf8");
+          const transcript = vttToTranscript(vtt);
+          const langForFile = lang || null;
+          const mdName = `subs-${slug}-${id}.md`;
+          const mdPath = path.join(outputDir, mdName);
+
+          const mdContent = buildTranscriptMd({
+            slug,
+            url: u,
+            author,
+            lang: langForFile,
+            description,
+            transcript,
+            source: "captions",
+          });
+
+          fs.writeFileSync(mdPath, mdContent);
+
+          indexById.set(id, {
+            id,
+            slug,
+            title,
+            author,
+            description,
+            url: u,
+            lang: langForFile,
+            file: mdName,
+            vtt: targetVttName,
+            source: "captions",
+          });
+
+          if (opts.dump) process.stdout.write(transcript);
+          continue;
+        }
+
+        // Rung 4b: no captions found -> download audio .m4a
+        const audioFileName = `subs-${slug}-${id}.m4a`;
+        audioPath = path.join(outputDir, audioFileName);
+
+        const run = ytDlpCommand(ytdlpBin, [
+          ...(opts.verbose ? [] : ["--quiet"]),
+          "-x",
+          "--audio-format",
+          "m4a",
+          "-o",
+          audioPath,
+          "--js-runtimes",
+          settings.nodeRuntime,
+          "--cookies-from-browser",
+          settings.cookieArg,
+          u,
+        ]);
+
+        const proc = spawnSync(run.command, run.args, {
+          stdio: opts.verbose ? "inherit" : "pipe",
+          encoding: "utf8",
+          env: ytDlpEnv(),
+          timeout: AUDIO_DOWNLOAD_TIMEOUT_MS,
+        });
+
+        if (proc.status !== 0) {
+          console.error(`yt-dlp failed for ${u}:`, (proc.stderr || "").trim());
+          process.exit(proc.status || 1);
+        }
+
+        if (!fs.existsSync(audioPath)) {
+          console.error(`Audio file not found: ${audioPath}`);
+          process.exit(1);
+        }
       }
 
       // Transcribe
@@ -1740,11 +1916,7 @@ async function runTranscribePath(opts, settings) {
       // Use transcript text from runTranscriber (already read from .text file)
       const transcript = result.text;
 
-      // Get metadata (already fetched, slug already computed above)
-      const description = firstParagraph(meta.description || "", 300);
-      const author = meta.author || "";
       const url = u;
-
       const langForFile = lang || result.lang || "auto";
 
       // Write MD
@@ -1756,7 +1928,7 @@ async function runTranscribePath(opts, settings) {
         url,
         author,
         lang: langForFile,
-        description: firstParagraph(description, 300),
+        description,
         transcript,
         source: "transcribed",
       });
@@ -1825,27 +1997,7 @@ async function runTranscribePath(opts, settings) {
     // fully cached: --dump reads transcript
     if (opts.dump) {
       for (const id of requestedIds) {
-        const f = fs
-          .readdirSync(outputDir)
-          .find((x) =>
-            new RegExp(
-              "subs-.*-" + id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\.md$"
-            ).test(x)
-          );
-
-        if (!f) continue;
-
-        const mdPath = path.join(outputDir, f);
-
-        if (fs.existsSync(mdPath)) {
-          const content = fs.readFileSync(mdPath, "utf8");
-          const parts = content.split(/^---$/m);
-
-          const transcript =
-            parts.length >= 3 ? parts.slice(2).join("---").trim() + "\n" : "";
-
-          process.stdout.write(transcript);
-        }
+        dumpMdFile(findArtifact(id, "md"));
       }
     }
   }
