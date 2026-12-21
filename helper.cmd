@@ -2,7 +2,25 @@
 setlocal EnableDelayedExpansion
 
 REM Resolve repository root from script directory
-pushd "%~dp0"
+pushd "%~dp0" || exit /b 1
+
+REM Refresh only the packaged skill before the wizard or menu runs.
+set "CHANGELOG_SOURCE=.agents\skills\update-changelog\SKILL.md"
+set "CHANGELOG_ASSET=skills\setup-update-changelog\assets\skills\update-changelog\SKILL.md"
+if not exist "%CHANGELOG_SOURCE%" (
+    echo Warning: missing "%CHANGELOG_SOURCE%". Skipping changelog sync.
+) else if exist "%CHANGELOG_SOURCE%\" (
+    echo Warning: "%CHANGELOG_SOURCE%" is a directory. Skipping changelog sync.
+) else if exist "%CHANGELOG_ASSET%\" (
+    echo Warning: "%CHANGELOG_ASSET%" is a directory. Skipping changelog sync.
+) else (
+    copy /b /y "%CHANGELOG_SOURCE%" "%CHANGELOG_ASSET%" >nul
+    if errorlevel 1 (
+        echo Warning: could not sync "%CHANGELOG_ASSET%".
+    ) else (
+        echo Synced "%CHANGELOG_ASSET%".
+    )
+)
 
 REM 1. Load date format utilities and color settings quietly (suppress stdout/stderr output)
 if exist "lib\helper\get_date_format.cmd" call "lib\helper\get_date_format.cmd" >nul 2>&1
