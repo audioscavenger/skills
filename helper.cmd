@@ -149,11 +149,12 @@ echo   1. Link both collections to "!SKILLS_DEST!"
 echo   2. INSTALL skills to           %SKILLS_DEST%
 echo   3. Wire a repository
 echo   4. Manage individual collection links
+echo   5. Configure yt-transcript
 echo   0. Exit
 echo.
 
 set "CHOICE="
-set /p "CHOICE=Enter choice [0-4]: "
+set /p "CHOICE=Enter choice [0-5]: "
 if not defined CHOICE goto :EXIT
 
 if "%CHOICE%"=="0" goto :EXIT
@@ -162,7 +163,17 @@ if "%CHOICE%"=="2" goto :ACTION_INSTALLER
 if "%CHOICE%"=="3" goto :ACTION_WIRE
 if "%CHOICE%"=="4" goto :ACTION_DEPS
 
-echo Invalid choice: "%CHOICE%". Please select 0 to 4.
+if "%CHOICE%"=="5" goto :ACTION_YT_TRANSCRIPT
+
+echo Invalid choice: "%CHOICE%". Please select 0 to 5.
+goto :MENU_LOOP
+
+:ACTION_YT_TRANSCRIPT
+if exist "scripts\helper\yt-transcript.cmd" (
+    call "scripts\helper\yt-transcript.cmd"
+) else (
+    echo scripts\helper\yt-transcript.cmd not found.
+)
 goto :MENU_LOOP
 
 :ACTION_INSTALLER
