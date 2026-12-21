@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.6.98",
+    "date": "2026-12-21",
+    "title": "Process diagram is back",
+    "intro": null,
+    "app": {
+      "new": [],
+      "improvements": [],
+      "fixes": [
+        "**Docs:** **yt-transcript:** the README process diagram is back under the skill section, showing the full cache, caption and transcription ladder for a fetch."
+      ],
+      "misc": []
+    }
+  },
+  {
     "version": "1.6.97",
     "date": "2026-12-21",
     "title": "The Helper takes over setup",

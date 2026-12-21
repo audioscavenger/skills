@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.98] - 2026-12-21
+
+### Fixes
+
+- **Docs:** **yt-transcript:** the README process diagram is back under the skill section, showing the full cache, caption and transcription ladder for a fetch.
+
 ## [1.6.97] - 2026-12-21
 
 ### New
