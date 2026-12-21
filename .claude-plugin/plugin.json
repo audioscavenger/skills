@@ -28,7 +28,6 @@
     "./skills/setup-update-changelog",
     "./skills/shell-craft",
     "./skills/sql-craft",
-    "./skills/update-changelog",
     "./skills/yt-transcript"
   ]
 }

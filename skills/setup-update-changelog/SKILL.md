@@ -20,7 +20,7 @@ the whole skill.
 
 ## Prerequisites
 
-The target repository must already have this plugin installed so that `skills/update-changelog/` and `skills/communication-style/` exist locally in the plugin's skill directory.
+The target repository must already have this plugin installed so that `skills/communication-style/` is available. This skill bundles `update-changelog` under `assets/skills/`.
 
 ## Procedure
 
@@ -32,7 +32,7 @@ Use `.agents/skills/` by default. If the target already keeps skills elsewhere
 (`.claude/skills/`, `.codex/skills/`, `.opencode/skills/`, `~/.agents/skills/`,
 `~/.claude/skills/`), use that location instead.
 
-Copy `skills/update-changelog/` and `skills/communication-style/` into the target's skill directory (for example `.agents/skills/`). Register them in the target's plugin or skill manifest and add links in its README.
+Copy `assets/skills/update-changelog/` and `skills/communication-style/` into the target's skill directory (for example `.agents/skills/`). Register them in the target's plugin or skill manifest and add links in its README.
 
 ### 2. Copy the scripts
 
