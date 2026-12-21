@@ -1,5 +1,6 @@
 @echo off
 setlocal EnableDelayedExpansion
+if not defined END call "%~dp0..\..\lib\helper\setColors.cmd" >nul 2>&1
 REM Dependency links: pstack and skills-mattpocock into SKILLS_DEST.
 REM Installed means the entry is a reparse point, checked with fsutil.
 REM Link with mklink /D, fall back to /J. Remove with rmdir, never rd /s.
@@ -12,7 +13,7 @@ for %%I in ("%CD%") do set "REPO_ROOT=%%~fI"
 goto :MENU
 
 :REFUSE_DEST
-echo Refused: SKILLS_DEST is blank in helper_custom.cmd. Please configure it before running Dependency links.
+call "%~dp0..\..\lib\helper\common.cmd" :Error Refused: SKILLS_DEST is blank in helper_custom.cmd. Please configure it before running Dependency links.
 exit /b 1
 
 :MENU
@@ -22,6 +23,7 @@ set "KEY_1=CURSOR_PLUGINS"
 set "SRC_2=%SKILLS_MATTPOCOCK%\skills"
 set "DST_2=!SKILLS_DEST!\skills-mattpocock"
 set "KEY_2=SKILLS_MATTPOCOCK"
+set "CHOICE="
 REM Main menu choice 1 installs both without a second prompt.
 if "%~1"=="1" goto :INSTALL_BOTH
 call :STATUS 1
@@ -34,8 +36,8 @@ echo Destination: "!SKILLS_DEST!"
 echo.
 echo   #   Dependency            Installed   Source
 echo   --- --------------------- ----------- -----------------------------------
-echo   1   pstack                !INST_1!        !SRC_1!
-echo   2   skills-mattpocock     !INST_2!        !SRC_2!
+echo   1   pstack                !INST_color_1!!INST_1!        !SRC_1! %END%
+echo   2   skills-mattpocock     !INST_color_2!!INST_2!        !SRC_2! %END%
 echo.
 echo   1. Install dependency 1, pstack
 echo   2. Install dependency 2, skills-mattpocock
@@ -43,8 +45,8 @@ echo   A. Install both
 echo   R. Remove a dependency link
 echo   0. Back to main menu
 echo.
-set "CHOICE="
-set /p "CHOICE=Enter choice: "
+echo Enter choice:
+for /f "delims=" %%K in ('call "%~dp0..\..\lib\helper\common.cmd" :ReadKey') do set "CHOICE=%%K"
 if not defined CHOICE goto :DONE
 if "!CHOICE!"=="0" goto :DONE
 if /i "!CHOICE!"=="A" goto :INSTALL_BOTH
@@ -56,6 +58,7 @@ goto :MENU
 
 :STATUS
 REM %1 = row index. Sets INST_<n> to yes, no or blank.
+set "INST_color_%~1=%r%"
 set "INST_%~1=no"
 set "KVAL="
 if "%~1"=="1" set "KVAL=%CURSOR_PLUGINS%"
@@ -66,7 +69,10 @@ if "!KVAL!"=="" (
 )
 if not exist "!DST_%~1!\" exit /b 0
 fsutil reparsepoint query "!DST_%~1!" >nul 2>&1
-if not errorlevel 1 set "INST_%~1=yes"
+if not errorlevel 1 (
+  set "INST_%~1=yes"
+  set "INST_color_%~1=%g%"
+)
 exit /b 0
 
 :INSTALL_1
@@ -112,7 +118,7 @@ call :STATUS %IDX%
 if "!INST_%IDX%!"=="yes" (
     echo Linked: !DST_%IDX%!
 ) else (
-    echo Error: link verification failed for "!DST_%IDX%!".
+    call "%~dp0..\..\lib\helper\common.cmd" :Error link verification failed for "!DST_%IDX%!".
 )
 exit /b 0
 
@@ -141,7 +147,7 @@ if not "!INST_%RIDX%!"=="yes" (
 )
 rmdir "!DST_%RIDX%!"
 if exist "!DST_%RIDX%!\" (
-    echo Error: could not remove "!DST_%RIDX%!".
+    call "%~dp0..\..\lib\helper\common.cmd" :Error could not remove "!DST_%RIDX%!".
     goto :MENU
 )
 echo Removed link: !DST_%RIDX%!

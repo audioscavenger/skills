@@ -11,6 +11,8 @@ const ytt = require("../skills/yt-transcript/ytt.js");
 
 const REPO = path.join(__dirname, "..");
 const PRESET = path.join(REPO, "scripts", "helper", "yt-transcript.cmd");
+const COMMON = path.join(REPO, "lib", "helper", "common.cmd");
+const SET_COLORS = path.join(REPO, "lib", "helper", "setColors.cmd");
 const CRLF = "\r\n";
 const IS_WINDOWS = process.platform === "win32";
 
@@ -31,6 +33,11 @@ function makeSandbox() {
   const scriptPath = path.join(root, "scripts", "helper", "yt-transcript.cmd");
   fs.mkdirSync(path.dirname(scriptPath), { recursive: true });
   fs.copyFileSync(PRESET, scriptPath);
+
+  const helperDir = path.join(root, "lib", "helper");
+  fs.mkdirSync(helperDir, { recursive: true });
+  fs.copyFileSync(COMMON, path.join(helperDir, path.basename(COMMON)));
+  fs.copyFileSync(SET_COLORS, path.join(helperDir, path.basename(SET_COLORS)));
 
   return { root, env, scriptPath };
 }

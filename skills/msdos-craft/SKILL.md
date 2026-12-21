@@ -18,6 +18,7 @@ Apply whenever creating, editing, or reviewing `.cmd` / `.bat` files, and any ba
 ## 1. Parser traps
 
 - **`::` only at column 0.** An indented `::` is a command, not a comment. Text containing `/` then makes cmd read a drive path and print `The system cannot find the drive specified.` Use `REM` for every indented comment.
+- **Default block indentation:** Use 2 spaces per level, not 4.
 - **No literal `)` in echoed text inside a block.** A `)` inside `echo` closes the block early. Reword the message.
 - **Escape redirection inside `for /f`:** `for /f "delims=" %%A in ('cmd 2^>nul') do` - without `^`, the redirect applies to the `for` itself.
 - **`%VAR%` expands at parse time.** Inside any `( ... )` block reference loop-mutated variables as `!VAR!` under `setlocal EnableDelayedExpansion`.

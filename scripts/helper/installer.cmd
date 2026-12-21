@@ -1,5 +1,6 @@
 @echo off
 setlocal EnableDelayedExpansion
+if not defined END call "%~dp0..\..\lib\helper\setColors.cmd" >nul 2>&1
 REM Installer: table over SKILLS_DEST. Rows are dirs in skills\ with SKILL.md.
 REM Installed = entry at SKILLS_DEST\<name> is a reparse point (fsutil check).
 REM Install: mklink /D, fallback /J. Remove: rmdir link only, verify source.
@@ -11,11 +12,12 @@ for %%I in ("%CD%") do set "REPO_ROOT=%%~fI"
 goto :MENU
 
 :REFUSE_BLANK
-echo Refused: SKILLS_DEST is blank in helper_custom.cmd. Please configure SKILLS_DEST before running Link skills to the destination.
+call "%~dp0..\..\lib\helper\common.cmd" :Error Refused: SKILLS_DEST is blank in helper_custom.cmd. Please configure SKILLS_DEST before running Link skills to the destination.
 exit /b 1
 
 :MENU
 set "SKILL_COUNT=0"
+set "CHOICE="
 for /D %%D in ("skills\*") do if exist "%%D\SKILL.md" set /a "SKILL_COUNT+=1"
 if "!SKILL_COUNT!"=="0" goto :NO_SKILLS
 echo.
@@ -33,8 +35,8 @@ echo   A. Install all missing skills
 echo   R. Remove a skill link
 echo   0. Back to main menu
 echo.
-set "CHOICE="
-set /p "CHOICE=Enter choice: "
+echo Enter choice:
+for /f "delims=" %%K in ('call "%~dp0..\..\lib\helper\common.cmd" :ReadKey') do set "CHOICE=%%K"
 if not defined CHOICE goto :DONE
 if "!CHOICE!"=="0" goto :DONE
 if /i "!CHOICE!"=="A" goto :INSTALL_ALL
@@ -95,7 +97,7 @@ goto :MENU
 echo Invalid row number: "!RPICK!".
 goto :MENU
 :REMOVE_FAIL
-echo Error: failed to remove link "!LINK_PATH!".
+call "%~dp0..\..\lib\helper\common.cmd" :Error failed to remove link "!LINK_PATH!".
 goto :MENU
 
 :IS_INSTALLED
@@ -122,7 +124,7 @@ echo "!INAME!" already installed - skipped.
 exit /b 0
 
 :DI_NOT_LINK
-echo Error: "!SKILLS_DEST!\!INAME!" exists and is not a link - skipped.
+call "%~dp0..\..\lib\helper\common.cmd" :Error "!SKILLS_DEST!\!INAME!" exists and is not a link - skipped.
 exit /b 0
 
 :DI_DO_MKLINK
@@ -140,7 +142,7 @@ exit /b 0
 :DI_VERIFY
 call :IS_INSTALLED "!INAME!"
 if "!INSTALLED!"=="yes" echo Installed "!INAME!".
-if "!INSTALLED!"=="no" echo Error: install of "!INAME!" failed verification - reparse point check failed.
+if "!INSTALLED!"=="no" call "%~dp0..\..\lib\helper\common.cmd" :Error install of "!INAME!" failed verification - reparse point check failed.
 exit /b 0
 
 :DONE
