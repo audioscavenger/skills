@@ -30,9 +30,9 @@ The repo-local [update-changelog](../.agents/skills/update-changelog/SKILL.md) s
 
 `engineering/`, `productivity/`, `operations/`, `tools/`, `in-progress/`, `misc/` and `deprecated/` are retired. Do not create or reference them.
 
-`helper.cmd` (Windows, the master: links skills to one destination, wires a repository, links dependencies, rebases the fork) and `helper.sh` (POSIX, linking only, no upkeep) are the two entry points, both at the root.
+`helper.cmd` (Windows: installs this repo's skills into one destination, links both external collections, wires a repository, configures yt-transcript) is the entry point, at the root. `helper.sh` is a maintainer-only dev script, unsupported on Windows and absent from the README; do not offer it as an installer.
 
-Batch files never sit beside the JavaScript in `scripts/`. `scripts/helper/` holds the actions the menu calls (`installer`, `wire`, `deps`, `rebase`), and `lib/helper/` holds the cmd helpers they source. `lib/` itself holds the Markdown templates written into a wired repository. Run `helper.sh` after adding, renaming, or removing a skill.
+Batch files never sit beside the JavaScript in `scripts/`. `scripts/helper/` holds the actions the menu calls (`installer`, `wire`, `deps`, `yt-transcript`), and `lib/helper/` holds the cmd helpers they source. `lib/` itself holds the Markdown templates written into a wired repository. After adding, renaming, or removing a skill, run `helper.cmd` and choose 2 to install this repo's skills; choice 1 links the two external collections.
 
 ## Adding or removing a skill
 

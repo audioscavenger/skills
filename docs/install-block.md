@@ -1,13 +1,14 @@
 # The canonical install block
 
-One install story, one wording. `README.md` and every skill page must say **this** and nothing else. Change it here first, then propagate.
+One install story, one wording. `README.md` and every skill page must say **this** and nothing else. Change it here first, then propagate. Sections follow the README install order: the Windows Helper clone route first, the marketplace and other agent routes second.
 
 ## Status (1.5.0)
 
 The repo is public on Gitea; there is no GitHub mirror yet. The routes the
 README lists are the ones verified against the public Gitea repo today: the
-Claude Code own-marketplace command, the Codex git-URL marketplace form,
-VS Code install-from-source, the Gemini CLI command, and clone-plus-link.
+Windows clone-and-run-the-Helper route, the Claude Code own-marketplace
+command, the Codex git-URL marketplace form, VS Code install-from-source, and
+the Gemini CLI command.
 
 Every route that depends on another host (the Claude Code official
 marketplace, the Codex owner/repo marketplace, the Copilot owner/repo route,
@@ -15,9 +16,27 @@ skills.sh) is **deferred**. Prerequisite for all of them: the owner's
 GitHub-mirror decision, which is deferred until later. They stay in this
 file so a future session restores them instead of rederiving them.
 
-## Managed installs first
+## Windows: clone and run the Helper
 
-Lead with installs that update themselves. Fall back to skills.sh, labelled "manual updates", only for agents that have no such install. Call a route managed only if it updates without the user running a command. Put any one-time opt-in beside its install command. Never promise "instant".
+This is the route the README lists first. See [Install](../README.md#install) in the README for the first-launch wizard and the full Helper menu.
+
+`helper.cmd` is the Windows entry point. It links skills to one destination folder, manages the two external collections and wires a repository.
+
+<canonical-block name="windows-helper">
+
+```bat
+git clone https://gitea.derewonko.com/audioscavenger/skills.git
+cd skills
+helper.cmd
+```
+
+Menu choice 2 installs the plugin skills from `skills\` into `SKILLS_DEST`: one link per skill. Menu choice 1 links both external collections, pstack and skills-mattpocock, into the same folder. The first run asks four questions and writes the answers to `helper_custom.cmd`.
+
+</canonical-block>
+
+## Marketplace and other agent hosts
+
+These routes install the plugin bundle of 11 skills; the marketplace routes update themselves. Lead with the routes that update themselves. Fall back to skills.sh, labelled "manual updates", only for agents that have no such install. Call a route managed only if it updates without the user running a command. Put any one-time opt-in beside its install command. Never promise "instant".
 
 Claude Code installs from its official marketplace, `claude-plugins-official`. Every other managed route installs from this repo's own marketplace, `.claude-plugin/marketplace.json` and `plugin.json`. Those routes reinstall only when the `version` in `plugin.json` changes, which is bumped by hand: `package.json` holds the real version and `npm run sync-version` copies it across.
 
@@ -123,7 +142,7 @@ Re-run the command to update.
 
 ## Every other agent, or editable files (skills.sh)
 
-> **Deferred at 1.5.0:** skills.sh cannot pull from this Gitea repo (no listing exists), so the README does not list it. Prerequisite: the owner's GitHub-mirror decision. Until then, the universal fallback is clone-plus-link.
+> **Deferred at 1.5.0:** skills.sh cannot pull from this Gitea repo (no listing exists), so the README does not list it. Prerequisite: the owner's GitHub-mirror decision. Until then, the universal fallback is the Windows Helper clone route.
 
 `-a` preselects the agent. Each agent in the comment was run on 2026-10-07. Prefer skills.sh to an agent's own repo installer, such as `amp skill add` or `pi install git:...`.
 

@@ -9,7 +9,7 @@ This repository ships reusable agent skills. Repo engineering rules live in [doc
 ## Instruction order
 
 1. Follow this root guide.
-2. After adding, renaming, or removing a skill, link it: on Windows run `helper.cmd` and choose 1, on Unix run `helper.sh`.
+2. After adding, renaming, or removing a skill, install this repo's skills: run `helper.cmd` and choose 2. Choice 1 links the two external collections. `helper.sh` is maintainer-only and unsupported on Windows.
 3. Load the `communication-style` skill once, at session start, before your first reply.
 
 ## Always-on constraints
