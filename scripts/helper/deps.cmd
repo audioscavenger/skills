@@ -22,6 +22,8 @@ set "KEY_1=CURSOR_PLUGINS"
 set "SRC_2=%SKILLS_MATTPOCOCK%\skills"
 set "DST_2=!SKILLS_DEST!\skills-mattpocock"
 set "KEY_2=SKILLS_MATTPOCOCK"
+REM Main menu choice 1 installs both without a second prompt.
+if "%~1"=="1" goto :INSTALL_BOTH
 call :STATUS 1
 call :STATUS 2
 echo.
