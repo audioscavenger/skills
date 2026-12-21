@@ -79,12 +79,13 @@ via **Faster-Whisper-XXL** instead.
 - **Dependencies**: The tool checks `transcriber.whisperBin` in
   `~/.config/yt-transcript/config.json` first. If the path is unset or missing,
   it checks `bin/faster-whisper-xxl.exe` in the skill directory. It never searches
-  `PATH` for Faster-Whisper-XXL. Audio extraction requires `ffmpeg` on `PATH`
-  or an explicit path in `transcriber.ffmpegBin`.
+  `PATH` for Faster-Whisper-XXL. `--transcribe` also requires
+  `transcriber.ffmpegBin` set to the full path to `ffmpeg`. `PATH` is never
+  searched for ffmpeg.
 - **Model storage**: configured in `~/.config/yt-transcript/config.json` under the
   `transcriber` object:
   - `whisper` (default: `"Faster-Whisper-XXL"`) - binary name for display
-  - `ffmpegBin` (optional) - absolute path to ffmpeg
+  - `ffmpegBin` (required for `--transcribe`) - full path to ffmpeg
   - `whisperBin` (optional) - absolute path to Faster-Whisper-XXL
   - `model` (default: `"large-v3-turbo"`) - one of the 16 known models
   - `keepMediaFiles` (default: `false`) - keep downloaded `.m4a` audio after transcription
