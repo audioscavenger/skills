@@ -76,9 +76,11 @@ specific one instead.
 Pass `--transcribe` to bypass caption capture entirely and run local speech-to-text
 via **Faster-Whisper-XXL** instead.
 
-- **Dependencies**: Faster-Whisper-XXL binary on PATH, or set `transcriber.whisperBin`
-  in `~/.config/yt-transcript/config.json`. Also requires `ffmpeg` on PATH (or
-  `transcriber.ffmpegBin` in config) for audio extraction.
+- **Dependencies**: The tool checks `transcriber.whisperBin` in
+  `~/.config/yt-transcript/config.json` first. If the path is unset or missing,
+  it checks `bin/faster-whisper-xxl.exe` in the skill directory. It never searches
+  `PATH` for Faster-Whisper-XXL. Audio extraction requires `ffmpeg` on `PATH`
+  or an explicit path in `transcriber.ffmpegBin`.
 - **Model storage**: configured in `~/.config/yt-transcript/config.json` under the
   `transcriber` object:
   - `whisper` (default: `"Faster-Whisper-XXL"`) - binary name for display
@@ -136,8 +138,7 @@ than deleted, so hand edits and future options survive.
   exits non-zero and prints the reason.
   **Tip**: run with `--transcribe` to use Faster-Whisper-XXL for local transcription.
 - Playlists are expanded to their individual videos, and each one is transcribed.
-- When using `--transcribe`, also requires Faster-Whisper-XXL and ffmpeg on PATH
-  (or configured via `transcriber.whisperBin` / `transcriber.ffmpegBin`).
+- `--transcribe` requires Faster-Whisper-XXL and ffmpeg. See [Local transcription](#local-transcription-opt-in).
 
 ## Testing
 
