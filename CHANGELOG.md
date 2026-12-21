@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.6.97] - 2026-12-21
+
+### New
+
+- **Helper:** missing external collections are cloned and both pstack and skills-mattpocock pull on every run, so the linked skills stay current without hand-run clones.
+- **Helper:** menu choice 5 configures yt-transcript, listing browser profiles, saving the cookies profile, and setting up Faster-Whisper-XXL from an existing path or the pinned download.
+
+### Improvements
+
+- **Docs:** the README now states what this repo ships, presents a skills table grouped by invocation mode, and explains the Windows Helper install before the marketplace routes.
+- **Docs:** the install guide and repo rules now follow the same Helper-first order and no longer point Windows users at helper.sh.
+- **Node:** the repo declares Node 22 or newer for yt-transcript and the changelog tooling.
+
+### Misc
+
+- **Changelog:** update-changelog now lives in `.agents/skills` and reaches other repositories only through setup-update-changelog; the plugin lists 11 skills.
+- **Helper:** the Matt Pocock fork no longer rebases on every launch.
+
 ## [1.6.87] - 2026-12-20
 
 ### Misc
