@@ -9,7 +9,7 @@ Do not add a rule "for completeness".
 
 ## Layout
 
-Skills live under `skills/`, one directory per skill, each holding a `SKILL.md`
+Plugin skills live under `skills/`, one directory per skill, each holding a `SKILL.md`
 and an `agents/openai.yaml`.
 
 | Skill                     | Ships in the plugin | Notes                                                 |
@@ -24,14 +24,15 @@ and an `agents/openai.yaml`.
 | `setup-update-changelog/` | Yes                 | Install the changelog package into another repository |
 | `shell-craft/`            | Yes                 | POSIX/Bash scripting and idempotency                  |
 | `sql-craft/`              | Yes                 | Schema design, indexing, transactions                 |
-| `update-changelog/`       | Yes                 | Changelog writing and release notes                   |
 | `yt-transcript/`          | Yes                 | YouTube transcript fetching                           |
+
+The repo-local [update-changelog](../.agents/skills/update-changelog/SKILL.md) skill stays outside the plugin.
 
 `engineering/`, `productivity/`, `operations/`, `tools/`, `in-progress/`, `misc/` and `deprecated/` are retired. Do not create or reference them.
 
-`helper.cmd` (Windows, the master: links skills to one destination, wires a repository, links dependencies, rebases the fork) and `helper.sh` (POSIX, linking only, no upkeep) are the two entry points, both at the root.
+`helper.cmd` (Windows: installs this repo's skills into one destination, links both external collections, wires a repository, configures yt-transcript) is the entry point, at the root. `helper.sh` is a maintainer-only dev script, unsupported on Windows and absent from the README; do not offer it as an installer.
 
-Batch files never sit beside the JavaScript in `scripts/`. `scripts/helper/` holds the actions the menu calls (`installer`, `wire`, `deps`, `rebase`), and `lib/helper/` holds the cmd helpers they source. `lib/` itself holds the Markdown templates written into a wired repository. Run `helper.sh` after adding, renaming, or removing a skill.
+Batch files never sit beside the JavaScript in `scripts/`. `scripts/helper/` holds the actions the menu calls (`installer`, `wire`, `deps`, `yt-transcript`), and `lib/helper/` holds the cmd helpers they source. `lib/` itself holds the Markdown templates written into a wired repository. After adding, renaming, or removing a skill, run `helper.cmd` and choose 2 to install this repo's skills; choice 1 links the two external collections.
 
 ## Adding or removing a skill
 
@@ -59,7 +60,7 @@ needs no page.
 
 ## Invocation
 
-Every `SKILL.md` is either user-invoked (human only) or model-invoked (model or
+Every plugin `SKILL.md` is either user-invoked (human only) or model-invoked (model or
 human), and the two files that record it must agree. See
 [invocation.md](./invocation.md).
 

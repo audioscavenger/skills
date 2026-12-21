@@ -22,6 +22,15 @@ const REPO = path.join(__dirname, "..");
 const SYNC_SCRIPT = path.join(REPO, "scripts", "sync-plugin-version.mjs");
 const ADR_DIR = path.join(REPO, "docs", "adr");
 
+// Release checks target this repository's skill, separate from the setup asset.
+const UPDATE_CHANGELOG_SKILL = path.join(
+  REPO,
+  ".agents",
+  "skills",
+  "update-changelog",
+  "SKILL.md"
+);
+
 const readJson = (...parts) =>
   JSON.parse(fs.readFileSync(path.join(REPO, ...parts), "utf8"));
 
@@ -356,10 +365,7 @@ test("repo: sync-version is guarded when the target has no plugin manifest", () 
 });
 
 test("repo: update-changelog trigger table names the release phrases", () => {
-  const skill = fs.readFileSync(
-    path.join(REPO, "skills", "update-changelog", "SKILL.md"),
-    "utf8"
-  );
+  const skill = fs.readFileSync(UPDATE_CHANGELOG_SKILL, "utf8");
 
   assert.match(skill, /## Gate\n/, "SKILL.md needs a gate section");
   assert.match(skill, /^\| Message asks for .+\| Branch\s+\|$/m);
@@ -377,10 +383,7 @@ test("repo: update-changelog trigger table names the release phrases", () => {
 });
 
 test("repo: update-changelog resolves versions from git history", () => {
-  const skill = fs.readFileSync(
-    path.join(REPO, "skills", "update-changelog", "SKILL.md"),
-    "utf8"
-  );
+  const skill = fs.readFileSync(UPDATE_CHANGELOG_SKILL, "utf8");
 
   assert.match(
     skill,
@@ -496,10 +499,7 @@ test("repo: git history is the version ledger with no per-commit bumps", () => {
 });
 
 test("repo: update-changelog confirms tag push and keeps both branches", () => {
-  const skill = fs.readFileSync(
-    path.join(REPO, "skills", "update-changelog", "SKILL.md"),
-    "utf8"
-  );
+  const skill = fs.readFileSync(UPDATE_CHANGELOG_SKILL, "utf8");
 
   assert.match(
     skill,
@@ -612,10 +612,7 @@ test("repo: setup verification fails on a stale sync-version install", () => {
 });
 
 test("repo: update-changelog gate maps every trigger to its branch", () => {
-  const skill = fs.readFileSync(
-    path.join(REPO, "skills", "update-changelog", "SKILL.md"),
-    "utf8"
-  );
+  const skill = fs.readFileSync(UPDATE_CHANGELOG_SKILL, "utf8");
 
   const gate = skill.split("## Gate\n")[1].split("## Write-only branch")[0];
 
@@ -646,10 +643,7 @@ test("repo: update-changelog gate maps every trigger to its branch", () => {
 });
 
 test("repo: update-changelog keeps commit and tag local until confirmation, then pushes main and the tag", () => {
-  const skill = fs.readFileSync(
-    path.join(REPO, "skills", "update-changelog", "SKILL.md"),
-    "utf8"
-  );
+  const skill = fs.readFileSync(UPDATE_CHANGELOG_SKILL, "utf8");
 
   assert.match(
     skill,
@@ -678,10 +672,7 @@ test("repo: update-changelog keeps commit and tag local until confirmation, then
 });
 
 test("repo: update-changelog publishes through Gitea MCP after local prep", () => {
-  const skill = fs.readFileSync(
-    path.join(REPO, "skills", "update-changelog", "SKILL.md"),
-    "utf8"
-  );
+  const skill = fs.readFileSync(UPDATE_CHANGELOG_SKILL, "utf8");
 
   const adr = fs.readFileSync(
     path.join(REPO, "docs", "adr", "0005-release-anchor-and-publishing.md"),
@@ -799,7 +790,6 @@ test("repo: invocation metadata agrees between SKILL.md and openai.yaml", () => 
   const expected = {
     "communication-style": false,
     "setup-update-changelog": true,
-    "update-changelog": true,
     "yt-transcript": false,
   };
 
@@ -854,11 +844,11 @@ test("repo: invocation metadata agrees between SKILL.md and openai.yaml", () => 
 });
 
 test("repo: update-changelog keeps Release cutting in its declaration", () => {
-  const file = path.join(REPO, "skills", "update-changelog", "SKILL.md");
-  const frontmatter = frontmatterOf(file);
+  const frontmatter = frontmatterOf(UPDATE_CHANGELOG_SKILL);
+  const keys = frontmatterKeys(frontmatter);
 
   assert.deepEqual(
-    frontmatterKeys(frontmatter),
+    keys,
     [
       "name",
       "description",
@@ -877,17 +867,6 @@ test("repo: update-changelog keeps Release cutting in its declaration", () => {
     frontmatter,
     /^disable-model-invocation:\s*true\s*$/m,
     "update-changelog must stay user-invoked in SKILL.md"
-  );
-
-  const yaml = fs.readFileSync(
-    path.join(REPO, "skills", "update-changelog", "agents", "openai.yaml"),
-    "utf8"
-  );
-
-  assert.match(
-    yaml,
-    /^\s*allow_implicit_invocation:\s*false\s*$/m,
-    "update-changelog must stay user-invoked in openai.yaml"
   );
 });
 
@@ -988,7 +967,7 @@ test("repo: no GitHub release path replaces the Gitea release", () => {
   const sources = [
     path.join(REPO, "scripts", "dev.mjs"),
     path.join(REPO, "scripts", "changelog", "release-notes.mjs"),
-    path.join(REPO, "skills", "update-changelog", "SKILL.md"),
+    UPDATE_CHANGELOG_SKILL,
     path.join(
       REPO,
       "skills",
@@ -1021,10 +1000,7 @@ test("repo: no GitHub release path replaces the Gitea release", () => {
     }
   }
 
-  const skill = fs.readFileSync(
-    path.join(REPO, "skills", "update-changelog", "SKILL.md"),
-    "utf8"
-  );
+  const skill = fs.readFileSync(UPDATE_CHANGELOG_SKILL, "utf8");
 
   assert.match(skill, /Gitea MCP `release_write`/);
   assert.ok(

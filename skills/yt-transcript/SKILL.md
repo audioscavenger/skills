@@ -73,21 +73,20 @@ specific one instead.
 
 ### Local transcription (opt-in)
 
-Pass `--transcribe` to use **Faster-Whisper-XXL** when captions are unavailable.
-If audio is already cached, the tool transcribes it directly.
+Pass `--transcribe` to bypass caption capture entirely and run local speech-to-text
+via **Faster-Whisper-XXL** instead.
 
-- **Dependencies**: Faster-Whisper-XXL at an absolute path in `transcriber.whisperBin` in
-  `~/.config/yt-transcript/config.json`, or bundled at `bin/faster-whisper-xxl.exe` in the
-  skill folder. `transcriber.ffmpegBin` is required and must be an absolute path to ffmpeg.
-  The precheck never searches `PATH`. It stops at the first missing binary and reports
-  the missing path or setting.
-- **Model storage**: no config key. The binary writes models into a `_models` directory
-  beside the executable.
-- **Transcriber settings** (`transcriber` object in `~/.config/yt-transcript/config.json`):
+- **Dependencies**: The tool checks `transcriber.whisperBin` in
+  `~/.config/yt-transcript/config.json` first. If the path is unset or missing,
+  it checks `bin/faster-whisper-xxl.exe` in the skill directory. It never searches
+  `PATH` for Faster-Whisper-XXL. `--transcribe` also requires
+  `transcriber.ffmpegBin` set to the full path to `ffmpeg`. `PATH` is never
+  searched for ffmpeg.
+- **Model storage**: configured in `~/.config/yt-transcript/config.json` under the
+  `transcriber` object:
   - `whisper` (default: `"Faster-Whisper-XXL"`) - binary name for display
-  - `ffmpegBin` (required) - absolute path to ffmpeg
-  - `whisperBin` (optional) - absolute path to Faster-Whisper-XXL; when unset it falls
-    back to the bundled `bin/faster-whisper-xxl.exe`
+  - `ffmpegBin` (required for `--transcribe`) - full path to ffmpeg
+  - `whisperBin` (optional) - absolute path to Faster-Whisper-XXL
   - `model` (default: `"large-v3-turbo"`) - one of the 16 known models
   - `keepMediaFiles` (default: `false`) - keep downloaded `.m4a` audio after transcription
   - `knownModels` (array of 16) - the Faster-Whisper-XXL model catalogue
@@ -96,8 +95,8 @@ If audio is already cached, the tool transcribes it directly.
   `distil-large-v2`, `distil-large-v3`, `distil-medium.en`, `distil-small.en`
 - **Default model**: `large-v3-turbo`
 - **Output artifacts** (same directory layout as caption path):
-  - `subs-<slug>-<video_id>.md` - Markdown transcript with YAML frontmatter. `ytt.js`
-    converts the sentence-formatted `.text` file to Markdown, then deletes it.
+  - `subs-<slug>-<video_id>.md` - Markdown transcript with YAML frontmatter
+  - `subs-<slug>-<video_id>.vtt` - WebVTT with timestamps from ASR
   - `index.json` - catalog entry with `source: "transcribed"`
 - **keepMediaFiles**: when `true`, the downloaded `.m4a` audio file is retained
   alongside the transcript; when `false` (default) it is deleted after transcription.
@@ -140,10 +139,7 @@ than deleted, so hand edits and future options survive.
   exits non-zero and prints the reason.
   **Tip**: run with `--transcribe` to use Faster-Whisper-XXL for local transcription.
 - Playlists are expanded to their individual videos, and each one is transcribed.
-- When using `--transcribe`, Faster-Whisper-XXL must be at an absolute path in
-  `transcriber.whisperBin` (or bundled at `bin/faster-whisper-xxl.exe` in the skill
-  folder), and `transcriber.ffmpegBin` must be an absolute path to ffmpeg. Neither is
-  looked up on `PATH`.
+- `--transcribe` requires Faster-Whisper-XXL and ffmpeg. See [Local transcription](#local-transcription-opt-in).
 
 ## Testing
 

@@ -20,7 +20,7 @@ Use this document only if the skill is unavailable.
 
 ## 1. Copy skills
 
-Copy `skills/update-changelog/` and `skills/communication-style/` into the target's skill directory (for example `.agents/skills/`). Register them in the target's plugin or skill manifest and add links in its README.
+Copy `skills/setup-update-changelog/assets/skills/update-changelog/` and `skills/communication-style/` into the target's skill directory (for example `.agents/skills/`). Register them in the target's plugin or skill manifest and add links in its README.
 
 ## 2. Copy scripts
 

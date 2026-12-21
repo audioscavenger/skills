@@ -2,10 +2,27 @@
 setlocal EnableDelayedExpansion
 
 REM Resolve repository root from script directory
-pushd "%~dp0"
+pushd "%~dp0" || exit /b 1
 
-REM 1. Load date format utilities and color settings quietly (suppress stdout/stderr output)
-if exist "lib\helper\get_date_format.cmd" call "lib\helper\get_date_format.cmd" >nul 2>&1
+REM Refresh only the packaged skill before the wizard or menu runs.
+set "CHANGELOG_SOURCE=.agents\skills\update-changelog\SKILL.md"
+set "CHANGELOG_ASSET=skills\setup-update-changelog\assets\skills\update-changelog\SKILL.md"
+if not exist "%CHANGELOG_SOURCE%" (
+    echo Warning: missing "%CHANGELOG_SOURCE%". Skipping changelog sync.
+) else if exist "%CHANGELOG_SOURCE%\" (
+    echo Warning: "%CHANGELOG_SOURCE%" is a directory. Skipping changelog sync.
+) else if exist "%CHANGELOG_ASSET%\" (
+    echo Warning: "%CHANGELOG_ASSET%" is a directory. Skipping changelog sync.
+) else (
+    copy /b /y "%CHANGELOG_SOURCE%" "%CHANGELOG_ASSET%" >nul
+    if errorlevel 1 (
+        echo Warning: could not sync "%CHANGELOG_ASSET%".
+    ) else (
+        echo Synced "%CHANGELOG_ASSET%".
+    )
+)
+
+REM 1. Load color settings quietly.
 if exist "lib\helper\setColors.cmd" call "lib\helper\setColors.cmd" >nul 2>&1
 
 REM 2. Ensure machine configuration file helper_custom.cmd exists. If absent, run first-launch wizard.
@@ -52,11 +69,13 @@ if "!INPUT_REPO_ROOTS!"=="" set "INPUT_REPO_ROOTS=!PROPOSED_REPO_ROOTS!"
 REM --- Step 3: CURSOR_PLUGINS ---
 set "DEF_CURSOR_PLUGINS="
 set "ROOTS_LIST=!INPUT_REPO_ROOTS:,=" "!"
+REM Prefer existing collections, otherwise clone under the first repository root.
+set "FIRST_ROOT="
 for %%R in ("!ROOTS_LIST!") do (
-    if "!DEF_CURSOR_PLUGINS!"=="" (
-        if exist "%%~R\cursor-plugins" set "DEF_CURSOR_PLUGINS=%%~R\cursor-plugins"
-    )
+    if not defined FIRST_ROOT set "FIRST_ROOT=%%~R"
+    if not defined DEF_CURSOR_PLUGINS if exist "%%~R\cursor-plugins\" set "DEF_CURSOR_PLUGINS=%%~R\cursor-plugins"
 )
+if not defined DEF_CURSOR_PLUGINS set "DEF_CURSOR_PLUGINS=!FIRST_ROOT!\cursor-plugins"
 set "INPUT_CURSOR_PLUGINS="
 echo.
 echo [3/4] CURSOR_PLUGINS - Path to cursor-plugins repository or folder.
@@ -66,10 +85,9 @@ if "!INPUT_CURSOR_PLUGINS!"=="" set "INPUT_CURSOR_PLUGINS=!DEF_CURSOR_PLUGINS!"
 REM --- Step 4: SKILLS_MATTPOCOCK ---
 set "DEF_SKILLS_MATTPOCOCK="
 for %%R in ("!ROOTS_LIST!") do (
-    if "!DEF_SKILLS_MATTPOCOCK!"=="" (
-        if exist "%%~R\skills-mattpocock" set "DEF_SKILLS_MATTPOCOCK=%%~R\skills-mattpocock"
-    )
+    if not defined DEF_SKILLS_MATTPOCOCK if exist "%%~R\skills-mattpocock\" set "DEF_SKILLS_MATTPOCOCK=%%~R\skills-mattpocock"
 )
+if not defined DEF_SKILLS_MATTPOCOCK set "DEF_SKILLS_MATTPOCOCK=!FIRST_ROOT!\skills-mattpocock"
 set "INPUT_SKILLS_MATTPOCOCK="
 echo.
 echo [4/4] SKILLS_MATTPOCOCK - Path to skills-mattpocock repository or folder.
@@ -118,33 +136,44 @@ echo SKILLS_MATTPOCOCK: "%SKILLS_MATTPOCOCK%"
 echo SKIP_REPOS     : "%SKIP_REPOS%"
 echo --------------------------------------------------------
 
-REM Launch rebase, at most once per calendar day. Silent when the fork path is
-REM unconfigured; menu choice 4 keeps the refusal message.
-if not "%SKILLS_MATTPOCOCK%"=="" if exist "scripts\helper\rebase.cmd" call "scripts\helper\rebase.cmd"
+REM Refresh each configured collection once per launch, independently.
+call :SYNC_COLLECTION CURSOR_PLUGINS https://github.com/cursor/plugins.git
+call :SYNC_COLLECTION SKILLS_MATTPOCOCK https://github.com/mattpocock/skills.git
 
 :MENU_LOOP
 echo.
 echo ========================================================
 echo   Skills Helper Menu
 echo ========================================================
-echo   1. INSTALL Dependency links to %SKILLS_DEST%
+echo   1. Link both collections to "!SKILLS_DEST!"
 echo   2. INSTALL skills to           %SKILLS_DEST%
 echo   3. Wire a repository
-echo   4. Rebase the fork
+echo   4. Manage individual collection links
+echo   5. Configure yt-transcript
 echo   0. Exit
 echo.
 
 set "CHOICE="
-set /p "CHOICE=Enter choice [0-4]: "
+set /p "CHOICE=Enter choice [0-5]: "
 if not defined CHOICE goto :EXIT
 
 if "%CHOICE%"=="0" goto :EXIT
 if "%CHOICE%"=="1" goto :ACTION_DEPS
 if "%CHOICE%"=="2" goto :ACTION_INSTALLER
 if "%CHOICE%"=="3" goto :ACTION_WIRE
-if "%CHOICE%"=="4" goto :ACTION_REBASE
+if "%CHOICE%"=="4" goto :ACTION_DEPS
 
-echo Invalid choice: "%CHOICE%". Please select 0 to 4.
+if "%CHOICE%"=="5" goto :ACTION_YT_TRANSCRIPT
+
+echo Invalid choice: "%CHOICE%". Please select 0 to 5.
+goto :MENU_LOOP
+
+:ACTION_YT_TRANSCRIPT
+if exist "scripts\helper\yt-transcript.cmd" (
+    call "scripts\helper\yt-transcript.cmd"
+) else (
+    echo scripts\helper\yt-transcript.cmd not found.
+)
 goto :MENU_LOOP
 
 :ACTION_INSTALLER
@@ -177,23 +206,36 @@ if "%SKILLS_DEST%"=="" (
     goto :MENU_LOOP
 )
 if exist "scripts\helper\deps.cmd" (
-    call "scripts\helper\deps.cmd"
+    call "scripts\helper\deps.cmd" "!CHOICE!"
 ) else (
     echo scripts\helper\deps.cmd not found.
 )
 goto :MENU_LOOP
 
-:ACTION_REBASE
-if "%SKILLS_MATTPOCOCK%"=="" (
-    echo Refused: SKILLS_MATTPOCOCK is blank in helper_custom.cmd. Please configure SKILLS_MATTPOCOCK before running Rebase the fork.
-    goto :MENU_LOOP
+:SYNC_COLLECTION
+REM Pass the key, so CALL does not expand the configured path a second time.
+set "COLLECTION=!%~1!"
+if not defined COLLECTION (
+    echo Warning: %~1 is blank in helper_custom.cmd. Skipping collection.
+    exit /b 1
 )
-if exist "scripts\helper\rebase.cmd" (
-    call "scripts\helper\rebase.cmd"
-) else (
-    echo scripts\helper\rebase.cmd not found.
+if not exist "!COLLECTION!\" (
+    git clone "%~2" "!COLLECTION!"
+    if errorlevel 1 goto :SYNC_FAILED
+    exit /b 0
 )
-goto :MENU_LOOP
+REM Git would otherwise search parent directories for a repository.
+if not exist "!COLLECTION!\.git" (
+    echo Warning: "!COLLECTION!" is not a Git checkout. Skipping pull.
+    exit /b 1
+)
+git -C "!COLLECTION!" pull --ff-only --no-rebase --no-autostash
+if errorlevel 1 goto :SYNC_FAILED
+exit /b 0
+
+:SYNC_FAILED
+echo Warning: could not update %~1 at "!COLLECTION!". Check the Git error above.
+exit /b 1
 
 :EXIT
 popd

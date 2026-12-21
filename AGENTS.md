@@ -9,7 +9,7 @@ This repository ships reusable agent skills. Repo engineering rules live in [doc
 ## Instruction order
 
 1. Follow this root guide.
-2. After adding, renaming, or removing a skill, link it: on Windows run `helper.cmd` and choose 1, on Unix run `helper.sh`.
+2. After adding, renaming, or removing a skill, install this repo's skills: run `helper.cmd` and choose 2. Choice 1 links the two external collections. `helper.sh` is maintainer-only and unsupported on Windows.
 3. Load the `communication-style` skill once, at session start, before your first reply.
 
 ## Always-on constraints
@@ -19,7 +19,7 @@ This repository ships reusable agent skills. Repo engineering rules live in [doc
 - One writer per file. Never give two agents the same file. A subagent must never run `git checkout`, `git restore`, `git stash` or `git reset` in the shared working tree; its own edits only, or it reverts a peer's work.
 - A subagent report is a claim, not evidence. Check its commit SHA exists with `git show --stat`, confirm it touched only its ticket's files, and run `npm run check` yourself before closing a ticket.
 - No em dashes in any prose. Machine-wide file, encoding, and line-ending rules live in the global `~/.config/opencode/AGENTS.md`.
-- `changelog/` is read-only: a fix, feature, or merged PR lands without a changelog line. Release notes are written only when the maintainer asks, through the `update-changelog` skill.
+- `changelog/` is read-only: a fix, feature, or merged PR lands without a changelog line. Release notes are written only when the maintainer asks, through the repo-local [update-changelog](.agents/skills/update-changelog/SKILL.md) skill.
 
 ## Pointers (trigger-first)
 
