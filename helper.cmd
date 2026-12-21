@@ -24,7 +24,6 @@ if not exist "%CHANGELOG_SOURCE%" (
 
 REM 1. Load color settings quietly.
 if exist "lib\helper\setColors.cmd" call "lib\helper\setColors.cmd" >nul 2>&1
-if exist "lib\helper\common.cmd" call "lib\helper\common.cmd" >nul 2>&1
 
 REM 2. Ensure machine configuration file helper_custom.cmd exists. If absent, run first-launch wizard.
 if not exist "helper_custom.cmd" goto :FIRST_LAUNCH_WIZARD
@@ -130,11 +129,11 @@ echo --------------------------------------------------------
 echo Skills Helper Environment
 echo --------------------------------------------------------
 echo Machine config loaded from: %~dp0helper_custom.cmd
-echo SKILLS_DEST  : "%SKILLS_DEST%"
-echo REPO_ROOTS   : "%REPO_ROOTS%"
+echo SKILLS_DEST    : "%SKILLS_DEST%"
+echo REPO_ROOTS     : "%REPO_ROOTS%"
 echo CURSOR_PLUGINS : "%CURSOR_PLUGINS%"
 echo SKILLS_MATTPOCOCK: "%SKILLS_MATTPOCOCK%"
-echo SKIP_REPOS   : "%SKIP_REPOS%"
+echo SKIP_REPOS     : "%SKIP_REPOS%"
 echo --------------------------------------------------------
 
 REM Refresh each configured collection once per launch, independently.
@@ -146,7 +145,7 @@ echo.
 echo ========================================================
 echo   Skills Helper Menu
 echo ========================================================
-echo   1. LINK repos deps to      !SKILLS_DEST!
+echo   1. Link both collections to "!SKILLS_DEST!"
 echo   2. INSTALL skills to       !SKILLS_DEST!
 echo   3. Wire a repository
 echo   4. Manage individual collection links
@@ -234,19 +233,22 @@ if not exist "!COLLECTION!\.git" (
 REM Verify HEAD so an unborn branch leaves BEFORE empty.
 set "BEFORE="
 set "AFTER="
-set "N="
+set "UPDATES="
 for /f "delims=" %%H in ('git -C "!COLLECTION!" rev-parse --verify HEAD 2^>nul') do set "BEFORE=%%H"
 git -C "!COLLECTION!" pull --ff-only --no-rebase --no-autostash >nul 2>&1
 if errorlevel 1 goto :SYNC_FAILED
 for /f "delims=" %%H in ('git -C "!COLLECTION!" rev-parse --verify HEAD 2^>nul') do set "AFTER=%%H"
 if not defined BEFORE (
-  echo success: updated.
+  if not defined AFTER goto :SYNC_FAILED
+  for /f "delims=" %%U in ('git -C "!COLLECTION!" rev-list --count !AFTER! 2^>nul') do set "UPDATES=%%U"
+  if not defined UPDATES goto :SYNC_FAILED
+  echo success: !UPDATES! updates.
 ) else if "!BEFORE!"=="!AFTER!" (
   echo Already up to date.
 ) else (
-  for /f "delims=" %%N in ('git -C "!COLLECTION!" rev-list --count !BEFORE!..!AFTER! 2^>nul') do set "N=%%N"
-  if not defined N goto :SYNC_FAILED
-  echo success: !N! updates.
+  for /f "delims=" %%U in ('git -C "!COLLECTION!" rev-list --count !BEFORE!..!AFTER! 2^>nul') do set "UPDATES=%%U"
+  if not defined UPDATES goto :SYNC_FAILED
+  echo success: !UPDATES! updates.
 )
 exit /b 0
 

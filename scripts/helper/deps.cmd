@@ -64,8 +64,8 @@ set "KVAL="
 if "%~1"=="1" set "KVAL=%CURSOR_PLUGINS%"
 if "%~1"=="2" set "KVAL=%SKILLS_MATTPOCOCK%"
 if "!KVAL!"=="" (
-    set "INST_%~1=blank"
-    exit /b 0
+  set "INST_%~1=blank"
+  exit /b 0
 )
 if not exist "!DST_%~1!\" exit /b 0
 fsutil reparsepoint query "!DST_%~1!" >nul 2>&1
@@ -95,30 +95,30 @@ set "KVAL="
 if "%IDX%"=="1" set "KVAL=%CURSOR_PLUGINS%"
 if "%IDX%"=="2" set "KVAL=%SKILLS_MATTPOCOCK%"
 if "!KVAL!"=="" (
-    echo Refused: !KEY_%IDX%! is blank in helper_custom.cmd.
-    exit /b 0
+  echo Refused: !KEY_%IDX%! is blank in helper_custom.cmd.
+  exit /b 0
 )
 if not exist "!SRC_%IDX%!\" (
-    echo Refused: source "!SRC_%IDX%!" does not exist on disk.
-    exit /b 0
+  echo Refused: source "!SRC_%IDX%!" does not exist on disk.
+  exit /b 0
 )
 if not exist "!SKILLS_DEST!\" mkdir "!SKILLS_DEST!" >nul 2>&1
 call :STATUS %IDX%
 if "!INST_%IDX%!"=="yes" (
-    echo Already linked: !DST_%IDX%! - skipped.
-    exit /b 0
+  echo Already linked: !DST_%IDX%! - skipped.
+  exit /b 0
 )
 if exist "!DST_%IDX%!\" (
-    echo Refused: "!DST_%IDX%!" exists and is not a link - skipped.
-    exit /b 0
+  echo Refused: "!DST_%IDX%!" exists and is not a link - skipped.
+  exit /b 0
 )
 mklink /D "!DST_%IDX%!" "!SRC_%IDX%!" >nul 2>&1
 if errorlevel 1 mklink /J "!DST_%IDX%!" "!SRC_%IDX%!" >nul 2>&1
 call :STATUS %IDX%
 if "!INST_%IDX%!"=="yes" (
-    echo Linked: !DST_%IDX%!
+  echo Linked: !DST_%IDX%!
 ) else (
-    call "%~dp0..\..\lib\helper\common.cmd" :Error link verification failed for "!DST_%IDX%!".
+  call "%~dp0..\..\lib\helper\common.cmd" :Error link verification failed for "!DST_%IDX%!".
 )
 exit /b 0
 
@@ -142,19 +142,19 @@ goto :EXEC_REMOVE
 :EXEC_REMOVE
 call :STATUS %RIDX%
 if not "!INST_%RIDX%!"=="yes" (
-    echo Refused: "!DST_%RIDX%!" is not a link or does not exist; nothing removed.
-    goto :MENU
+  echo Refused: "!DST_%RIDX%!" is not a link or does not exist; nothing removed.
+  goto :MENU
 )
 rmdir "!DST_%RIDX%!"
 if exist "!DST_%RIDX%!\" (
-    call "%~dp0..\..\lib\helper\common.cmd" :Error could not remove "!DST_%RIDX%!".
-    goto :MENU
+  call "%~dp0..\..\lib\helper\common.cmd" :Error could not remove "!DST_%RIDX%!".
+  goto :MENU
 )
 echo Removed link: !DST_%RIDX%!
 if exist "!SRC_%RIDX%!\" (
-    echo Source intact: !SRC_%RIDX%!
+  echo Source intact: !SRC_%RIDX%!
 ) else (
-    echo Warning: source missing after removal: !SRC_%RIDX%!
+  echo Warning: source missing after removal: !SRC_%RIDX%!
 )
 goto :MENU
 

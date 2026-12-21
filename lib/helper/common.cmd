@@ -10,7 +10,7 @@ endlocal & goto %label%
 :Error
 REM Load colors in the caller's scope. SHIFT leaves the label in %*.
 if not defined END call "%~dp0setColors.cmd" >nul 2>&1
-for /f "tokens=1,*" %%A in ('echo %*') do echo %r%Error:%HIGH% %%B%END%
+for /f "tokens=1,* delims= " %%A in ('echo %*') do echo %r%Error:%HIGH% %%B%END%
 exit /b 0
 
 :ReadKey

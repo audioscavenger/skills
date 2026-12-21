@@ -74,8 +74,8 @@ if defined WHISPER_PATH echo   %g%1. Your existing path (current)%END%
 if not defined WHISPER_PATH echo   1. Your existing path
 echo   2. Download pinned Faster-Whisper-XXL (total 6GB with large-v3-turbo)
 echo   3. Skip
-if defined WHISPER_PATH echo   whisper: "!WHISPER_PATH!"
-if defined YT_FFMPEG_BIN echo   ffmpeg:  "!YT_FFMPEG_BIN!"
+if defined WHISPER_PATH echo   %g%whisper: "!WHISPER_PATH!"%END%
+if defined YT_FFMPEG_BIN echo   %g%ffmpeg:  "!YT_FFMPEG_BIN!"%END%
 echo.
 echo Enter choice [1-3]:
 for /f "delims=" %%K in ('call "%~dp0..\..\lib\helper\common.cmd" :ReadKey') do set "WHISPER_CHOICE=%%K"
