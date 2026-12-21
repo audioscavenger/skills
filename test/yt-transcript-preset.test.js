@@ -226,7 +226,8 @@ if (!IS_WINDOWS) {
       const runRes = runPreset(sandbox, ["", "2", ""]);
 
       assert.notEqual(runRes.status, 0);
-      assert.equal(fs.existsSync(configPath(sandbox)), false);
+      const configExists = fs.existsSync(configPath(sandbox));
+      assert.equal(configExists, false);
       assert.match(runRes.stdout, /download was not started/);
       assert.match(runRes.stdout, /No config written/);
     } finally {
