@@ -135,6 +135,74 @@ Per video, in `storageDir`:
 
 Files are named with the video's Slug and its video id. The older `subs.<video_id>.txt` name is gone, and older cached `.txt` files are converted into the Markdown Transcript on the next run.
 
+### Process
+
+```text
+                       ytt.js <url> [--force]
+                                 |
+                                 v
+                          +-------------+
+                          |  --force ?  |
+                          +------+------+
+                                 |
+                    +------------+------------+
+                    | no                      | yes
+                    v                         |
+          +-------------------+               |
+          |  .md in history?  |               |
+          +---+-----------+---+               |
+              |           |                   |
+          yes |           | no                |
+              v           v                   |
+        +-----------+   +---------------+     |
+        |deliver .md|   | .text exists? |     |
+        |  (stop)   |   +---+---+-------+     |
+        +-----------+       |   |             |
+                        yes |   | no          |
+                            v   v             |
+             +--------------+   +-----------+ |
+             |  build .md   |   |.m4a exists| |
+             |  from .text  |   |     ?     | |
+             +------+-------+   +---+-------+ |
+                    |               |   |     |
+                    |           yes |   | no  |
+                    v               |   +---->+
+             +-------------+        |         |
+             | deliver .md |        |         v
+             +-------------+        |   +-----------+
+                                    |   |  yt-dlp   |
+                                    |   | captions  |
+                                    |   +-----+-----+
+                                    |         |
+                                    |         v
+                                    |   +-----------+
+                                    |   | captions  |
+                                    |   |  found?   |
+                                    |   +---+-------+
+                                    |       |   |
+                                    |   yes |   | no
+                                    |       v   |
+                                    |   +-----+ |
+                                    |   |deliv| |
+                                    |   | .md | |
+                                    |   +-----+ |
+                                    v           v
+                                 +-----------------+
+                                 |download .m4a (if|
+                                 |needed) & whisper|
+                                 |  XXL (.text)    |
+                                 +--------+--------+
+                                          |
+                                          v
+                                 +-----------------+
+                                 | append .text to |
+                                 | .md & deliver   |
+                                 +-----------------+
+
+  * whisper failure at any rung: exit 1, keep .m4a, write no .md,
+    next run resumes at the audio rung.
+```
+
 `ytt.js` manages its own yt-dlp binary. On first use it downloads yt-dlp from the yt-dlp GitHub releases into `~/.config/yt-transcript/` and keeps it updated with a version check on each run. An explicit `--ytdlp-bin` or `ytdlpBin` uses your binary and skips the install and update checks.
 
 Local transcription is opt-in per run with `--transcribe`, which opts into local transcription: it reuses a cached Transcript, then a cached .text, then a cached .m4a, tries captions before downloading audio, and runs Faster-Whisper-XXL on the audio only when no caption track exists. Whisper resolution reads config only: `transcriber.whisperBin` first, then `faster-whisper-xxl.exe` in the skill's `bin` folder, never `PATH`. ffmpeg comes from `transcriber.ffmpegBin` and also never from `PATH`. The default model is `large-v3-turbo`. ASR output can differ from captions. The download lives in the Helper preset only; `ytt.js` prints a hint and exits when the whisper binary is missing.
