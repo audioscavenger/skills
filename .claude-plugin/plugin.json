@@ -20,6 +20,7 @@
   "skills": [
     "./skills/communication-style",
     "./skills/ecs-craft",
+    "./skills/improve-agents",
     "./skills/msdos-craft",
     "./skills/node-commonjs-craft",
     "./skills/php-craft",

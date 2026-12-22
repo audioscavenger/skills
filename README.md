@@ -56,7 +56,7 @@ Each run does two things before the menu appears: it copies the canonical `.agen
 
 ### Marketplace and other agent hosts
 
-The marketplace routes install the plugin bundle of 11 skills and update themselves.
+The marketplace routes install the plugin bundle of 12 skills and update themselves.
 
 | Agent       | Install                                                                                                                                            | Updates                                                                                             |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -75,6 +75,7 @@ Grouped by [invocation mode](docs/invocation.md). A user-invoked skill fires onl
 
 | Skill                                                            | What it brings                                                                                                                                                        |
 | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [improve-agents](skills/improve-agents/SKILL.md)                 | Audits and loosens needless restraint in a repository's agent instructions, then proves the result on real requests.                                                  |
 | [setup-update-changelog](skills/setup-update-changelog/SKILL.md) | Installs the changelog package into another repository: scripts, changelog templates, agent guide lines, hook and CI wiring, verified with `npm run changelog:check`. |
 
 ### Model-invoked
