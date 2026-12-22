@@ -143,13 +143,15 @@ yourself in a fresh context.
 Proxy bypass: when requests route through a proxy or combo endpoint and the
 agent does not select a model (no model naming, no babysitting model choice),
 the different-model requirement does not apply. Do the literal-read check
-yourself in a fresh session or context through the same endpoint, quoting the
-blocking lines. Note the bypass in the report. Never invent or name a model to
-satisfy this step.
+yourself in a fresh session through the same endpoint when the harness can
+spawn one, otherwise in a fresh context, quoting the blocking lines. Note the
+bypass in the report. Never invent or name a model to satisfy this step.
 
 ### 6. Reread every surviving gate
 
 Read each kept gate again and confirm it still names one of the six reasons.
+Skip rules left unedited under step 3's fifth outcome: they fit none of the
+six by definition and are already listed for the user.
 
 ### 7. Search your own diff
 

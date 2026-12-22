@@ -36,7 +36,7 @@ Menu choice 2 installs the plugin skills from `skills\` into `SKILLS_DEST`: one 
 
 ## Marketplace and other agent hosts
 
-These routes install the plugin bundle of 11 skills; the marketplace routes update themselves. Lead with the routes that update themselves. Fall back to skills.sh, labelled "manual updates", only for agents that have no such install. Call a route managed only if it updates without the user running a command. Put any one-time opt-in beside its install command. Never promise "instant".
+These routes install the plugin bundle of 12 skills; the marketplace routes update themselves. Lead with the routes that update themselves. Fall back to skills.sh, labelled "manual updates", only for agents that have no such install. Call a route managed only if it updates without the user running a command. Put any one-time opt-in beside its install command. Never promise "instant".
 
 Claude Code installs from its official marketplace, `claude-plugins-official`. Every other managed route installs from this repo's own marketplace, `.claude-plugin/marketplace.json` and `plugin.json`. Those routes reinstall only when the `version` in `plugin.json` changes, which is bumped by hand: `package.json` holds the real version and `npm run sync-version` copies it across.
 

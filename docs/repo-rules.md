@@ -12,19 +12,20 @@ Do not add a rule "for completeness".
 Plugin skills live under `skills/`, one directory per skill, each holding a `SKILL.md`
 and an `agents/openai.yaml`.
 
-| Skill                     | Ships in the plugin | Notes                                                 |
-| ------------------------- | ------------------- | ----------------------------------------------------- |
-| `communication-style/`    | Yes                 | Writing style rules for all text                      |
-| `ecs-craft/`              | Yes                 | Entity-Component-System architecture and ordering     |
-| `msdos-craft/`            | Yes                 | Windows batch authoring and parser traps              |
-| `node-commonjs-craft/`    | Yes                 | CommonJS module structure and testing standards       |
-| `php-craft/`              | Yes                 | PHP engineering craft and error handling              |
-| `python-craft/`           | Yes                 | Python craft and async/IO discipline                  |
-| `react-craft/`            | Yes                 | Component boundaries, state, and typing               |
-| `setup-update-changelog/` | Yes                 | Install the changelog package into another repository |
-| `shell-craft/`            | Yes                 | POSIX/Bash scripting and idempotency                  |
-| `sql-craft/`              | Yes                 | Schema design, indexing, transactions                 |
-| `yt-transcript/`          | Yes                 | YouTube transcript fetching                           |
+| Skill                     | Ships in the plugin | Notes                                                     |
+| ------------------------- | ------------------- | --------------------------------------------------------- |
+| `communication-style/`    | Yes                 | Writing style rules for all text                          |
+| `ecs-craft/`              | Yes                 | Entity-Component-System architecture and ordering         |
+| `improve-agents/`         | Yes                 | Audit and loosen needless restraint in agent instructions |
+| `msdos-craft/`            | Yes                 | Windows batch authoring and parser traps                  |
+| `node-commonjs-craft/`    | Yes                 | CommonJS module structure and testing standards           |
+| `php-craft/`              | Yes                 | PHP engineering craft and error handling                  |
+| `python-craft/`           | Yes                 | Python craft and async/IO discipline                      |
+| `react-craft/`            | Yes                 | Component boundaries, state, and typing                   |
+| `setup-update-changelog/` | Yes                 | Install the changelog package into another repository     |
+| `shell-craft/`            | Yes                 | POSIX/Bash scripting and idempotency                      |
+| `sql-craft/`              | Yes                 | Schema design, indexing, transactions                     |
+| `yt-transcript/`          | Yes                 | YouTube transcript fetching                               |
 
 The repo-local [update-changelog](../.agents/skills/update-changelog/SKILL.md) skill stays outside the plugin.
 
