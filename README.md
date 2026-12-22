@@ -6,7 +6,7 @@ No MCP server and no HTTP server ship in this repo. The skills run in any compat
 
 ## What you get
 
-- 11 plugin skills: 9 writing and stack craft skills, `yt-transcript` and `setup-update-changelog`.
+- 12 plugin skills: 9 writing and stack craft skills, `yt-transcript`, `setup-update-changelog` and `improve-agents`.
 - The repo-local `update-changelog` skill, which this repo runs in place.
 - Two external skill collections, pstack and skills-mattpocock, which the Windows Helper clones and links into the same destination folder as the plugin skills.
 

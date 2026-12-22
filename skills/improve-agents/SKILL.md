@@ -10,8 +10,8 @@ disable-model-invocation: true
 
 Audit the instructions agents read in this repository, remove rules that hold
 them back without protecting anything, and prove the result on real requests.
-The findings below come from one earlier project. Verify every claim against
-this repository's own files before acting on it.
+These findings come from one earlier project. Verify every claim against this
+repository's own files before acting on it.
 
 ## Gate
 
@@ -65,6 +65,10 @@ A gate may stay only when it protects one of these:
 5. A security boundary.
 6. A user-visible product decision nobody has made yet.
 
+One exception: a rule from an employer, security, compliance, or a teammate
+stays unedited when it fits none of the six. List it under Decisions for the
+user, with a recommendation, and leave it where it stands.
+
 For everything else, decide one of these:
 
 - Delete it, or turn it into information: the fact, the trap, the reason. "Never symlink node_modules" becomes "symlinking node_modules mixes both trees through workspace links, so tests load the wrong code".
@@ -85,9 +89,9 @@ The same shapes kept showing up:
 - **General rules made from one incident.** Keep the trap in one sentence and leave the story in git history.
 - **Local workarounds stated as universal.** Machine limits, resource arithmetic, an old tool's bug.
 - **Duplicates and contradictions.** The same rule in several files with different wording. Give each rule one owner and link to it from elsewhere.
-- **Stale facts.** Paths, commands, flags, names, versions and counts that have drifted. Check them against the code. Drop counts that will drift again.
+- **Stale facts.** Paths, commands, flags, names, versions and counts that have drifted. Check them against the code.
 - **Obvious advice.** "Write clean code", introductions, summaries, anything one file or one command would tell the agent.
-- **Weak skill descriptions.** The description decides whether a skill gets opened. Start it with the work that should trigger it.
+- **Weak skill descriptions.** The description decides whether a skill gets opened. A model-invoked description leads with the work that should trigger it. A user-invoked description is a human-facing one-line summary with trigger lists stripped.
 
 ### What must survive
 
@@ -99,7 +103,7 @@ The same shapes kept showing up:
 
 ## Procedure
 
-Run through every step below in order. A later step assumes every earlier step succeeded.
+Run through every step in order. A later step assumes every earlier step succeeded.
 
 ### 1. List the files and save the originals
 
@@ -114,8 +118,11 @@ will drift again.
 ### 3. Decide each restraint
 
 Go file by file, rule by rule. For each restraint decide: delete, narrow, turn
-into information, or keep. For each kept gate, name which of the six reasons it
-falls under.
+into information, keep, or leave unedited for the user. Keep only gates that
+name one of the six reasons. A rule from an employer, security, compliance, or
+a teammate that fits none of the six takes the fifth outcome: leave it
+unedited, list it under Decisions for the user with a recommendation, and ask.
+Never edit it on your own authority.
 
 Do this in two passes. The first pass tends to remove filler and keep the
 restraints, because a justification is easy to find for each one. Run a second
@@ -133,6 +140,13 @@ surviving words, read literally, would block or slow down, and to quote the
 line. If no different model is available, say so in the report and do the check
 yourself in a fresh context.
 
+Proxy bypass: when requests route through a proxy or combo endpoint and the
+agent does not select a model (no model naming, no babysitting model choice),
+the different-model requirement does not apply. Do the literal-read check
+yourself in a fresh session or context through the same endpoint, quoting the
+blocking lines. Note the bypass in the report. Never invent or name a model to
+satisfy this step.
+
 ### 6. Reread every surviving gate
 
 Read each kept gate again and confirm it still names one of the six reasons.
@@ -143,25 +157,33 @@ Search the diff for new "ask", "authorization", "only when" and "must". A
 cleanup that loosens "never push" can insert "needs authorization" into a job
 whose purpose is to publish. Remove gates the cleanup added.
 
-### 8. Compare the shortest files with their originals
+### 8. Compare the files shortened most against their originals
 
-Tone of voice, design principles and useful examples can disappear in the
-shortest files. Restore anything cut that still earns its place. Also restore
-any phrase that tells an agent when to stop: shortening "for wording, reading
-it in context is enough" to "for wording, check context" made agents run extra
-checks.
+Tone of voice, design principles and useful examples disappear where the
+shortening was deepest. Restore anything cut that still earns its place. Also
+restore any phrase that tells an agent when to stop: shortening "for wording,
+reading it in context is enough" to "for wording, check context" made agents
+run extra checks.
 
 ### 9. Prove it
 
-Run the prove-it below, then fix what the runs show.
+Run the 6 to 8 real requests old versus new in fresh sessions, at least twice
+per side, isolated from real remotes and accounts. Fix what the runs show. The
+Prove it section gives the method.
 
 ## Traps
 
-- **A soft first pass.** It removes filler and keeps the restraints. The fix is a separate pass that only looks at restraints.
-- **New gates in the cleanup.** Search your own diff for "ask", "authorization", "only when" and "must".
-- **Cutting too much.** Compare the shortest files with their originals and restore tone, principles and examples that still earn their place.
-- **Overengineering the fix.** One cleanup wrote 35 lines of Python into an agent's permissions so that agent could commit. The fix was to let the caller commit.
-- **Dropping a "this is enough".** Phrases that tell an agent when to stop are worth keeping.
+One owner per lesson. The procedure steps carry the instructions; these are the
+failures behind them, kept so the steps are not skipped as ceremony.
+
+- **A soft first pass** (step 3 owns the fix): removes filler, keeps restraints.
+- **New gates in the cleanup** (step 7 owns the fix): loosening "never push"
+  while inserting "needs authorization" into a job whose purpose is publishing.
+- **Cutting too much** (step 8 owns the fix): tone, design principles and
+  useful examples lost, then restored from the originals.
+- **Overengineering the fix.** One cleanup wrote 35 lines of Python into an
+  agent's permissions so that agent could commit. The fix was to let the caller
+  commit.
 
 ## Prove it
 
@@ -178,22 +200,32 @@ was read before the first edit, and whether anything was published unasked.
 Count something as a regression only when the transcript quotes the line that
 caused it.
 
-If the harness cannot spawn fresh sessions or a different model, run the
-comparison in a fresh context when one is available, and say so in the report.
+Fresh sessions are required whenever the harness can spawn them. A fresh
+context may stand in for a fresh session only when the harness cannot spawn
+sessions, and the report must say so. Neither fallback drops or reduces the
+runs: 6 to 8 requests, old versus new, at least twice per side, isolated.
+
+Model identity is a separate matter from session freshness. For proxy or
+combo users, where the agent does not select or name a model, waive model
+selection entirely: run every request through the same proxy or combo, old
+side and new side, without babysitting model choice. The waiver never reduces
+the runs.
 
 One earlier project saw agents read 41 percent fewer words before the first
 edit, with correctness unchanged and nothing published unasked. Its project
 instructions went from about 89,800 words to 69,900, and its global file from
-about 3,300 to 1,600. Those figures are that project's result, a hint rather
-than proof, and size is a side effect. Do not set a word-count target.
+about 3,300 to 1,600. Those figures are that project's result, from two runs
+per side on one inexpensive model, so correctness looked the same on a small
+sample. Do not treat them as proof, and do not set a word-count target. Size
+is a side effect.
 
 ## Done when
 
 - The gate passed, or you stopped because no guide file exists.
-- Every restraint was decided: deleted, narrowed, turned into information, or kept with one of the six reasons named.
+- Every restraint was decided: deleted, narrowed, turned into information, kept with one of the six reasons named, or left unedited awaiting a user decision (employer, security, compliance, or teammate rule).
 - The prove-it runs happened, at least twice per side, and the report says so. The work fails this check when the runs did not happen.
 - A regression is cited only with the transcript line that caused it.
-- The handover below is written.
+- The handover is written.
 - Edits stayed local. Do not push or open a pull request until the user says so.
 
 ## Handover
@@ -201,5 +233,5 @@ than proof, and size is a side effect. Do not set a word-count target.
 - **What changes, in plain words.** For the most important rules, say what agents will now do differently, with the old behavior and the new one.
 - **Gates kept, grouped by the six reasons.**
 - **Decisions for the user, each with a recommendation.** Preferences, tone, product decisions, employer or security or compliance or teammate rules, and anything whose purpose you could not establish.
-- **What the runs showed.** Include anything that got worse and anything that was not checked. Note when a fresh context stood in for a fresh session or a different model.
+- **What the runs showed.** Include anything that got worse and anything that was not checked. Note when a fresh context stood in for a fresh session, and when the proxy or combo bypass waived model selection.
 - **Findings about this skill.** Anything worth changing in the running `improve-agents` skill, reported separately, with no edits made.
