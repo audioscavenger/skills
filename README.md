@@ -54,7 +54,7 @@ agent instructions.
 
 ## 📥 Install
 
-### 🪟 Windows: clone and run the Helper
+### 💻 Windows: clone and run the Helper
 
 ```bat
 git clone https://gitea.derewonko.com/audioscavenger/skills.git
