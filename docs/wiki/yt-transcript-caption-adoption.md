@@ -13,7 +13,7 @@ Two causes, both real:
 
 - Video ids must be exactly 11 characters in every stored-filename pattern, so a language code can never be read as an id.
 - yt-dlp writes into a per-run directory under `TMP`, named with pid and timestamp and cleared before use. Files are adopted into the history dir as `subs-<id>.vtt` and the existing rename and conversion code handles the rest.
-- Adoption falls back to `copyFileSync` plus `unlinkSync` when `renameSync` throws, because `TMP` is `E:\TEMP\eric` while history sits on `C:`; rename across volumes raises `EXDEV` and the swallowed error would have deleted the captions with the run directory.
+- Adoption falls back to `copyFileSync` plus `unlinkSync` when `renameSync` throws, because `TMP` and the history dir sit on different volumes; rename across volumes raises `EXDEV` and the swallowed error would have deleted the captions with the run directory.
 - A lang-only name is attributed only when exactly one video was requested. Several videos exit non-zero and name the files rather than guessing.
 - Failure reporting prints the yt-dlp stderr tail. The no-captions message is reserved for a clean run that produced no file; downloaded-but-unattributed exits 1. The managed yt-dlp binary (downloaded and self-updated in the config dir, no PATH fallback) is recorded in [ADR 0008](../adr/0008-yt-transcript-managed-ytdlp-binary.md).
 - `--ytdlp-bin` and the `ytdlpBin` config key route every yt-dlp spawn, and a `.js` value runs through the current Node runtime. This is what makes the caption path testable: the suite had emptied `PATH` so yt-dlp never ran, which is why the regression shipped.

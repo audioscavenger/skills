@@ -21,7 +21,7 @@ Ground every shell script and Linux operations decision in the canonical works L
 
 - **Bash header:** Start every Bash script with `#!/usr/bin/env bash` and `set -euo pipefail`.
 - **Always quote expansions:** Wrap every variable and command substitution in double quotes (`"$var"`, `"$(cmd)"`) unless word-splitting is explicitly required on an array (`"${arr[@]}"`).
-- **Windows Git Bash paths:** Never pass unescaped Windows backslashes (`E:\path`) inside Bash arguments; normalize paths to forward slashes (`E:/path`) or use `cygpath` at boundaries.
+- **Windows Git Bash paths:** Never pass unescaped Windows backslashes (`E:\example\path`) inside Bash arguments; normalize paths to forward slashes (`E:/example/path`) or use `cygpath` at boundaries.
 - **Batch delayed expansion:** In `.cmd`/`.bat` loops (`for`, `if`), enable `setlocal EnableDelayedExpansion` and reference loop-mutated variables with `!VAR!`.
 
 ## 2. Hard Bans

@@ -5,8 +5,8 @@ Machine and environment setup for agents working in this repository.
 ## Environment
 
 - OS: Windows 10. OpenCode runs inside MINGW64 Git Bash (bash.exe), NOT cmd.exe or PowerShell.
-- Shell: Git Bash only. MSYS2 POSIX syntax, **forward slashes for all paths** (`C:/path/...`) never use backslashes in paths, or unix paths like `/e/Gitea/...`.
-- Temp: `E:/TEMP/eric`.
+- Shell: Git Bash only. MSYS2 POSIX syntax, **forward slashes for all paths** (`C:/example/path/...`) never use backslashes in paths, or unix paths like `/e/example/Gitea/...`.
+- Temp: `%TEMP%` on Windows, or your OS temp directory.
 - Node: nvm-windows installed. Run `nvm default` to check version (active: 26.13.0).
 - Git: `core.autocrlf=true` with `* text=auto`. "LF will be replaced by CRLF" warning is normal.
 
@@ -17,8 +17,8 @@ Machine and environment setup for agents working in this repository.
 
 ## Shell execution rules (Windows - Git Bash)
 
-1. **Quote paths with spaces** - `"C:/Program Files/foo"`.
-2. **Prefer repo relative paths** - `src/file.js` over `E:/Gitea/project/src/file.js`.
+1. **Quote paths with spaces** - `"C:/Program Files/example/foo"`.
+2. **Prefer repo relative paths** - `src/file.js` over `E:/Gitea/example/project/src/file.js`.
 3. **Prefer built-in tools** (Read/Write/Glob/Grep) over Bash for file ops.
 
 ## File edits

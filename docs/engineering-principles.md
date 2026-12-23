@@ -1,10 +1,10 @@
 # Engineering principles, coder routing and stack craft
 
 Before planning, writing, or reviewing code in this repository, read the applicable
-craft skills in `E:/Users/eric/.agents/skills/` and the principles in
-`E:/Users/eric/.agents/skills/pstack/`.
+craft skills in `~/.agents/skills/` and the principles in
+`~/.agents/skills/pstack/`.
 
-Principles are pstack leaves, loaded from `E:/Users/eric/.agents/skills/pstack/`. They carry `disable-model-invocation: true`
+Principles are pstack leaves, loaded from `~/.agents/skills/pstack/`. They carry `disable-model-invocation: true`
 upstream and are deliberately invisible to the model catalog. Do not invoke
 them with the Skill tool and do not edit them. Read the triggered file with
 Read and carry its rule into the brief.
@@ -22,7 +22,7 @@ Read and carry its rule into the brief.
 
 ## Principle index
 
-Paths are relative to `E:/Users/eric/.agents/skills/pstack/`.
+Paths are relative to `~/.agents/skills/pstack/`.
 
 ### Planning and architecture
 
@@ -93,14 +93,14 @@ exhaust-the-design-space and migrate-callers-then-delete-legacy-apis;
   `principle-make-operations-idempotent` and
   `principle-separate-before-serializing-shared-state` into the brief.
 - Load the matching stack craft skill for the ticket's target stack tag:
-  - `E:/Users/eric/.agents/skills/node-commonjs-craft/SKILL.md` (`[node]`)
-  - `E:/Users/eric/.agents/skills/shell-craft/SKILL.md` (`[shell]`)
-  - `E:/Users/eric/.agents/skills/msdos-craft/SKILL.md` (`[batch]`)
-  - `E:/Users/eric/.agents/skills/react-craft/SKILL.md` (`[react]`)
-  - `E:/Users/eric/.agents/skills/ecs-craft/SKILL.md` (`[ecs]`)
-  - `E:/Users/eric/.agents/skills/python-craft/SKILL.md` (`[python]`)
-  - `E:/Users/eric/.agents/skills/php-craft/SKILL.md` (`[php]`)
-  - `E:/Users/eric/.agents/skills/sql-craft/SKILL.md` (`[sql]`)
+  - `~/.agents/skills/node-commonjs-craft/SKILL.md` (`[node]`)
+  - `~/.agents/skills/shell-craft/SKILL.md` (`[shell]`)
+  - `~/.agents/skills/msdos-craft/SKILL.md` (`[batch]`)
+  - `~/.agents/skills/react-craft/SKILL.md` (`[react]`)
+  - `~/.agents/skills/ecs-craft/SKILL.md` (`[ecs]`)
+  - `~/.agents/skills/python-craft/SKILL.md` (`[python]`)
+  - `~/.agents/skills/php-craft/SKILL.md` (`[php]`)
+  - `~/.agents/skills/sql-craft/SKILL.md` (`[sql]`)
 
 ### Race technique (swarm, not a skill)
 
@@ -113,7 +113,7 @@ skill.
 
 ## Phase 3: Review, final audit and retro (`reviewer`)
 
-- `E:/Users/eric/.agents/skills/pstack/no-comments/SKILL.md` - strip
+- `~/.agents/skills/pstack/no-comments/SKILL.md` - strip
   redundant/narrating comments and enforce stack craft Hard Bans (no
   hardcoded literals, no scattered `process.env`, no chained test
   assertions).

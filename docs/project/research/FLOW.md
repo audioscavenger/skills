@@ -1,7 +1,7 @@
 # FLOW: Development Step-by-Step
 
 > From `ask-matt`: idea → ship flow for any repo
-> Keep this visible: `E:/TEMP/WIN10-PRONWKST/eric/opencode/`
+> Keep this visible: `<example>/opencode/`
 
 ## Main Flow (idea → ship)
 
@@ -40,5 +40,5 @@
 - `GLOSSARY.md`: repo root (single context) or per-context
 - ADRs: `docs/adr/` (system-wide) or `docs/<context>/adr/`
 - Decisions → `GLOSSARY.md` + `docs/adr/` (lazy creation)
-- Handoff docs → OS temp dir (not workspace): `/tmp`, `%TEMP%`, or `E:/TEMP/WIN10-PRONWKST/eric/opencode/`
+- Handoff docs → OS temp dir (not workspace): `/tmp`, `%TEMP%`, or `<example>/opencode/`
 - Prototype artifacts → `prototype/<name>` branch (primary source)

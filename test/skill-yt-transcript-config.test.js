@@ -151,7 +151,7 @@ test("skill:yt-transcript: config: normalizing an already-normalized config chan
     { storageDir: "D:/mine" },
     { myOwnSetting: "keep me" },
     { browsers: [{ name: "firefox", profile: "F:/y" }] },
-    { browsers: [{ name: "edge", profile: "E:/x" }] },
+    { browsers: [{ name: "edge", profile: "E:/example/x" }] },
   ];
 
   for (const sample of samples) {
@@ -183,14 +183,14 @@ test("skill:yt-transcript: config: nameless entries in the browsers array are dr
       browsers: [
         null,
         { profile: "no-name" },
-        { name: "edge", profile: "E:/x" },
+        { name: "edge", profile: "E:/example/x" },
       ],
     },
     stubDetect
   );
 
   assert.deepEqual(cfg.browsers, [
-    { name: "edge", profile: "E:/x" },
+    { name: "edge", profile: "E:/example/x" },
     { name: "firefox", profile: "DETECTED:firefox" },
   ]);
 });
@@ -205,7 +205,7 @@ const cfg = () => ({
   defaultBrowser: "firefox",
   browsers: [
     { name: "firefox", profile: "F:/cfg" },
-    { name: "chrome", profile: "C:/cfg" },
+    { name: "chrome", profile: "C:/example/cfg" },
   ],
   storageDir: "D:/cfg",
   defaultLang: null,
@@ -261,11 +261,11 @@ test("skill:yt-transcript: config: browser and profile command line beats config
   );
   assert.equal(
     resolveSettings(cli({ browser: "chrome" }), cfg(), stubDetect).cookieArg,
-    "chrome:C:/cfg"
+    "chrome:C:/example/cfg"
   );
   assert.equal(
-    resolveSettings(cli({ profile: "C:/cli" }), cfg(), stubDetect).cookieArg,
-    "firefox:C:/cli"
+    resolveSettings(cli({ profile: "C:/example/cli" }), cfg(), stubDetect).cookieArg,
+    "firefox:C:/example/cli"
   );
   assert.equal(
     resolveSettings(cli({ browser: "safari" }), cfg(), stubDetect).cookieArg,
@@ -298,13 +298,13 @@ test("skill:yt-transcript: config: node runtime is passed through as a yt-dlp ar
   const defaultRuntime = resolveSettings(cli(), cfg(), stubDetect);
 
   const cliRuntime = resolveSettings(
-    cli({ nodePath: "C:/node.exe" }),
+    cli({ nodePath: "C:/example/node.exe" }),
     cfg(),
     stubDetect
   );
 
   assert.match(defaultRuntime.nodeRuntime, /^node:/);
-  assert.equal(cliRuntime.nodeRuntime, "node:C:/node.exe");
+  assert.equal(cliRuntime.nodeRuntime, "node:C:/example/node.exe");
 });
 
 /*

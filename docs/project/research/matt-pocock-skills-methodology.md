@@ -6,7 +6,7 @@ Source files read (primary, not secondary summaries):
 - `https://www.aihero.dev/ai-coding-dictionary`: returned 404 in this session; not available from primary source. Supplemental context drawn solely from the README's inline links (e.g. glossary link `CONTEXT.md`, `skills.sh` docs).
 - `.agents/repo-rules.md`, `.agents/tasks.md`, `CHANGELOG.md` (this repo's own state): used only to confirm what the repo's practices actually are, not to infer Matt's intent.
 
-Save location: `E:\Gitea\skills\.agents\research/matt-pocock-skills-methodology.md` (new folder; repo has no research convention, so this is sensible and discoverable from `.agents/`).
+Save location: `.agents/research/matt-pocock-skills-methodology.md` (new folder; repo has no research convention, so this is sensible and discoverable from `.agents/`).
 
 ---
 

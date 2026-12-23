@@ -3,7 +3,7 @@
 **Status:** Not started
 **Date:** 2026-10-18
 
-Repo: E:\Gitea\skills, remote origin = gitea.derewonko.com/audioscavenger/skills.
+Repo: this repo (skills), remote origin = gitea.derewonko.com/audioscavenger/skills.
 
 ## Context
 

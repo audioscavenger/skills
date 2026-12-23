@@ -9,7 +9,8 @@ const REPO = path.join(__dirname, "..");
 const TEMPLATE_FILE = path.join(REPO, "lib", "engineering-principles.md");
 const DOCS_FILE = path.join(REPO, "docs", "engineering-principles.md");
 const PLACEHOLDER = "@SKILLS_DEST@";
-const SKILLS_DEST = "E:/Users/eric/.agents/skills/";
+// Portable skills destination: must match the shipped docs copy, not a machine path.
+const SKILLS_DEST = "~/.agents/skills/";
 
 test("principles: docs match the rendered lib template", () => {
   // Arrange
