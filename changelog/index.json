@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.6.110",
+    "date": "2026-12-23",
+    "title": "No More Local Paths",
+    "intro": null,
+    "app": {
+      "new": [],
+      "improvements": [
+        "**Docs:** repo files no longer name this machine's folders. Home paths read as `~/...`, local roots read as `<example>/...`, and generic examples carry the word example, so every reader substitutes their own config instead."
+      ],
+      "fixes": [],
+      "misc": []
+    }
+  },
+  {
     "version": "1.6.108",
     "date": "2026-12-23",
     "title": "Agents That Stop Asking",

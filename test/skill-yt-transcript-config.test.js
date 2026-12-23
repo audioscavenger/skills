@@ -264,7 +264,8 @@ test("skill:yt-transcript: config: browser and profile command line beats config
     "chrome:C:/example/cfg"
   );
   assert.equal(
-    resolveSettings(cli({ profile: "C:/example/cli" }), cfg(), stubDetect).cookieArg,
+    resolveSettings(cli({ profile: "C:/example/cli" }), cfg(), stubDetect)
+      .cookieArg,
     "firefox:C:/example/cli"
   );
   assert.equal(

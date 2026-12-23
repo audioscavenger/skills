@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.110] - 2026-12-23
+
+### Improvements
+
+- **Docs:** repo files no longer name this machine's folders. Home paths read as `~/...`, local roots read as `<example>/...`, and generic examples carry the word example, so every reader substitutes their own config instead.
+
 ## [1.6.108] - 2026-12-23
 
 ### New
