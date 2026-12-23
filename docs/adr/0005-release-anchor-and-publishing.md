@@ -27,13 +27,15 @@ they bump the patch digit and move on.
 The workflow was the only publisher, but it is superseded; the maintainer
 publishes via Gitea MCP `release_write`.
 
-**Publishing is deferred behind the GitHub decision.** The owner defers a
-GitHub mirror until later. Every publishing surface (a skills.sh listing,
-the owner/repo install forms, the Copilot owner/repo route, official
-marketplace registration) depends on that mirror and stays deferred behind
-it. Until the decision lands, the install docs list only the routes verified
-against the public Gitea repo, and the routes that depend on another host
-are marked deferred with the mirror decision as their prerequisite.
+**Publishing was deferred behind the GitHub decision; the mirror is now
+live (2026-12-23).** A Gitea push mirror syncs refs and objects to
+github.com/audioscavenger/skills. Release notes are not git objects, so the
+release flow publishes the same title and notes on GitHub with
+`gh release create` after the Gitea publish. Gitea stays the anchor. Every
+install surface that depends on another host (a skills.sh listing, the
+owner/repo install forms, the Copilot owner/repo route, official marketplace
+registration) still stays deferred until that route is registered and
+verified; the live mirror alone registers none of them.
 
 **The vocabulary is pinned.** A release (the versioned artifact) and a
 publishing surface (an external channel where a skill can be installed or
@@ -47,8 +49,9 @@ defined in GLOSSARY.md, and the words are not used for each other.
   marketplace command, VS Code install-from-source, the Gemini CLI command,
   and clone-plus-link as the universal fallback.
 - The canonical install block (.agents/install-block.md) keeps the deferred
-  routes, each marked deferred with the GitHub-mirror decision as the
-  prerequisite, so a future session restores them instead of rederiving them.
+  routes, each marked deferred with route registration and verification as
+  the prerequisite, so a future session restores them instead of rederiving
+  them.
 - The local work that tracks the publishing surfaces sits at Blocked with
   the mirror decision as the stated prerequisite; the release decision work
   itself is logged and closed once the first release is verified on the

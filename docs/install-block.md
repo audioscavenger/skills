@@ -4,17 +4,18 @@ One install story, one wording. `README.md` and every skill page must say **this
 
 ## Status (1.5.0)
 
-The repo is public on Gitea; there is no GitHub mirror yet. The routes the
-README lists are the ones verified against the public Gitea repo today: the
-Windows clone-and-run-the-Helper route, the Claude Code own-marketplace
-command, the Codex git-URL marketplace form, VS Code install-from-source, and
-the Gemini CLI command.
+The repo is public on Gitea and mirror-synced to GitHub (live since
+2026-12-23; Gitea stays the anchor, and the release flow publishes matched
+releases on both). The routes the README lists are the ones verified against
+the public Gitea repo today: the Windows clone-and-run-the-Helper route, the
+Claude Code own-marketplace command, the Codex git-URL marketplace form,
+VS Code install-from-source, and the Gemini CLI command.
 
 Every route that depends on another host (the Claude Code official
 marketplace, the Codex owner/repo marketplace, the Copilot owner/repo route,
-skills.sh) is **deferred**. Prerequisite for all of them: the owner's
-GitHub-mirror decision, which is deferred until later. They stay in this
-file so a future session restores them instead of rederiving them.
+skills.sh) is **deferred** until that route is registered and verified. They
+stay in this file so a future session restores them instead of rederiving
+them.
 
 ## Windows: clone and run the Helper
 
@@ -55,7 +56,7 @@ Nobody has run Auggie, Droid, Qwen or Goose against this repo, so they stay on s
 
 ## Claude Code
 
-> **Deferred at 1.5.0:** the official listing is not registered, and the route depends on another host. Prerequisite: the owner's GitHub-mirror decision.
+> **Deferred at 1.5.0:** the official listing is not registered, and the route depends on another host. Prerequisite: registering and verifying this route.
 
 <canonical-block name="claude-code">
 
@@ -81,7 +82,7 @@ Works in one step on Claude Code 2.1.275 or later. Reinstalls only when the `ver
 
 ## Codex
 
-> **Deferred at 1.5.0, this owner/repo form:** it depends on a GitHub host. Prerequisite: the owner's GitHub-mirror decision. The README lists the same pair with the marketplace source as a git URL (the form Codex documents for any HTTP(S) git host): `codex plugin marketplace add https://gitea.derewonko.com/audioscavenger/skills.git` then `codex plugin add audioscavenger-skills@audioscavenger`.
+> **Deferred at 1.5.0, this owner/repo form:** it depends on a GitHub host. Prerequisite: registering and verifying this route. The README lists the same pair with the marketplace source as a git URL (the form Codex documents for any HTTP(S) git host): `codex plugin marketplace add https://gitea.derewonko.com/audioscavenger/skills.git` then `codex plugin add audioscavenger-skills@audioscavenger`.
 
 <canonical-block name="codex">
 
@@ -96,7 +97,7 @@ Updates itself at startup.
 
 ## GitHub Copilot (CLI and VS Code)
 
-> **Deferred at 1.5.0, the owner/repo marketplace route:** it depends on a GitHub host. Prerequisite: the owner's GitHub-mirror decision. **Not deferred:** the VS Code install-from-source line below (the Gitea URL); the README lists it as the VS Code route.
+> **Deferred at 1.5.0, the owner/repo marketplace route:** it depends on a GitHub host. Prerequisite: registering and verifying this route. **Not deferred:** the VS Code install-from-source line below (the Gitea URL); the README lists it as the VS Code route.
 
 Use the marketplace, not `copilot plugin install audioscavenger/skills`. Copilot has deprecated direct repo installs, and they can't auto-update. The `extraKnownMarketplaces` entry follows the documented schema, but nobody has run it yet.
 
@@ -142,7 +143,7 @@ Re-run the command to update.
 
 ## Every other agent, or editable files (skills.sh)
 
-> **Deferred at 1.5.0:** skills.sh cannot pull from this Gitea repo (no listing exists), so the README does not list it. Prerequisite: the owner's GitHub-mirror decision. Until then, the universal fallback is the Windows Helper clone route.
+> **Deferred at 1.5.0:** skills.sh cannot pull from this Gitea repo (no listing exists), so the README does not list it. Prerequisite: registering and verifying this route. Until then, the universal fallback is the Windows Helper clone route.
 
 `-a` preselects the agent. Each agent in the comment was run on 2026-10-07. Prefer skills.sh to an agent's own repo installer, such as `amp skill add` or `pi install git:...`.
 

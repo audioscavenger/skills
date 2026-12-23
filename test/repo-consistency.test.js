@@ -953,7 +953,7 @@ test("repo: no ADR is added beyond the settled review scope plus the 0007 and 00
 
   for (const phrase of [
     "Gitea is the public anchor for now",
-    "Publishing is deferred behind the GitHub decision",
+    "Publishing was deferred behind the GitHub decision; the mirror is now",
     "The vocabulary is pinned",
   ]) {
     assert.ok(
@@ -963,7 +963,7 @@ test("repo: no ADR is added beyond the settled review scope plus the 0007 and 00
   }
 });
 
-test("repo: no GitHub release path replaces the Gitea release", () => {
+test("repo: GitHub release mirrors the Gitea release, never replaces it", () => {
   const sources = [
     path.join(REPO, "scripts", "dev.mjs"),
     path.join(REPO, "scripts", "changelog", "release-notes.mjs"),
@@ -988,7 +988,6 @@ test("repo: no GitHub release path replaces the Gitea release", () => {
     const code = stripComments(fs.readFileSync(file, "utf8"));
 
     for (const pattern of [
-      /\bgh\s+release\b/i,
       /softprops\/action-gh-release/i,
       /api\.github\.com/i,
       /github\.com\/[^/"'\s]+\/[^/"'\s]+\/releases/i,
@@ -1006,6 +1005,21 @@ test("repo: no GitHub release path replaces the Gitea release", () => {
   assert.ok(
     /git push origin main v<version>/.test(skill),
     "the release skill pushes main together with the tag"
+  );
+  assert.match(
+    skill,
+    /gh release create v<version>/,
+    "the release skill mirrors the release to GitHub after the Gitea publish"
+  );
+  assert.ok(
+    !/gh\s+release/.test(
+      fs
+        .readFileSync(path.join(REPO, "scripts", "dev.mjs"), "utf8")
+        .split("\n")
+        .filter((line) => !/^\s*(#|\/\/)/.test(line))
+        .join("\n")
+    ),
+    "the local release helper must not publish to GitHub"
   );
 });
 
