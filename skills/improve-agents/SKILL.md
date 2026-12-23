@@ -13,6 +13,30 @@ them back without protecting anything, and prove the result on real requests.
 These findings come from one earlier project. Verify every claim against this
 repository's own files before acting on it.
 
+## What you get
+
+You run this skill when your `AGENTS.md` or `CLAUDE.md` has grown into a
+brake: agents ask permission for safe local work, treat defaults as
+prohibitions, read mandatory documents before every small edit, or stop at
+ceremonies that protect nothing. Type `/improve-agents` in that repository
+and the run hands back:
+
+- Edited instruction files, local only. Nothing is pushed and no pull
+  request is opened until you say so.
+- A plain-words handover: what agents will now do differently, with the old
+  behavior and the new one for the important rules.
+- The gates kept, grouped by the six reasons in this skill.
+- Decisions left for you, each with a recommendation. Preferences, tone,
+  product decisions, and protected employer, security, compliance, or
+  teammate rules are flagged, never edited on the agent's authority.
+- Proof runs: 6 to 8 real requests from the project, old versus new
+  instructions, fresh sessions, at least twice per side. A regression counts
+  only when the transcript quotes the line that caused it.
+
+Expect fewer pointless stops. Agents commit finished local work and run
+tests without asking. Push, merge, release, publishing, and anything that
+changes state for other people stay gated.
+
 ## Gate
 
 Proceed only when both are true:

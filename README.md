@@ -1,8 +1,15 @@
-# Skills For Wannabe Engineers
+# Skills For Better Agents
 
-Agent skills for coding agents. Every skill is a `SKILL.md` instruction file that a compatible agent loads as a slash command or picks up by description. The repo ships writing rules, stack craft, the changelog package and a YouTube transcript fetcher.
+My personal skills repo for AI agents, coding and beyond. Every skill is a
+`SKILL.md` instruction file that a compatible agent loads as a slash command
+or picks up by description. Tested with OpenCode and with OpenAI- and
+Claude-compatible hosts. This is my contribution to the AI field: skills I
+actually run, kept in the open, for any agent that reads instructions.
 
-No MCP server and no HTTP server ship in this repo. The skills run in any compatible agent host, including hosts routed through OmniRoute. The Gitea MCP is external tooling: the changelog Release flow calls it to publish a Gitea Release.
+The repo ships writing and communication rules, stack craft for the
+languages and platforms I build on, the changelog package, a YouTube
+transcript fetcher, and `improve-agents` for auditing a repository's own
+agent instructions.
 
 ## What you get
 
@@ -16,6 +23,28 @@ No MCP server and no HTTP server ship in this repo. The skills run in any compat
 - Git, for cloning this repo, pulling the external collections and the changelog release flow.
 - Permission to create links on Windows. The Helper creates directory symlinks with `mklink /D` and falls back to junctions with `mklink /J`; a symlink needs Developer Mode or an elevated prompt.
 - A browser with a signed-in YouTube session for `yt-transcript`. yt-dlp needs the cookies stored in the browser profile, and YouTube refuses caption requests without them.
+
+## Contents
+
+- [What you get](#what-you-get)
+- [Requirements](#requirements)
+- [Install](#install)
+- [Skills](#skills)
+- [External collections](#external-collections)
+- [Skills list](#skills-list)
+  - [improve-agents (user-invoked)](#improve-agents-user-invoked)
+  - [setup-update-changelog (user-invoked)](#setup-update-changelog-user-invoked)
+  - [communication-style (model-invoked)](#communication-style-model-invoked)
+  - [ecs-craft (model-invoked)](#ecs-craft-model-invoked)
+  - [msdos-craft (model-invoked)](#msdos-craft-model-invoked)
+  - [node-commonjs-craft (model-invoked)](#node-commonjs-craft-model-invoked)
+  - [php-craft (model-invoked)](#php-craft-model-invoked)
+  - [python-craft (model-invoked)](#python-craft-model-invoked)
+  - [react-craft (model-invoked)](#react-craft-model-invoked)
+  - [shell-craft (model-invoked)](#shell-craft-model-invoked)
+  - [sql-craft (model-invoked)](#sql-craft-model-invoked)
+  - [yt-transcript (model-invoked)](#yt-transcript-model-invoked)
+- [Checks and contributor links](#checks-and-contributor-links)
 
 ## Install
 
@@ -80,18 +109,18 @@ Grouped by [invocation mode](docs/invocation.md). A user-invoked skill fires onl
 
 ### Model-invoked
 
-| Skill                                                      | What it brings                                                                                                                                                                 |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [communication-style](skills/communication-style/SKILL.md) | Writing rules for everything a person reads, from session replies to docs, READMEs, PR comments and release notes. Strips AI-generated patterns.                               |
-| [ecs-craft](skills/ecs-craft/SKILL.md)                     | Entity-Component-System architecture: pure data components, deterministic system ordering, zero-allocation hot loops.                                                          |
-| [msdos-craft](skills/msdos-craft/SKILL.md)                 | Windows `.cmd` and `.bat` authoring: parser traps, block and variable scoping, git integration, replay-based verification.                                                     |
-| [node-commonjs-craft](skills/node-commonjs-craft/SKILL.md) | Node.js CommonJS module structure, centralized config, explicit boundary parsing, error handling and Arrange-Act-Assert tests.                                                 |
-| [php-craft](skills/php-craft/SKILL.md)                     | PHP 8.2 and newer craft: strict typing, PSR-12 structure, security hygiene, 2-space indentation.                                                                               |
-| [python-craft](skills/python-craft/SKILL.md)               | Python craft: 2-space indentation, idiomatic data modeling, error handling, async and IO discipline.                                                                           |
-| [react-craft](skills/react-craft/SKILL.md)                 | React component boundaries, minimal state, strict TypeScript prop typing and testing.                                                                                          |
-| [shell-craft](skills/shell-craft/SKILL.md)                 | POSIX and Bash scripting standards, Windows Git Bash compatibility, safe quoting, idempotency, zero magic literals.                                                            |
-| [sql-craft](skills/sql-craft/SKILL.md)                     | SQL schema design, query optimization, indexing discipline, transaction safety, 2-space indentation.                                                                           |
-| [yt-transcript](skills/yt-transcript/SKILL.md)             | Fetches YouTube captions with the bundled `ytt.js`, no API key or credits needed, with opt-in local transcription via Faster-Whisper-XXL. See [yt-transcript](#yt-transcript). |
+| Skill                                                      | What it brings                                                                                                                                                                               |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [communication-style](skills/communication-style/SKILL.md) | Writing rules for everything a person reads, from session replies to docs, READMEs, PR comments and release notes. Strips AI-generated patterns.                                             |
+| [ecs-craft](skills/ecs-craft/SKILL.md)                     | Entity-Component-System architecture: pure data components, deterministic system ordering, zero-allocation hot loops.                                                                        |
+| [msdos-craft](skills/msdos-craft/SKILL.md)                 | Windows `.cmd` and `.bat` authoring: parser traps, block and variable scoping, git integration, replay-based verification.                                                                   |
+| [node-commonjs-craft](skills/node-commonjs-craft/SKILL.md) | Node.js CommonJS module structure, centralized config, explicit boundary parsing, error handling and Arrange-Act-Assert tests.                                                               |
+| [php-craft](skills/php-craft/SKILL.md)                     | PHP 8.2 and newer craft: strict typing, PSR-12 structure, security hygiene, 2-space indentation.                                                                                             |
+| [python-craft](skills/python-craft/SKILL.md)               | Python craft: 2-space indentation, idiomatic data modeling, error handling, async and IO discipline.                                                                                         |
+| [react-craft](skills/react-craft/SKILL.md)                 | React component boundaries, minimal state, strict TypeScript prop typing and testing.                                                                                                        |
+| [shell-craft](skills/shell-craft/SKILL.md)                 | POSIX and Bash scripting standards, Windows Git Bash compatibility, safe quoting, idempotency, zero magic literals.                                                                          |
+| [sql-craft](skills/sql-craft/SKILL.md)                     | SQL schema design, query optimization, indexing discipline, transaction safety, 2-space indentation.                                                                                         |
+| [yt-transcript](skills/yt-transcript/SKILL.md)             | Fetches YouTube captions with the bundled `ytt.js`, no API key or credits needed, with opt-in local transcription via Faster-Whisper-XXL. See [yt-transcript](#yt-transcript-model-invoked). |
 
 ## External collections
 
@@ -108,7 +137,63 @@ Every Helper run brings both clones up to date. When the configured folder is mi
 
 Links land in the single destination directory. Menu choice 1 creates `SKILLS_DEST\pstack` pointing at `CURSOR_PLUGINS\pstack\skills` and `SKILLS_DEST\skills-mattpocock` pointing at `SKILLS_MATTPOCOCK\skills`. Existing folders and entries that are not links are left alone.
 
-## Changelog package
+## Skills list
+
+One subsection per shipped skill, in the same order as the Skills tables
+above: user-invoked first, then model-invoked. User-invoked skills fire only
+when a human types the name. Model-invoked skills are also picked up by the
+model when a task matches their description. Each subsection says what the
+skill contributes to an agent: the control it adds, and the slop it removes.
+
+### improve-agents (user-invoked)
+
+Run `/improve-agents` in a repository whose `AGENTS.md` or `CLAUDE.md` has
+grown into a brake: permission asked for safe local work, defaults written as
+prohibitions, mandatory reading and ceremonies that slow every change down.
+It fires only when you type its name, and only when a guide file already
+exists. If neither `AGENTS.md` nor `CLAUDE.md` is present, it stops and says
+there is nothing to audit yet.
+
+What it does: inventories every instruction file in scope, saves the
+originals, checks paths and commands against the code, then decides each
+restraint one by one. A gate stays only when it protects publishing, prevents
+unrecoverable loss, guards secrets, spends real money or quota, holds a
+security boundary, or covers a product decision nobody has made. Everything
+else is deleted, narrowed to the part that still protects something, or
+turned into information: the fact, the trap, the reason. Rules from an
+employer, security, compliance, or a teammate are never edited on the
+agent's authority. They are listed with a recommendation and left for you.
+
+What you get back:
+
+- Edited instruction files, local only: nothing is pushed and no pull request
+  is opened until you say so.
+- A plain-words handover: what agents will now do differently, with the old
+  behavior and the new one for the important rules.
+- The gates kept, grouped by the six reasons above.
+- Decisions left for you, each with a recommendation: preferences, tone, and
+  protected rules the agent flagged but did not touch.
+- Proof, not promises: 6 to 8 real requests from the project run old versus
+  new instructions, fresh sessions, at least twice per side. A regression
+  counts only when the transcript quotes the line that caused it.
+
+Expect fewer pointless stops: agents commit finished local work and run tests
+without asking, while push, merge, release, and anything that publishes stay
+gated. Instructions outside the repo, such as global agent configuration,
+are listed and edited only after you approve. If your setup routes models
+through a proxy or combo with no agent-side model choice, that waiver is
+built in and never reduces the proof runs. Full procedure:
+[skills/improve-agents/SKILL.md](skills/improve-agents/SKILL.md).
+
+### setup-update-changelog (user-invoked)
+
+Installs the changelog package into another repository. The agent copies
+the scripts and templates, detects the target's package manager, pre-commit
+framework, and CI, wires `changelog:check` into them, and verifies every
+installed helper exists before reporting done. The contribution: a target
+repo gets release notes that build and check themselves, with no hand-kept
+changelog and no drift between the skill, the scripts, and the hooks.
+Details: [skills/setup-update-changelog/SKILL.md](skills/setup-update-changelog/SKILL.md).
 
 `/setup-update-changelog` is the route for the changelog package into another repository. It copies the `update-changelog` skill and its scripts and templates, adds the npm scripts, wires the target's hook framework and CI, and verifies the install with `npm run changelog:check`. The manual fallback steps live in [docs/install-changelog-package.md](docs/install-changelog-package.md).
 
@@ -116,7 +201,90 @@ This repo runs the same package in place from its own `scripts/changelog/` and `
 
 The Release flow publishes the Gitea Release through the Gitea MCP `release_write` tool configured in the agent host.
 
-## yt-transcript
+### communication-style (model-invoked)
+
+Rules for everything a person reads, from your own replies in a session to
+documentation, UI copy, PR and issue comments, release notes, and posts.
+The agent writes plainer text that sounds like a person wrote it: no
+contrast framing, no signposting, no AI vocabulary, no filler. The
+contribution is control over voice. Every sentence the agent sends carries
+the same tone your team would use, in chat and in public.
+Details: [skills/communication-style/SKILL.md](skills/communication-style/SKILL.md).
+
+### ecs-craft (model-invoked)
+
+Enforces data-oriented Entity-Component-System architecture: pure data
+components, deterministic system ordering, and zero-allocation hot loops.
+The agent cannot hide state inside components or depend on system run order
+nobody chose. The contribution is predictable code: performance comes from
+the data layout, not from hoping the loop stays cheap.
+Details: [skills/ecs-craft/SKILL.md](skills/ecs-craft/SKILL.md).
+
+### msdos-craft (model-invoked)
+
+Enforces correct Windows batch authoring for `.cmd` and `.bat` files:
+parser traps, block and variable scoping, git integration, refusal over
+mutation, and replay-based verification. The agent stops writing batch files
+that break on the second run or eat their own arguments. The contribution
+is batch code that survives real Windows consoles and gets refused at the
+exact line that would corrupt state.
+Details: [skills/msdos-craft/SKILL.md](skills/msdos-craft/SKILL.md).
+
+### node-commonjs-craft (model-invoked)
+
+Enforces strict Node.js CommonJS module structure, centralized config,
+explicit boundary parsing, error handling, and Arrange-Act-Assert testing.
+The agent keeps modules small, config in one place, and untrusted input
+checked where it enters. The contribution is controlled services: failures
+surface at the boundary with a clear error instead of deep inside the logic.
+Details: [skills/node-commonjs-craft/SKILL.md](skills/node-commonjs-craft/SKILL.md).
+
+### php-craft (model-invoked)
+
+Modern PHP (8.2 and newer) craft: strict typing, PSR-12 structure, security
+hygiene, and the 2-space indentation house style. The agent writes PHP that
+passes review the first time: typed end to end, no unescaped output, no
+silent coercion surprises. The contribution is less slop per pull request
+and a codebase one reader can hold in their head.
+Details: [skills/php-craft/SKILL.md](skills/php-craft/SKILL.md).
+
+### python-craft (model-invoked)
+
+Python craft with a 2-space indentation house style: idiomatic data
+modeling, error handling, and async and IO discipline. The agent models
+domains with the right structures, handles errors where they happen, and
+keeps IO at the edges. The contribution is readable, testable Python instead
+of dict soup and swallowed exceptions.
+Details: [skills/python-craft/SKILL.md](skills/python-craft/SKILL.md).
+
+### react-craft (model-invoked)
+
+Enforces clean component boundaries, minimal state, strict TypeScript prop
+typing, and Arrange-Act-Assert testing for React applications. The agent
+keeps state where it is used, props typed at the boundary, and components
+small enough to reason about. The contribution is controlled UI code with
+fewer re-render surprises and test failures that name the broken contract.
+Details: [skills/react-craft/SKILL.md](skills/react-craft/SKILL.md).
+
+### shell-craft (model-invoked)
+
+Enforces strict POSIX and Bash scripting standards, Windows Git Bash
+compatibility, safe quoting, idempotency, and zero magic literals. The
+agent writes scripts that run twice without changing the result the second
+time, and that survive paths with spaces. The contribution is shell code
+that behaves like a tool: same input, same output, every run.
+Details: [skills/shell-craft/SKILL.md](skills/shell-craft/SKILL.md).
+
+### sql-craft (model-invoked)
+
+SQL schema design, query optimization, indexing discipline, transaction
+safety, and the 2-space indentation house style. The agent designs tables
+that stay queryable as they grow, indexes for the queries that actually run,
+and wraps multi-step writes in transactions. The contribution is data code
+that holds up under load instead of slow queries found in production.
+Details: [skills/sql-craft/SKILL.md](skills/sql-craft/SKILL.md).
+
+### yt-transcript (model-invoked)
 
 Fetch a video's transcript with the bundled `ytt.js`:
 
@@ -136,7 +304,7 @@ Per video, in `storageDir`:
 
 Files are named with the video's Slug and its video id. The older `subs.<video_id>.txt` name is gone, and older cached `.txt` files are converted into the Markdown Transcript on the next run.
 
-### Process
+#### Process
 
 ```text
                        ytt.js <url> [--force]
@@ -210,7 +378,7 @@ Local transcription is opt-in per run with `--transcribe`, which opts into local
 
 Settings resolve highest tier first: command line flags, then `~/.config/yt-transcript/config.json`, then built-in defaults. There are no environment variables. The config file is created with the defaults on first run, rewritten after each run, and keys the tool does not own are preserved.
 
-### Config file fields
+#### Config file fields
 
 | Key                          | Default                           | What it sets                                                                                                                                                                                                                                         |
 | ---------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -228,7 +396,7 @@ Settings resolve highest tier first: command line flags, then `~/.config/yt-tran
 
 `transcriber.knownModels` holds `tiny`, `tiny.en`, `base`, `base.en`, `small`, `small.en`, `medium`, `medium.en`, `large-v1`, `large-v2`, `large-v3`, `large-v3-turbo`, `distil-large-v2`, `distil-large-v3`, `distil-medium.en` and `distil-small.en`.
 
-### Helper preset for yt-transcript
+#### Helper preset for yt-transcript
 
 Menu choice 5 runs a preset that writes `~/.config/yt-transcript/config.json` and nothing else. It never touches `helper_custom.cmd`, merges into an existing config so unknown keys survive, and an aborted run writes nothing.
 
