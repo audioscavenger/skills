@@ -1,5 +1,21 @@
 [
   {
+    "version": "1.6.108",
+    "date": "2026-12-23",
+    "title": "Agents That Stop Asking",
+    "intro": null,
+    "app": {
+      "new": [
+        "**improve-agents:** a user-invoked skill that audits a repo's AGENTS.md, skills, and agent definitions, removes needless restraint, and proves the result on real requests before handing back what changed."
+      ],
+      "improvements": [
+        "**Docs:** README opening now states what this repo is and who it is for, in two short paragraphs, with a contents list and one section per skill."
+      ],
+      "fixes": [],
+      "misc": []
+    }
+  },
+  {
     "version": "1.6.100",
     "date": "2026-12-22",
     "title": "Helper menus answer to one keypress",
