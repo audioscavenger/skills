@@ -11,20 +11,24 @@ languages and platforms I build on, the changelog package, a YouTube
 transcript fetcher, and `improve-agents` for auditing a repository's own
 agent instructions.
 
-## What you get
+<a id="what-you-get"></a>
+
+## 🎁 What you get
 
 - 12 plugin skills: 9 writing and stack craft skills, `yt-transcript`, `setup-update-changelog` and `improve-agents`.
 - The repo-local `update-changelog` skill, which this repo runs in place.
 - Two external skill collections, pstack and skills-mattpocock, which the Windows Helper clones and links into the same destination folder as the plugin skills.
 
-## Requirements
+<a id="requirements"></a>
+
+## 🧾 Requirements
 
 - Node 22 or newer for the skills that run Node code: `yt-transcript` and the changelog tooling. `package.json` declares `engines.node` as `>=22`.
 - Git, for cloning this repo, pulling the external collections and the changelog release flow.
 - Permission to create links on Windows. The Helper creates directory symlinks with `mklink /D` and falls back to junctions with `mklink /J`; a symlink needs Developer Mode or an elevated prompt.
 - A browser with a signed-in YouTube session for `yt-transcript`. yt-dlp needs the cookies stored in the browser profile, and YouTube refuses caption requests without them.
 
-## Contents
+## 📜 Contents
 
 - [What you get](#what-you-get)
 - [Requirements](#requirements)
@@ -46,9 +50,11 @@ agent instructions.
   - [🤖 yt-transcript (model-invoked)](#yt-transcript-model-invoked)
 - [Checks and contributor links](#checks-and-contributor-links)
 
-## Install
+<a id="install"></a>
 
-### Windows: clone and run the Helper
+## 📥 Install
+
+### 🪟 Windows: clone and run the Helper
 
 ```bat
 git clone https://gitea.derewonko.com/audioscavenger/skills.git
@@ -58,7 +64,7 @@ helper.cmd
 
 `helper.cmd` is the Windows entry point. It links skills to one destination folder, manages the two external collections and wires a repository.
 
-### First launch writes helper_custom.cmd
+### 🚀 First launch writes helper_custom.cmd
 
 The first run asks four questions and writes the answers to `helper_custom.cmd` in the clone. The file belongs to you after that, so edit it to move paths. Every run loads it and prints the values before the menu.
 
@@ -70,7 +76,7 @@ The first run asks four questions and writes the answers to `helper_custom.cmd` 
 | `SKILLS_MATTPOCOCK` | `[4/4]`                   | Path to the mattpocock/skills clone. Proposes a `skills-mattpocock` folder under the first repo root.                                                                                                                                                          |
 | `SKIP_REPOS`        | written without prompting | Folder names `Wire a repository` leaves out of its list. Default `cursor-plugins,skills-mattpocock`.                                                                                                                                                           |
 
-### What the Helper menu does
+### 🎛️ What the Helper menu does
 
 Each run does two things before the menu appears: it copies the canonical `.agents\skills\update-changelog\SKILL.md` over the copy in the setup assets, and it clones or pulls both external collections.
 
@@ -83,7 +89,7 @@ Each run does two things before the menu appears: it copies the canonical `.agen
 | 5      | Configures `yt-transcript`. See [Helper preset for yt-transcript](#helper-preset-for-yt-transcript).                                                                                                                                                             |
 | 0      | Exits.                                                                                                                                                                                                                                                           |
 
-### Marketplace and other agent hosts
+### 🛒 Marketplace and other agent hosts
 
 The marketplace routes install the plugin bundle of 12 skills and update themselves.
 
@@ -96,18 +102,20 @@ The marketplace routes install the plugin bundle of 12 skills and update themsel
 
 Routes that depend on another host stay deferred, with their exact commands and wording in [docs/install-block.md](docs/install-block.md).
 
-## Skills
+<a id="skills"></a>
+
+## 🧩 Skills
 
 Grouped by [invocation mode](docs/invocation.md). A user-invoked skill fires only when a human types its name. A model-invoked skill is also picked up by the model when a task matches its description.
 
-### User-invoked
+### 👤 User-invoked
 
 | Skill                                                            | What it brings                                                                                                                                                        |
 | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [improve-agents](skills/improve-agents/SKILL.md)                 | Audits and loosens needless restraint in a repository's agent instructions, then proves the result on real requests.                                                  |
 | [setup-update-changelog](skills/setup-update-changelog/SKILL.md) | Installs the changelog package into another repository: scripts, changelog templates, agent guide lines, hook and CI wiring, verified with `npm run changelog:check`. |
 
-### Model-invoked
+### 🤖 Model-invoked
 
 | Skill                                                      | What it brings                                                                                                                                                                               |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -122,7 +130,9 @@ Grouped by [invocation mode](docs/invocation.md). A user-invoked skill fires onl
 | [sql-craft](skills/sql-craft/SKILL.md)                     | SQL schema design, query optimization, indexing discipline, transaction safety, 2-space indentation.                                                                                         |
 | [yt-transcript](skills/yt-transcript/SKILL.md)             | Fetches YouTube captions with the bundled `ytt.js`, no API key or credits needed, with opt-in local transcription via Faster-Whisper-XXL. See [yt-transcript](#yt-transcript-model-invoked). |
 
-## External collections
+<a id="external-collections"></a>
+
+## 🌐 External collections
 
 Two collections from public upstreams are cloned and linked into the same `SKILLS_DEST` folder as the plugin skills.
 
@@ -137,7 +147,9 @@ Every Helper run brings both clones up to date. When the configured folder is mi
 
 Links land in the single destination directory. Menu choice 1 creates `SKILLS_DEST\pstack` pointing at `CURSOR_PLUGINS\pstack\skills` and `SKILLS_DEST\skills-mattpocock` pointing at `SKILLS_MATTPOCOCK\skills`. Existing folders and entries that are not links are left alone.
 
-## Skills list
+<a id="skills-list"></a>
+
+## 📚 Skills list
 
 One subsection per shipped skill, in the same order as the Skills tables
 above: user-invoked first, then model-invoked. User-invoked skills fire only
@@ -432,7 +444,9 @@ Menu choice 5 runs a preset that writes `~/.config/yt-transcript/config.json` an
 4. Download mode checks for 7-Zip first, on `PATH` then in Program Files, and prompts for `7z.exe` when it is missing, before any download starts. It also needs `curl.exe` on `PATH`. It downloads the pinned `Faster-Whisper-XXL_r245.4_windows.7z` archive into a destination folder you must name, because the unpacked models take about 9 GB. 7-Zip extracts into that folder and the preset locates `faster-whisper-xxl.exe`. A successful extract deletes the archive; a failed one keeps it.
 5. A downloaded or found whisper binary sets `transcriber.whisperBin`. Download mode also sets `transcriber.ffmpegBin` to the `ffmpeg.exe` beside `faster-whisper-xxl.exe`, so one folder covers both.
 
-## Checks and contributor links
+<a id="checks-and-contributor-links"></a>
+
+## ✅ Checks and contributor links
 
 `npm run check` runs the full gate: lint, architecture lint, comment checks, the comment ratchet, Prettier format check, the slop check and `npm test`.
 
