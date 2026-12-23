@@ -49,6 +49,7 @@ agent instructions.
   - [🤖 sql-craft (model-invoked)](#sql-craft-model-invoked)
   - [🤖 yt-transcript (model-invoked)](#yt-transcript-model-invoked)
 - [Checks and contributor links](#checks-and-contributor-links)
+- [License](#license)
 
 <a id="install"></a>
 
@@ -454,3 +455,9 @@ Menu choice 5 runs a preset that writes `~/.config/yt-transcript/config.json` an
 - Writing docs: [docs/writing-docs.md](docs/writing-docs.md)
 - Invocation: [docs/invocation.md](docs/invocation.md)
 - Install block: [docs/install-block.md](docs/install-block.md)
+
+<a id="license"></a>
+
+## ⚖️ License
+
+MIT. Copyright (c) 2026 Eric Derewonko. Full text in [LICENSE](LICENSE).
