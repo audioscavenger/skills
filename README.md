@@ -32,18 +32,18 @@ agent instructions.
 - [Skills](#skills)
 - [External collections](#external-collections)
 - [Skills list](#skills-list)
-  - [improve-agents (user-invoked)](#improve-agents-user-invoked)
-  - [setup-update-changelog (user-invoked)](#setup-update-changelog-user-invoked)
-  - [communication-style (model-invoked)](#communication-style-model-invoked)
-  - [ecs-craft (model-invoked)](#ecs-craft-model-invoked)
-  - [msdos-craft (model-invoked)](#msdos-craft-model-invoked)
-  - [node-commonjs-craft (model-invoked)](#node-commonjs-craft-model-invoked)
-  - [php-craft (model-invoked)](#php-craft-model-invoked)
-  - [python-craft (model-invoked)](#python-craft-model-invoked)
-  - [react-craft (model-invoked)](#react-craft-model-invoked)
-  - [shell-craft (model-invoked)](#shell-craft-model-invoked)
-  - [sql-craft (model-invoked)](#sql-craft-model-invoked)
-  - [yt-transcript (model-invoked)](#yt-transcript-model-invoked)
+  - [👤 improve-agents (user-invoked)](#improve-agents-user-invoked)
+  - [👤 setup-update-changelog (user-invoked)](#setup-update-changelog-user-invoked)
+  - [🤖 communication-style (model-invoked)](#communication-style-model-invoked)
+  - [🤖 ecs-craft (model-invoked)](#ecs-craft-model-invoked)
+  - [🤖 msdos-craft (model-invoked)](#msdos-craft-model-invoked)
+  - [🤖 node-commonjs-craft (model-invoked)](#node-commonjs-craft-model-invoked)
+  - [🤖 php-craft (model-invoked)](#php-craft-model-invoked)
+  - [🤖 python-craft (model-invoked)](#python-craft-model-invoked)
+  - [🤖 react-craft (model-invoked)](#react-craft-model-invoked)
+  - [🤖 shell-craft (model-invoked)](#shell-craft-model-invoked)
+  - [🤖 sql-craft (model-invoked)](#sql-craft-model-invoked)
+  - [🤖 yt-transcript (model-invoked)](#yt-transcript-model-invoked)
 - [Checks and contributor links](#checks-and-contributor-links)
 
 ## Install
@@ -145,7 +145,11 @@ when a human types the name. Model-invoked skills are also picked up by the
 model when a task matches their description. Each subsection says what the
 skill contributes to an agent: the control it adds, and the slop it removes.
 
-### improve-agents (user-invoked)
+Legend: 👤 user-invoked, you type the name. 🤖 model-invoked, the agent picks it up by description too.
+
+<a id="improve-agents-user-invoked"></a>
+
+### 👤 improve-agents (user-invoked)
 
 Run `/improve-agents` in a repository whose `AGENTS.md` or `CLAUDE.md` has
 grown into a brake: permission asked for safe local work, defaults written as
@@ -185,7 +189,9 @@ through a proxy or combo with no agent-side model choice, that waiver is
 built in and never reduces the proof runs. Full procedure:
 [skills/improve-agents/SKILL.md](skills/improve-agents/SKILL.md).
 
-### setup-update-changelog (user-invoked)
+<a id="setup-update-changelog-user-invoked"></a>
+
+### 👤 setup-update-changelog (user-invoked)
 
 Installs the changelog package into another repository. The agent copies
 the scripts and templates, detects the target's package manager, pre-commit
@@ -201,7 +207,9 @@ This repo runs the same package in place from its own `scripts/changelog/` and `
 
 The Release flow publishes the Gitea Release through the Gitea MCP `release_write` tool configured in the agent host.
 
-### communication-style (model-invoked)
+<a id="communication-style-model-invoked"></a>
+
+### 🤖 communication-style (model-invoked)
 
 Rules for everything a person reads, from your own replies in a session to
 documentation, UI copy, PR and issue comments, release notes, and posts.
@@ -211,7 +219,9 @@ contribution is control over voice. Every sentence the agent sends carries
 the same tone your team would use, in chat and in public.
 Details: [skills/communication-style/SKILL.md](skills/communication-style/SKILL.md).
 
-### ecs-craft (model-invoked)
+<a id="ecs-craft-model-invoked"></a>
+
+### 🤖 ecs-craft (model-invoked)
 
 Enforces data-oriented Entity-Component-System architecture: pure data
 components, deterministic system ordering, and zero-allocation hot loops.
@@ -220,7 +230,9 @@ nobody chose. The contribution is predictable code: performance comes from
 the data layout, not from hoping the loop stays cheap.
 Details: [skills/ecs-craft/SKILL.md](skills/ecs-craft/SKILL.md).
 
-### msdos-craft (model-invoked)
+<a id="msdos-craft-model-invoked"></a>
+
+### 🤖 msdos-craft (model-invoked)
 
 Enforces correct Windows batch authoring for `.cmd` and `.bat` files:
 parser traps, block and variable scoping, git integration, refusal over
@@ -230,7 +242,9 @@ is batch code that survives real Windows consoles and gets refused at the
 exact line that would corrupt state.
 Details: [skills/msdos-craft/SKILL.md](skills/msdos-craft/SKILL.md).
 
-### node-commonjs-craft (model-invoked)
+<a id="node-commonjs-craft-model-invoked"></a>
+
+### 🤖 node-commonjs-craft (model-invoked)
 
 Enforces strict Node.js CommonJS module structure, centralized config,
 explicit boundary parsing, error handling, and Arrange-Act-Assert testing.
@@ -239,7 +253,9 @@ checked where it enters. The contribution is controlled services: failures
 surface at the boundary with a clear error instead of deep inside the logic.
 Details: [skills/node-commonjs-craft/SKILL.md](skills/node-commonjs-craft/SKILL.md).
 
-### php-craft (model-invoked)
+<a id="php-craft-model-invoked"></a>
+
+### 🤖 php-craft (model-invoked)
 
 Modern PHP (8.2 and newer) craft: strict typing, PSR-12 structure, security
 hygiene, and the 2-space indentation house style. The agent writes PHP that
@@ -248,7 +264,9 @@ silent coercion surprises. The contribution is less slop per pull request
 and a codebase one reader can hold in their head.
 Details: [skills/php-craft/SKILL.md](skills/php-craft/SKILL.md).
 
-### python-craft (model-invoked)
+<a id="python-craft-model-invoked"></a>
+
+### 🤖 python-craft (model-invoked)
 
 Python craft with a 2-space indentation house style: idiomatic data
 modeling, error handling, and async and IO discipline. The agent models
@@ -257,7 +275,9 @@ keeps IO at the edges. The contribution is readable, testable Python instead
 of dict soup and swallowed exceptions.
 Details: [skills/python-craft/SKILL.md](skills/python-craft/SKILL.md).
 
-### react-craft (model-invoked)
+<a id="react-craft-model-invoked"></a>
+
+### 🤖 react-craft (model-invoked)
 
 Enforces clean component boundaries, minimal state, strict TypeScript prop
 typing, and Arrange-Act-Assert testing for React applications. The agent
@@ -266,7 +286,9 @@ small enough to reason about. The contribution is controlled UI code with
 fewer re-render surprises and test failures that name the broken contract.
 Details: [skills/react-craft/SKILL.md](skills/react-craft/SKILL.md).
 
-### shell-craft (model-invoked)
+<a id="shell-craft-model-invoked"></a>
+
+### 🤖 shell-craft (model-invoked)
 
 Enforces strict POSIX and Bash scripting standards, Windows Git Bash
 compatibility, safe quoting, idempotency, and zero magic literals. The
@@ -275,7 +297,9 @@ time, and that survive paths with spaces. The contribution is shell code
 that behaves like a tool: same input, same output, every run.
 Details: [skills/shell-craft/SKILL.md](skills/shell-craft/SKILL.md).
 
-### sql-craft (model-invoked)
+<a id="sql-craft-model-invoked"></a>
+
+### 🤖 sql-craft (model-invoked)
 
 SQL schema design, query optimization, indexing discipline, transaction
 safety, and the 2-space indentation house style. The agent designs tables
@@ -284,7 +308,9 @@ and wraps multi-step writes in transactions. The contribution is data code
 that holds up under load instead of slow queries found in production.
 Details: [skills/sql-craft/SKILL.md](skills/sql-craft/SKILL.md).
 
-### yt-transcript (model-invoked)
+<a id="yt-transcript-model-invoked"></a>
+
+### 🤖 yt-transcript (model-invoked)
 
 Fetch a video's transcript with the bundled `ytt.js`:
 
